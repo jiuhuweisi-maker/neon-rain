@@ -655,3 +655,19 @@
 - **新增固化内容**（仅扩展规则基准与文档，未改动运行时代码、`minato-penguin.glb` 或现有 `public/audio/charts/*.json`）：
   - [tools/chart_rules.json](tools/chart_rules.json)：在 `referenceChart` 下保留原有全部字段并新增 `fullPlayVideoUrl`/`fullPlayBvid`/`fullPlayVideoDurationSec`/`playStyleNote`、`halfComparison`（前 45s vs 后 46s 对比）、`ergonomics`（左右手 48.5%/45.4% 均衡、177/177 双押 `span >= 2`、2.40× 密度落差与零长条三段式尾杀）、9 段 `sectionProfile`；在 `difficulties.hard` 下新增只读参考提示 `sectionPacingHints`。
   - [tools/CHART_STYLE.md](tools/CHART_STYLE.md)：补充 `BV1X8Fje4EYd` 全曲链接，新增 **1.1 前半段 vs 后半段对比**、**1.2 完整全曲 9 段情绪与密度弧线**、**1.3 拇指/双指人体工学与尾杀三段式要点**。
+
+## 2026-12-27 按 9 段弧线重生成《AIZO》谱面并打包验证
+
+- **规则与脚本升级**（不改 `minato-penguin.glb`、`simple` 踩音、判定窗、混音及 `full` 难度）：
+  - [tools/chart_rules.json](tools/chart_rules.json)：在 `difficulties.hard` 下新增 `sectionPacing`（进副歌前 `4` 拍呼吸低谷、主歌重长条/克制 Flick、副歌撤长条/抬升双押与 Flick、终盘 `28` 拍零长条三段式尾杀）。
+  - [scripts/stem_chart.py](scripts/stem_chart.py)：接入 `sectionPacing`，新增 `build_outro_stream`（终盘 `16` 步左右手交替连打）；增强 `add_hold_counter_taps`；修复 `voice_path` 硬编码 `0.56` 为 `release_beats`（`0.65`）消除 `hard/good` 串判。
+  - [tools/make_chart.py](tools/make_chart.py)：`manifest.json` 新增 `fullPlayBenchmark`。
+- **重生成后 `AIZO` 指标对照**：
+  - `simple/short`：`252` 音符、`2.80 NPS`、`0` 双押、`12` 长条、`0` Flick、`maxSimultaneousNotes=1`。
+  - `hard/short`：`546` 音符、`6.07 NPS`、`114/432` 双押（`26.4%`）、`34` 长条（`6.2%`，另手陪打 `18/34` 共 `19` 个单点）、`66` Flick（`12.1%`）、`32` 步 `fill`（两段副歌前各 `8` 步 + 尾杀 `16` 步）、`L/R = 50.0% / 50.0%`、`maxSimultaneousNotes=2`。
+  - 分段反转对比：`verse` 长条 `11`（`11.1%`）/ Flick `9`（`9.1%`）；`chorus1` 长条 `3`（`1.9%`）/ Flick `20`（`13.0%`）/ 双押 `52.5%`；`chorus2` 长条 `4`（`2.8%`）/ Flick `18`（`12.8%`）/ 双押 `31.8%`；`tail86.5–95s` 零长条（`hl=0`）。
+- **全量回归通过（`dist/` @ `127.0.0.1:5188`）**：
+  - `npm.cmd run build`：`404 ms`；`minato-penguin.glb` SHA256 一致（`FCFFA851E721DC998CE23D7E8192D1B85CD7791A0598819B664BA4274F0B6EA2`）。
+  - `verify_chart.mjs`：`CHART_ASSERT_OK`；`verify_stems.py`：通过；`verify_overrides.py`：`OVERRIDES_OK`。
+  - `verify_judgement.mjs`：`JUDGEMENT_OK`（`hard/good` = `300,000`，`546/546 GOOD`，`0` 连）。
+  - `verify_flick.mjs`：双端 `5/5 Perfect`；`verify_mix.mjs`：`peak=0.445, clipped=0, relativeDifferenceDb=-0.84 dB`；`verify_sync.mjs`：`SYNC_OK`（`28/28 Perfect, median=2ms`）；`check.mjs`：`CHECK_OK`。

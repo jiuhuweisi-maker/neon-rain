@@ -359,6 +359,40 @@
         "chorusFlickAndChordSurge": true,
         "outroZeroHoldClimax": true,
         "avoidAdjacentSameHandChord": true
+      },
+      "sectionPacing": {
+        "preFillBreatherBeats": 4.0,
+        "verse": {
+          "chordDrumThreshold": 0.92,
+          "holdCooldownBeats": 1.4,
+          "nonVocalHoldMin": 0.72,
+          "nonVocalHoldCooldownBeats": 1.8,
+          "nonVocalHoldBeats": 1.5,
+          "flickCooldownBeats": 4.5,
+          "flickAccentBoost": 0.14
+        },
+        "chorus": {
+          "chordDrumThreshold": 0.66,
+          "chorus2ChordDrumThreshold": 0.58,
+          "chordCooldownBeats": 0.85,
+          "holdCooldownBeats": 4.5,
+          "allowNonVocalHold": false,
+          "flickCooldownBeats": 1.35,
+          "flickAccentReduction": 0.16
+        },
+        "outroClimax": {
+          "enabled": true,
+          "tailBeats": 28.0,
+          "allowHold": false,
+          "flickPhaseBeats": 12.0,
+          "streamPhaseBeats": 8.0,
+          "finishPhaseBeats": 8.0,
+          "flickCooldownBeats": 1.1,
+          "flickAccentReduction": 0.22,
+          "finishChordDrumThreshold": 0.50,
+          "finishChordCooldownBeats": 0.45,
+          "streamHandPattern": [0, 2, 1, 3]
+        }
       }
     }
   }

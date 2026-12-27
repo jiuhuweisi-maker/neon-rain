@@ -58,7 +58,7 @@ def main():
     meta = data["meta"]
     meta["beatSec"] = 60 / meta["bpm"]
     files = {}
-    manifest = {"version": 1, "rulesVersion": rules["version"], "referenceBenchmark": rules["referenceChart"]["bvid"], **meta, "sections": data["sections"], "energy1Hz": data["energy1Hz"], "charts": {}, "maxSimultaneousNotes": 0}
+    manifest = {"version": 1, "rulesVersion": rules["version"], "referenceBenchmark": rules["referenceChart"]["bvid"], "fullPlayBenchmark": rules["referenceChart"].get("fullPlayBvid", ""), **meta, "sections": data["sections"], "energy1Hz": data["energy1Hz"], "charts": {}, "maxSimultaneousNotes": 0}
     for name, source in (("easy", "simple"), ("hard", "hard")):
         pack = data["charts"][source]
         try:
