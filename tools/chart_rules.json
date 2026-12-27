@@ -3,6 +3,10 @@
   "referenceChart": {
     "videoUrl": "https://www.bilibili.com/video/BV1U46nYjEBu/",
     "bvid": "BV1U46nYjEBu",
+    "fullPlayVideoUrl": "https://www.bilibili.com/video/BV1X8Fje4EYd/",
+    "fullPlayBvid": "BV1X8Fje4EYd",
+    "fullPlayVideoDurationSec": 128,
+    "playStyleNote": "拇指党初见全曲实玩；Bestdori 659 EXPERT Lv.28 游戏内完整谱面为 90.90s（无独立 Full 版谱面），BV1U46nYjEBu 为前 45s 试玩片段",
     "title": "KiLLKiSS",
     "artist": "Ave Mujica",
     "difficulty": "EXPERT Lv.28",
@@ -28,7 +32,227 @@
       "sixteenthBurstBeats": [1.5, 4.0],
       "sixteenthBurstSteps": [7, 17],
       "typicalEndings": ["flick", "chord", "hold"]
-    }
+    },
+    "halfComparison": {
+      "firstHalf45s": {
+        "beatRange": [8, 158],
+        "durationSec": 45.0,
+        "onsets": 377,
+        "judgements": 437,
+        "avgNpsOnset": 8.38,
+        "avgNpsTotal": 9.71,
+        "peak2sNps": 12.0,
+        "chordMomentRatioPct": 24.0,
+        "holdCount": 44,
+        "holdOnsetRatioPct": 11.7,
+        "holdsWithCounterTap": 15,
+        "flickSingle": 18,
+        "flickEnd": 0,
+        "flickAllRatioPct": 4.8,
+        "step16Count": 78
+      },
+      "secondHalf46s": {
+        "beatRange": [158, 311],
+        "durationSec": 45.9,
+        "onsets": 434,
+        "judgements": 466,
+        "avgNpsOnset": 9.46,
+        "avgNpsTotal": 10.15,
+        "peak2sNps": 14.0,
+        "chordMomentRatioPct": 31.5,
+        "holdCount": 31,
+        "holdOnsetRatioPct": 7.1,
+        "holdsWithCounterTap": 2,
+        "flickSingle": 40,
+        "flickEnd": 10,
+        "flickAllRatioPct": 11.5,
+        "step16Count": 133
+      }
+    },
+    "ergonomics": {
+      "handBalance7kPct": {
+        "left": 48.5,
+        "center": 6.2,
+        "right": 45.4
+      },
+      "chordLaneSpan7k": {
+        "min": 2,
+        "median": 4,
+        "max": 6,
+        "spanAtLeast2Count": 177,
+        "totalChords": 177
+      },
+      "densityContrastRatio": 2.4,
+      "minSectionNps": 4.38,
+      "maxSectionNps": 10.51,
+      "outroKillPattern": {
+        "beatRange": [272, 311],
+        "holdCount": 0,
+        "phase1FlickBarrage": {
+          "beatRange": [272, 288],
+          "flickCount": 14,
+          "avgNpsOnset": 10.42
+        },
+        "phase2SixteenthStream": {
+          "beatRange": [292.5, 300.25],
+          "steps": 32,
+          "beats": 7.75,
+          "chordMomentRatioPct": 6.5
+        },
+        "phase3ChordFinish": {
+          "beatRange": [304, 311],
+          "chordMomentRatioPct": 100.0,
+          "flickCount": 4,
+          "avgNpsOnset": 11.43
+        }
+      }
+    },
+    "sectionProfile": [
+      {
+        "id": "intro",
+        "beatRange": [8, 40],
+        "secRange": [2.4, 12.0],
+        "avgNpsOnset": 10.0,
+        "peak2sNps": 11.5,
+        "chordMomentRatioPct": 21.5,
+        "holdCount": 3,
+        "holdOnsetRatioPct": 3.1,
+        "holdsWithCounterTap": 3,
+        "flickSingle": 3,
+        "flickEnd": 0,
+        "flickAllRatioPct": 3.1,
+        "step16Count": 29,
+        "role": "开场高能16分交互定调"
+      },
+      {
+        "id": "verse1",
+        "beatRange": [40, 112],
+        "secRange": [12.0, 33.6],
+        "avgNpsOnset": 8.1,
+        "peak2sNps": 10.5,
+        "chordMomentRatioPct": 25.0,
+        "holdCount": 36,
+        "holdOnsetRatioPct": 20.6,
+        "holdsWithCounterTap": 9,
+        "flickSingle": 3,
+        "flickEnd": 0,
+        "flickAllRatioPct": 1.7,
+        "step16Count": 24,
+        "role": "主歌降速、长条与另手陪打主力段，Flick极克制"
+      },
+      {
+        "id": "pre_chorus_break",
+        "beatRange": [112, 128],
+        "secRange": [33.6, 38.4],
+        "avgNpsOnset": 4.38,
+        "peak2sNps": 4.5,
+        "chordMomentRatioPct": 16.7,
+        "holdCount": 2,
+        "holdOnsetRatioPct": 9.5,
+        "holdsWithCounterTap": 2,
+        "flickSingle": 1,
+        "flickEnd": 0,
+        "flickAllRatioPct": 4.8,
+        "step16Count": 0,
+        "role": "全曲唯一呼吸低谷，零16分拉开2.4x高低潮反差"
+      },
+      {
+        "id": "pre_chorus_build",
+        "beatRange": [128, 144],
+        "secRange": [38.4, 43.2],
+        "avgNpsOnset": 9.38,
+        "peak2sNps": 11.0,
+        "chordMomentRatioPct": 28.6,
+        "holdCount": 3,
+        "holdOnsetRatioPct": 6.7,
+        "holdsWithCounterTap": 1,
+        "flickSingle": 2,
+        "flickEnd": 0,
+        "flickAllRatioPct": 4.4,
+        "step16Count": 16,
+        "role": "左右手对称9步16分交互过门+Flick双押切入副歌"
+      },
+      {
+        "id": "chorus1",
+        "beatRange": [144, 176],
+        "secRange": [43.2, 52.8],
+        "avgNpsOnset": 9.06,
+        "peak2sNps": 12.0,
+        "chordMomentRatioPct": 40.3,
+        "holdCount": 4,
+        "holdOnsetRatioPct": 4.6,
+        "holdsWithCounterTap": 0,
+        "flickSingle": 13,
+        "flickEnd": 2,
+        "flickAllRatioPct": 17.2,
+        "step16Count": 14,
+        "role": "副歌1爆发：撤长条、Flick密集释放+40%高双押收束"
+      },
+      {
+        "id": "bridge_slide",
+        "beatRange": [176, 208],
+        "secRange": [52.8, 62.4],
+        "avgNpsOnset": 8.23,
+        "peak2sNps": 11.5,
+        "chordMomentRatioPct": 25.4,
+        "holdCount": 15,
+        "holdOnsetRatioPct": 19.0,
+        "holdsWithCounterTap": 1,
+        "flickSingle": 3,
+        "flickEnd": 8,
+        "flickAllRatioPct": 13.9,
+        "step16Count": 28,
+        "role": "副歌后换气滑条/长条尾滑段（含8/10尾滑）+15步16分过门"
+      },
+      {
+        "id": "interlude_push",
+        "beatRange": [208, 240],
+        "secRange": [62.4, 72.0],
+        "avgNpsOnset": 9.79,
+        "peak2sNps": 14.0,
+        "chordMomentRatioPct": 44.6,
+        "holdCount": 8,
+        "holdOnsetRatioPct": 8.5,
+        "holdsWithCounterTap": 1,
+        "flickSingle": 0,
+        "flickEnd": 0,
+        "flickAllRatioPct": 0.0,
+        "step16Count": 22,
+        "role": "间奏强袭：b224-232 连续16/16(100%)双押纵连达14.0 NPS峰值+17步16分过门"
+      },
+      {
+        "id": "chorus2",
+        "beatRange": [240, 272],
+        "secRange": [72.0, 81.6],
+        "avgNpsOnset": 9.48,
+        "peak2sNps": 11.5,
+        "chordMomentRatioPct": 19.7,
+        "holdCount": 4,
+        "holdOnsetRatioPct": 4.4,
+        "holdsWithCounterTap": 0,
+        "flickSingle": 10,
+        "flickEnd": 0,
+        "flickAllRatioPct": 11.0,
+        "step16Count": 32,
+        "role": "终盘副歌高压16分连段+10个Flick衔接尾杀"
+      },
+      {
+        "id": "outro_kill",
+        "beatRange": [272, 311],
+        "secRange": [81.6, 93.3],
+        "avgNpsOnset": 10.51,
+        "peak2sNps": 13.5,
+        "chordMomentRatioPct": 28.1,
+        "holdCount": 0,
+        "holdOnsetRatioPct": 0.0,
+        "holdsWithCounterTap": 0,
+        "flickSingle": 23,
+        "flickEnd": 0,
+        "flickAllRatioPct": 18.7,
+        "step16Count": 45,
+        "role": "终盘零长条三段式尾杀：14 Flick轰炸 -> 32步(7.75拍)16分连打 -> 12/12(100%)双押重锤收尾"
+      }
+    ]
   },
   "hardConstraints": {
     "maxSimultaneousNotes": 2,
@@ -128,6 +352,13 @@
         "accentOtherThreshold": 0.64,
         "chorusAccentReduction": 0.10,
         "allowDuringHold": true
+      },
+      "sectionPacingHints": {
+        "verseHoldEmphasis": true,
+        "preChorusBreatherDip": true,
+        "chorusFlickAndChordSurge": true,
+        "outroZeroHoldClimax": true,
+        "avoidAdjacentSameHandChord": true
       }
     }
   }

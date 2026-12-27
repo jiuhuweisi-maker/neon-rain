@@ -648,3 +648,10 @@
 - `node scripts/verify_mix.mjs`：`hits=154`, `peak=0.452`, `clipped=0`, `relativeDifferenceDb=-1.17 dB`（清晰穿透 BGM、零削波）。
 - `node scripts/verify_judgement.mjs`：`JUDGEMENT_OK`（`perfect/normal/bounce=1,000,000`、`good=300,000 / 298,907` 且 `0` 连、`early=0`、`mash=977 / 2,560`、`random=81,760 / 150,186`、`allKeys=238,095 / 113,600`）。
 - `node scripts/verify_response.mjs`：通过（误差 `0 ms`）；`verify_flick.mjs`：通过（双端 5/5 Perfect、箭头仅触发 1 次）；`verify_tuning.mjs`：desktop/mobile OK（默认 `[10, 100, 0, 50, 100]`）；`verify_sync.mjs`：`SYNC_OK`（28/28 Perfect、`median=3 ms`）；`check.mjs`：`CHECK_OK`；`smoke_fever.mjs`：`SHORT_FEVER_OK`（`base=99`, `chorus=103`）。
+
+## 2026-12-27 完整全曲参考谱分段量化补全（BV1X8Fje4EYd）
+
+- **结论确认**：完整全曲实玩视频 `BV1X8Fje4EYd`（`128 s`，含选曲与结算，UP 主拇指党初见 EXPERT）与 `BV1U46nYjEBu`（前 `45 s` 试玩片段）对应同一张《KiLLKiSS》EXPERT Lv.28 游戏内完整谱面（Bestdori ID `659`，`90.90 s` / `811` 起音 / `903` 总判，无独立 Full 版谱面）。
+- **新增固化内容**（仅扩展规则基准与文档，未改动运行时代码、`minato-penguin.glb` 或现有 `public/audio/charts/*.json`）：
+  - [tools/chart_rules.json](tools/chart_rules.json)：在 `referenceChart` 下保留原有全部字段并新增 `fullPlayVideoUrl`/`fullPlayBvid`/`fullPlayVideoDurationSec`/`playStyleNote`、`halfComparison`（前 45s vs 后 46s 对比）、`ergonomics`（左右手 48.5%/45.4% 均衡、177/177 双押 `span >= 2`、2.40× 密度落差与零长条三段式尾杀）、9 段 `sectionProfile`；在 `difficulties.hard` 下新增只读参考提示 `sectionPacingHints`。
+  - [tools/CHART_STYLE.md](tools/CHART_STYLE.md)：补充 `BV1X8Fje4EYd` 全曲链接，新增 **1.1 前半段 vs 后半段对比**、**1.2 完整全曲 9 段情绪与密度弧线**、**1.3 拇指/双指人体工学与尾杀三段式要点**。
