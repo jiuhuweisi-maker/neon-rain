@@ -671,3 +671,19 @@
   - `verify_chart.mjs`：`CHART_ASSERT_OK`；`verify_stems.py`：通过；`verify_overrides.py`：`OVERRIDES_OK`。
   - `verify_judgement.mjs`：`JUDGEMENT_OK`（`hard/good` = `300,000`，`546/546 GOOD`，`0` 连）。
   - `verify_flick.mjs`：双端 `5/5 Perfect`；`verify_mix.mjs`：`peak=0.445, clipped=0, relativeDifferenceDb=-0.84 dB`；`verify_sync.mjs`：`SYNC_OK`（`28/28 Perfect, median=2ms`）；`check.mjs`：`CHECK_OK`。
+
+## 2026-12-27 专业 4K 音游写谱语法模板库与严格 BPM 拍格量化（规则 v2）
+
+- **模板与规则固化**（`tools/aizo.overrides.json` 保留仅作可选微调）：
+  - [tools/chart_rules.json](tools/chart_rules.json) 升级至 **v2**：新增 `quantization`（`4/8/12/16` 分拍格，误差 `<= 0.001` 拍）、`patterns4k` 六大模板（`trill16` / `scatter` / `stairs` / `chords` / `holdAndCounter` / `flick`）、防毒瘤约束（`minNonChordGapMs: 65`, `minSameLaneReleaseGapMs: 110`, `minSameHandStepMs: 120`, `maxConsecutiveSameLane: 2`, `allowSameHandChordAuto: false`）。
+  - [tools/CHART_STYLE.md](tools/CHART_STYLE.md) 与 [CODEX_OVERNIGHT_GUIDE.md](CODEX_OVERNIGHT_GUIDE.md)：补全 4K 写谱语法模板库、段落呼吸感与四重防毒瘤硬拦截说明。
+- **生成器与判定**：
+  - [scripts/stem_chart.py](scripts/stem_chart.py)：接入严格拍格吸附（`snap_beat`/`floor_beat`）、副歌前 `2` 拍 8 分散打 + `2` 拍严格 `0.25` 拍 16 分左右手交替 `Trill`、副歌中段 `4` 步短交互爆发、尾杀 8 分散打接 `2` 拍 16 分冲刺、平衡散打与对称异手双押轮换、楼梯顺指 `voice_path` 与最终守卫 `enforce_4k_ergonomics`。
+  - [runner.js](runner.js)：`nearestInput` 单轨按键改为标准音游 FIFO 判定（2 行），保证高速 16 分 `F-J-F-J` 交互零吃键。
+- **校验门禁升级**：
+  - [scripts/verify_chart.mjs](scripts/verify_chart.mjs)、[scripts/verify_stems.py](scripts/verify_stems.py)、[tools/chart_segment.py](tools/chart_segment.py)、[scripts/verify_overrides.py](scripts/verify_overrides.py)：拦截非拍点漂移、同手高频纵连、超过双押、自动同手双押、同手长条冲突及连续 3 颗同轨卡手。
+- **新版《AIZO》实测指标与全量验证（`dist/` @ `127.0.0.1:5188`）**：
+  - `simple/short`：`263` 音符、`2.92 NPS`、`0` 双押、`0` Flick、严格 4 分拍格、`maxSimultaneousNotes=1`。
+  - `hard/short`：`520` 音符、`5.78 NPS`、`91` 双押（`21.2%`）、`32` 长条（`6.2%`，另手陪打 `18/32` 共 `19` 单点）、`57` Flick（`11.0%`）、`fills=52`、`offGrid=0`、`sameHandJacks=0`、`sameHandChords=0`、`sameHandHoldConflicts=0`、`maxSameLaneStreak=2`、`trill16Steps=28`、`L/R=47.7%/52.3%`。
+  - 全部通过：`npm.cmd run build`（`346 ms`）、`verify_chart.mjs`（`CHART_ASSERT_OK`）、`verify_stems.py`、`verify_overrides.py`（`OVERRIDES_OK`）、`verify_judgement.mjs`（18/18 `JUDGEMENT_OK`）、`verify_flick.mjs`（双端 `5/5 Perfect`）、`verify_hit_bank.mjs`（`flickRms=0.0639 > perfectRms=0.0284`）、`verify_mix.mjs`（`clipped=0, relativeDifferenceDb=-2.10 dB`）、`verify_tuning.mjs`（`bgm: 50, sfx: 100`）、`verify_sync.mjs`（`median=2ms`）、`check.mjs`（`CHECK_OK`）。
+  - 企鹅模型 SHA256 未改：`FCFFA851E721DC998CE23D7E8192D1B85CD7791A0598819B664BA4274F0B6EA2`。

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rulesVersion": 1,
+  "rulesVersion": 2,
   "referenceBenchmark": "BV1U46nYjEBu",
   "fullPlayBenchmark": "BV1X8Fje4EYd",
   "title": "AIZO",
@@ -332,7 +332,7 @@
       "file": "easy.json",
       "maxSimultaneousNotes": 1,
       "counts": {
-        "short": 252,
+        "short": 263,
         "full": 567
       },
       "cleaned": {
@@ -354,7 +354,7 @@
       "file": "hard.json",
       "maxSimultaneousNotes": 2,
       "counts": {
-        "short": 546,
+        "short": 520,
         "full": 1248
       },
       "cleaned": {

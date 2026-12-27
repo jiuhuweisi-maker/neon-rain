@@ -51,7 +51,19 @@ def main():
                   'gaps <135ms', int(np.sum(gaps < .135)))
         manual = any(n["source"]=="manual" for n in notes)
         if len(gaps):
-            assert np.min(gaps) >= (.11299 if manual else .251 if diff=="easy" else .121)
+            assert np.min(gaps) >= (.0649 if (diff == "hard" and not manual) else .11299 if manual else .251 if diff=="easy" else .0649)
+        if diff == "hard" and not manual:
+            divs = (1, 2, 3, 4)
+            for n in notes:
+                assert any(abs(n["at"] * d - round(n["at"] * d)) <= 1e-3 * d for d in divs), f"off-grid note {n}"
+            last_hand = [-1e9, -1e9]
+            for i, n in enumerate(notes):
+                h = n["lane"] // 2
+                dt_hand = (n["at"] - last_hand[h]) * meta["beatSec"]
+                assert dt_hand <= 1e-4 or dt_hand >= 0.1195, f"same-hand rapid jack: {dt_hand*1000:.1f}ms at {n}"
+                last_hand[h] = n["at"]
+                if i > 0 and abs(notes[i-1]["at"] - n["at"]) < 1e-4:
+                    assert (notes[i-1]["lane"] // 2) != h, f"same-hand chord: {notes[i-1]} + {n}"
         by_section = {}
         for n in notes:
             by_section.setdefault(n["section"], Counter())[n["source"]] += 1
@@ -77,11 +89,12 @@ def main():
             if n["source"] in ("manual", "fill"):
                 continue
             if n["chordCount"] == 2:
-                assert n["source"] == "drums" and min(abs(drum-t)) < .035
+                # Strictly quantized grid notes may sit ~35-75ms from live-played drum peaks.
+                assert n["source"] == "drums" and min(abs(drum-t)) < .085
                 pairs.add(t)
             if n["duration"] and n["source"] == "vocals":
                 v = words[np.argmin(abs(starts-t))]
-                assert abs(v["t"]-t) < .055
+                assert abs(v["t"]-t) < .085
                 assert v["end"] >= t+n["duration"]*meta["beatSec"]-.001
         print(len(pairs), "drum pairs", Counter(n["type"] for n in notes))
 

@@ -92,7 +92,41 @@
 
 ---
 
-## 四、复用与接入约定
+## 四、专业 4K 音游写谱语法模板库（`patterns4k` + `quantization`，规则 v2）
+
+> 左手 **`D / F`（`0 / 1` 轨）**、右手 **`J / K`（`2 / 3` 轨）**。本套模板直接固化在 [chart_rules.json](chart_rules.json) 的 `quantization` 与 `patterns4k` 中，由 `scripts/stem_chart.py` 自动执行；`tools/aizo.overrides.json` **仅作可选局部微调**，今后《AIZO》及任意新曲（含 dots 自治转谱）都会自动生成爽感谱面。
+
+### 4.1 严格 BPM 拍格量化（`quantization`）
+- 先锁定歌曲真实 BPM 与首拍偏移 `firstBeatSec`。
+- **`simple`**：所有音符严格吸附到 **4 分音符（整数拍）** 网格，偏差 `<= 0.001` 拍。
+- **`hard`**：所有音符起音、长条时长与滑条节点严格吸附到 **4 分 / 8 分 / 12 分（三连音）/ 16 分** 拍格，偏差 `<= 0.001` 拍，严禁非拍点散碎漂移。
+
+### 4.2 六大自动配置模板（`patterns4k`）
+
+| 模板 | 触发时机与规则 | 手感保障 |
+|---|---|---|
+| **16 分交互（`trill16`）** | 进副歌/高潮前 `4` 拍过门（前 `2` 拍 8 分散打 + 后 `2` 拍严格 `60 / BPM / 4` 16 分交互 `F-J-F-J` / `D-K-D-K`，末步 `Flick`）；副歌中段 `4` 步短爆发；尾杀中段 8 分散打接 `2` 拍 16 分冲刺 | 左右手严格交替，**严禁同手高频 16 分纵连（`jacks`）** |
+| **散打（`scatter`）** | 主干鼓点/伴奏切分自动轮换 `D-J-F-K-D-K-F-J` 等交替序列 | 左右手负载维持 **`42%–58%`**，**严禁连续 3 颗以上同轨卡手** |
+| **楼梯 / 折返（`stairs`）** | 人声/旋律单调上行 `D-F-J-K`、下行 `K-J-F-D` 及折返（步距 `>= 0.5` 拍） | 顺指过渡，高速段自动切异手 |
+| **异手对称双押（`chords`）** | 强鼓点重音轮换对称/斜向异手双押 **`D+K` / `F+J` / `D+J` / `F+K`** | 禁止自动同手双押，严守 **`maxSimultaneousNotes <= 2`** |
+| **长条与另手陪打（`holdAndCounter`）** | 长音/人声延音放拍格长条；`hard` 允许另一只手严格按 4/8 分拍格陪打单点 | 按住手锁死防同手冲突，另一手畅打 |
+| **自然上滑（`flick`）** | 不限死位置：乐句重音、反拍、长条尾端、交互收尾或副歌峰值均可自然接上 | 配合清脆金属铃音上滑音效 |
+
+### 4.3 段落呼吸感编排（`hard` 对标 Lv.28 层次，`simple` 维持简单踩音）
+- **前奏 / 主歌**：克制留白，主歌承担主要长条与另手陪打，Flick 克制。
+- **预副歌 / 进高潮前**：先留 `4` 拍呼吸低谷 → 再接 `2` 拍 8 分散打 + `2` 拍 16 分左右手交替 `Trill` 冲刺（末步 `Flick`）。
+- **副歌爆发**：收减长条，抬升对称异手双押 + 4 步 16 分短交互 + 长条陪打 + Flick。
+- **尾杀**：零长条三段式（Flick 轰炸 → 8 分散打接 16 分 Trill 冲刺 → 异手对称双押重锤收尾）。
+
+### 4.4 四重防毒瘤硬拦截（`verify_chart.mjs` / `verify_stems.py` / `chart_segment.py`）
+1. **非拍点漂移拦截**：`offGrid === 0`（偏差 `<= 0.001` 拍）。
+2. **超过双押与同手冲突拦截**：`maxSimultaneousNotes <= 2`，自动双押 `sameHandChords === 0`，`sameHandHoldConflicts === 0`。
+3. **同手高频纵连拦截**：`sameHandJacks === 0`（同一只手非同拍相邻音符间隔 `>= 120 ms`）。
+4. **反人类跳指 / 卡手拦截**：`maxSameLaneStreak <= 2`（禁连续 3 颗以上同轨），左右手负载 `40%–60%`，且 `hard/short` 必含真 16 分左右手交替交互（`trill16Steps >= 12`）。
+
+---
+
+## 五、复用与接入约定
 
 - **Python 脚本**：`scripts/stem_chart.py`、`tools/make_chart.py`、`tools/chart_segment.py`、`scripts/verify_stems.py` 均直接读取 `tools/chart_rules.json`。
 - **JS/MJS 脚本**：`scripts/verify_chart.mjs` 读取 `tools/chart_rules.json` 执行硬约束与风格统计校验。

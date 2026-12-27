@@ -24,6 +24,8 @@ def load_constraints():
         hc["minNonChordGapMs"] / 1000.0,
         hc["minSameLaneReleaseGapMs"] / 1000.0,
         hc["minHoldMs"] / 1000.0,
+        hc.get("minSameHandStepMs", 120) / 1000.0,
+        hc.get("maxConsecutiveSameLane", 2),
     )
 
 
@@ -63,14 +65,16 @@ def lane_index(key):
     return KEYS.index(key)
 
 
-def manual_note(item, bounds, meta):
-    _, intro_sec, outro_margin_sec, _, _, min_hold_sec = load_constraints()
+def manual_note(item, bounds, meta, is_bars=False):
+    _, intro_sec, outro_margin_sec, _, _, min_hold_sec, _, _ = load_constraints()
     lo, hi, zero, scale = bounds
     if set(item)-{"at","lane","type","duration","nodes"}:
         raise ValueError(f"Unknown field in {item}")
     kind, key = item["type"], item["lane"]
     lane = lane_index(key)
     at = round(zero + number(item["at"])*scale, 8)
+    if is_bars and not any(abs(at * d - round(at * d)) <= 1e-3 * d for d in (1, 2, 3, 4)):
+        raise ValueError(f"Off-grid bar note at beat {at}: use 4th/8th/12th/16th subdivision")
     length = round(number(item.get("duration",0))*scale, 8)
     when = meta["firstBeatSec"] + at*meta["beatSec"]
     if not lo<=at<hi or when<intro_sec or when+length*meta["beatSec"]>meta["shortEndSec"]-outro_margin_sec:
@@ -95,11 +99,14 @@ def manual_note(item, bounds, meta):
 
 def check_and_group(notes, meta):
     # Include holds that started outside the edited section. Never drop a user's note.
-    max_simul, _, _, min_gap_sec, min_release_sec, _ = load_constraints()
+    max_simul, _, _, min_gap_sec, min_release_sec, _, min_same_hand_sec, max_streak = load_constraints()
     beat = meta["beatSec"]
     busy = []
     previous = None
     release = [-math.inf]*4
+    hand_last = [-math.inf, -math.inf]
+    streak_lane = -1
+    streak_count = 0
     for i,n in enumerate(notes):
         start = n["at"]
         when = meta["firstBeatSec"]+start*beat
@@ -109,6 +116,22 @@ def check_and_group(notes, meta):
         lanes = {n["lane"]} | {nd["lane"] for nd in n.get("nodes") or []}
         if any((start-release[l])*beat < min_release_sec for l in lanes):
             raise ValueError(f"{when:.5f}s: same-lane collision or insufficient release gap on {n['key']}")
+        is_chord = (i > 0 and abs(notes[i-1]["at"] - start) < 1e-6) or (i + 1 < len(notes) and abs(notes[i+1]["at"] - start) < 1e-6)
+        hand = n["lane"] // 2
+        if n.get("source") == "manual" or not is_chord:
+            dt_hand = (start - hand_last[hand]) * beat
+            if 1e-6 < dt_hand < min_same_hand_sec - 1e-6:
+                raise ValueError(f"{when:.5f}s: same-hand rapid jack ({dt_hand*1000:.1f}ms < {int(round(min_same_hand_sec*1000))}ms) on {n['key']}")
+        if n.get("source") == "manual":
+            if is_chord:
+                streak_lane, streak_count = n["lane"], 1
+            elif n["lane"] == streak_lane:
+                streak_count += 1
+                if streak_count > max_streak:
+                    raise ValueError(f"{when:.5f}s: more than {max_streak} consecutive same-lane notes on {n['key']}")
+            else:
+                streak_lane, streak_count = n["lane"], 1
+        hand_last[hand] = start
         for lane in lanes:
             release[lane] = start + n["duration"]
         busy = [end for end in busy if end>start-1e-7]
@@ -134,7 +157,7 @@ def apply_segments(notes, meta, config, difficulty):
         if any(lo<b and hi>a for a,b in intervals):
             raise ValueError(f"{difficulty} segment {i+1} overlaps another segment")
         intervals.append((lo,hi))
-        additions.extend(manual_note(n,bounds,meta) for n in seg["notes"])
+        additions.extend(manual_note(n,bounds,meta,is_bars=("bars" in seg)) for n in seg["notes"])
     if not intervals:
         return notes
     result = [n for n in notes if not any(a<=n["at"]<b for a,b in intervals)] + additions

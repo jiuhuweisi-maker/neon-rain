@@ -21,10 +21,10 @@
 
 ## 二、全局写谱规范（所有新曲目必须复用）与手写精修
 
-- **全局写谱规范（单一事实来源）**：
-  - [tools/CHART_STYLE.md](tools/CHART_STYLE.md)：基于 Bilibili 参考视频 `BV1U46nYjEBu`（Ave Mujica《KiLLKiSS》EXPERT **Lv.28**）总结的写谱原则、判定窗基准与混音基准。
-  - [tools/chart_rules.json](tools/chart_rules.json)：机器可读配置（含 `referenceChart` 量化特征：`8.92 NPS`、`27.9%` 双押时刻、`9.2%` 长条与 `22.7%` 另手陪打、`7.2%/8.4%` Flick、副歌前 `3.5–4.5` 拍规整交替过门；硬约束；`simple ±55/±105/±140 ms`、`hard ±45/±85/±115 ms`；默认 `BGM 50% / SFX 100%`）。
-  - **强制要求**：后续 M1（纯浏览器上传新曲转谱）与 M2（本地离线 CLI 转谱）都必须直接读取 `tools/chart_rules.json`，生成后自动对照硬约束与 `targetRatios`。
+- **全局写谱规范（单一事实来源，规则 v2）**：
+  - [tools/CHART_STYLE.md](tools/CHART_STYLE.md)：专业 4K（`D/F` 左手、`J/K` 右手）自动写谱语法模板库、严格 BPM 拍格量化与四重防毒瘤门禁；基于 `BV1U46nYjEBu` / `BV1X8Fje4EYd`（Ave Mujica《KiLLKiSS》EXPERT **Lv.28**）。
+  - [tools/chart_rules.json](tools/chart_rules.json)：机器可读配置（v2 新增 `quantization` 4/8/12/16 分拍格、`patterns4k` 六大模板 `trill16`/`scatter`/`stairs`/`chords`/`holdAndCounter`/`flick`、`sectionPacing` 9 段弧线与 `minSameHandStepMs: 120` / `maxConsecutiveSameLane: 2` / `allowSameHandChordAuto: false`）。
+  - **强制要求**：今后上传任何新曲子（M1 / M2）及 dots 自治优化都必须直接读取 `tools/chart_rules.json` v2，严禁退回非拍点漂移、同手高频纵连或超过双押；`tools/aizo.overrides.json` 仅作可选局部微调。
 - **局部手写精修入口**：完整字段说明与示例见 [tools/CHART.md](tools/CHART.md)。常用命令：
 
 ```powershell

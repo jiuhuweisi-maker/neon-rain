@@ -142,6 +142,27 @@ def main():
                     {"difficulty": "easy", "seconds": [26.0, 29.0], "notes": [{"at": 27.5, "lane": "F", "type": "tap"}]},
                 ]
             },
+            "same_hand_16th_jack": {
+                "segments": [{
+                    "difficulty": "hard",
+                    "bars": [bar_lo, bar_hi],
+                    "notes": [
+                        {"at": 1.0, "lane": "D", "type": "tap"},
+                        {"at": 1.25, "lane": "F", "type": "tap"},
+                    ],
+                }]
+            },
+            "triple_same_lane": {
+                "segments": [{
+                    "difficulty": "hard",
+                    "bars": [bar_lo, bar_hi],
+                    "notes": [
+                        {"at": 1.0, "lane": "D", "type": "tap"},
+                        {"at": 2.0, "lane": "D", "type": "tap"},
+                        {"at": 3.0, "lane": "D", "type": "tap"},
+                    ],
+                }]
+            },
         }
         for name, payload in invalid_cases.items():
             bad_ov = tmp_path / f"{name}.json"

@@ -576,6 +576,7 @@ function nearestInput(curBeat, laneIndex, flickOnly) {
     const ms = (curBeat-n.at)*chartsMeta.beatSec*1000
     if (ms < -win.earlyBad*1.15) break
     if (!gradeInput(ms,win,flick)) continue
+    if (laneIndex>=0) return n
     if (Math.abs(ms)<distance) {
       best = n
       distance = Math.abs(ms)

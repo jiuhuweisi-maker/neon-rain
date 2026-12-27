@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "referenceChart": {
     "videoUrl": "https://www.bilibili.com/video/BV1U46nYjEBu/",
     "bvid": "BV1U46nYjEBu",
@@ -258,9 +258,72 @@
     "maxSimultaneousNotes": 2,
     "introSilenceSec": 5.0,
     "outroMarginSec": 0.3,
-    "minNonChordGapMs": 113,
-    "minSameLaneReleaseGapMs": 55,
+    "minNonChordGapMs": 65,
+    "minSameLaneReleaseGapMs": 110,
+    "minSameHandStepMs": 120,
+    "maxConsecutiveSameLane": 2,
+    "allowSameHandChordAuto": false,
     "minHoldMs": 150
+  },
+  "quantization": {
+    "enabled": true,
+    "allowedSubdivisions": [4, 8, 12, 16],
+    "allowedDivisorsPerBeat": [1, 2, 3, 4],
+    "maxDriftBeats": 0.001,
+    "simpleDivisorsPerBeat": [1],
+    "hardDivisorsPerBeat": [1, 2, 3, 4],
+    "snapHoldsToGrid": true
+  },
+  "patterns4k": {
+    "hands": {
+      "left": [0, 1],
+      "right": [2, 3],
+      "keys": ["D", "F", "J", "K"]
+    },
+    "trill16": {
+      "description": "16分左右手严格交替交互，步距严格等于 60 / BPM / 4（0.25 拍），禁同手高频纵连",
+      "stepBeats": 0.25,
+      "pairs": [[1, 2], [0, 3], [2, 1], [3, 0]],
+      "preChorusLeadBeats": 4.0,
+      "preChorusEighthBeats": 2.0,
+      "preChorusTrillBeats": 2.0,
+      "chorusBurstSteps": 4,
+      "endWithFlick": true
+    },
+    "scatter": {
+      "description": "左右手交替动态切轨散打，均衡左右手负载，禁连续3颗以上同轨",
+      "sequences": [
+        [0, 2, 1, 3, 0, 3, 1, 2],
+        [3, 1, 2, 0, 3, 0, 2, 1],
+        [0, 2, 1, 3, 0, 2, 1, 3]
+      ],
+      "maxConsecutiveSameLane": 2,
+      "targetLeftRightRangePct": [42.0, 58.0]
+    },
+    "stairs": {
+      "description": "旋律上行/下行顺指楼梯与折返过渡（需步距 >= 0.5 拍防同手高频纵连）",
+      "ascending": [0, 1, 2, 3],
+      "descending": [3, 2, 1, 0],
+      "turnaroundUp": [0, 1, 2, 3, 2, 1],
+      "turnaroundDown": [3, 2, 1, 0, 1, 2],
+      "minStepBeats": 0.5,
+      "minPitchDeltaSemitones": 0.55
+    },
+    "chords": {
+      "description": "优先异手对称双押，禁止自动生成同手双押，严守 maxSimultaneousNotes <= 2",
+      "preferredSymmetric": [[0, 3], [1, 2]],
+      "preferredDiagonal": [[0, 2], [1, 3]],
+      "allowSameHand": false
+    },
+    "holdAndCounter": {
+      "description": "长音/人声延音放拍格长条；hard 允许另手严格按拍格陪打单点或顺手 Flick",
+      "counterGridDivisors": [1, 2],
+      "lockHoldingHand": true
+    },
+    "flick": {
+      "description": "不限位置，乐句重音、反拍、长条尾端或交互收尾自然衔接",
+      "naturalAnchors": ["phraseAccent", "offbeat", "holdTailFollowup", "fillEnding", "chorusPeak"]
+    }
   },
   "judgementWindowsMs": {
     "simple": {
@@ -326,10 +389,14 @@
         "enabled": true,
         "targetSectionPrefixes": ["chorus", "drop"],
         "leadBeats": 4,
+        "eighthBeats": 2,
+        "trillBeats": 2,
         "stepBeats": 0.5,
-        "minStepMs": 128,
-        "allowSixteenthWhenBpmAtMost": 132,
-        "handPattern": [0, 2, 1, 3, 0, 2, 1, 3],
+        "trillStepBeats": 0.25,
+        "trillPairs": [[1, 2], [0, 3]],
+        "minStepMs": 65,
+        "allowSixteenthWhenBpmAtMost": 240,
+        "handPattern": [0, 2, 1, 3],
         "endWithFlick": true
       },
       "hold": {
@@ -391,7 +458,8 @@
           "flickAccentReduction": 0.22,
           "finishChordDrumThreshold": 0.50,
           "finishChordCooldownBeats": 0.45,
-          "streamHandPattern": [0, 2, 1, 3]
+          "streamHandPattern": [0, 2, 1, 3],
+          "streamUseTrillTail": true
         }
       }
     }

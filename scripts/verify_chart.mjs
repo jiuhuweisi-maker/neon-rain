@@ -137,9 +137,73 @@ for (const diff of ['simple', 'hard']) {
     assert.equal(invalidDurations, 0, `${diff}/${len} 出现非法/负时长音符: ${invalidDurations}`)
     assert.equal(introNotes, 0, `${diff}/${len} 前奏 00:00-00:05 应为 0 音符`)
     if (diff === 'hard' && len === 'short') {
+      const qc = rules.quantization || { simpleDivisorsPerBeat: [1], hardDivisorsPerBeat: [1, 2, 3, 4], maxDriftBeats: 0.001 }
+      const divs = qc.hardDivisorsPerBeat || [1, 2, 3, 4]
+      const tol = qc.maxDriftBeats ?? 0.001
+      const onGrid = x => divs.some(d => Math.abs(x * d - Math.round(x * d)) <= tol * d)
+      let offGridNotes = 0
+      for (const n of list) {
+        if (!onGrid(n.at) || (n.duration > 0 && !onGrid(n.duration))) offGridNotes++
+        if (n.nodes && n.nodes.some(nd => !onGrid(nd.at))) offGridNotes++
+      }
+
+      // 同手高频纵连 & 同手双押 & 连续同轨拦截
+      let sameHandJacks = 0
+      let sameHandChords = 0
+      let sameHandHoldConflicts = 0
+      let maxSameLaneStreak = 0
+      let curStreak = 0, lastLane = -1
+      const lastByHand = [-1e9, -1e9]
+      const handCounts = [0, 0]
+      let trill16Steps = 0, prevTrill = null
+      for (let i = 0; i < list.length; i++) {
+        const n = list[i]
+        const hand = Math.floor(n.lane / 2)
+        handCounts[hand]++
+        const isChord = (i > 0 && Math.abs(list[i - 1].at - n.at) < 1e-4) || (i + 1 < list.length && Math.abs(list[i + 1].at - n.at) < 1e-4)
+        if (isChord) {
+          if (i > 0 && Math.abs(list[i - 1].at - n.at) < 1e-4 && Math.floor(list[i - 1].lane / 2) === hand && n.source !== 'manual') sameHandChords++
+          curStreak = 1
+          lastLane = n.lane
+        } else {
+          if (n.lane === lastLane) curStreak++
+          else curStreak = 1
+          lastLane = n.lane
+          maxSameLaneStreak = Math.max(maxSameLaneStreak, curStreak)
+        }
+        const dtHandMs = (n.at - lastByHand[hand]) * beatSec * 1000
+        if (dtHandMs > 0.1 && dtHandMs < (hc.minSameHandStepMs ?? 120) - 0.5) sameHandJacks++
+        if (!isChord || (i > 0 && Math.abs(list[i - 1].at - n.at) < 1e-4)) lastByHand[hand] = n.at
+        for (const h of list) {
+          if (h === n || !(h.duration > 0)) continue
+          if (n.at > h.at + 1e-4 && n.at < h.at + h.duration - 1e-4 && Math.floor(h.lane / 2) === hand) sameHandHoldConflicts++
+        }
+        if (prevTrill && Math.abs((n.at - prevTrill.at) - 0.25) < 0.01 && Math.floor(prevTrill.lane / 2) !== hand) {
+          trill16Steps++
+        }
+        prevTrill = n
+      }
+      const leftPct = Number(((100 * handCounts[0]) / Math.max(1, list.length)).toFixed(1))
+      const rightPct = Number(((100 * handCounts[1]) / Math.max(1, list.length)).toFixed(1))
+      console.log(
+        `  [4K ERGONOMICS] offGrid=${offGridNotes} | sameHandJacks=${sameHandJacks} | sameHandChords=${sameHandChords} | ` +
+        `sameHandHoldConflicts=${sameHandHoldConflicts} | maxSameLaneStreak=${maxSameLaneStreak} | trill16Steps=${trill16Steps} | L/R=${leftPct}%/${rightPct}%`
+      )
+      assert.equal(offGridNotes, 0, `hard/short 出现非拍点漂移: ${offGridNotes}`)
+      assert.equal(sameHandJacks, 0, `hard/short 出现同手高频纵连: ${sameHandJacks}`)
+      assert.equal(sameHandChords, 0, `hard/short 出现自动同手双押: ${sameHandChords}`)
+      assert.equal(sameHandHoldConflicts, 0, `hard/short 出现同手按住长条冲突: ${sameHandHoldConflicts}`)
+      assert.ok(maxSameLaneStreak <= (hc.maxConsecutiveSameLane ?? 2), `hard/short 出现连续 ${maxSameLaneStreak} 颗同轨卡手`)
+      assert.ok(leftPct >= 40 && leftPct <= 60, `hard/short 左右手负载失衡: ${leftPct}%/${rightPct}%`)
+      assert.ok(trill16Steps >= 12, `hard/short 缺少 16 分左右手交替交互: ${trill16Steps}`)
       assert.ok(fillCount >= 8, `hard/short 缺少副歌前规整过门: fillCount=${fillCount}`)
       assert.ok(counterTaps > 0, `hard/short 缺少长条期间另一只手陪打单点`)
       assert.ok(flickCount > 0, `hard/short 缺少 Flick`)
+    }
+    if (diff === 'simple' && len === 'short') {
+      const tol = rules.quantization?.maxDriftBeats ?? 0.001
+      const offSimple = list.filter(n => Math.abs(n.at - Math.round(n.at)) > tol).length
+      assert.equal(offSimple, 0, `simple/short 出现非 4 分拍点漂移: ${offSimple}`)
     }
   }
 }
