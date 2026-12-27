@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "rulesVersion": 1,
+  "referenceBenchmark": "BV1U46nYjEBu",
   "title": "AIZO",
   "audioUrl": "/audio/aizo.mp3",
   "durationSec": 227.23,
@@ -351,7 +353,7 @@
       "file": "hard.json",
       "maxSimultaneousNotes": 2,
       "counts": {
-        "short": 502,
+        "short": 548,
         "full": 1248
       },
       "cleaned": {

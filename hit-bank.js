@@ -2,7 +2,7 @@
 // graph construction on a hit, no look-ahead compression on the song.
 export function createHitBank(ctx, destination) {
   const bus = ctx.createWaveShaper()
-  bus.curve = Float32Array.from({length:4097}, (_,i) => .215 * Math.tanh((i / 2048 - 1) / .215))
+  bus.curve = Float32Array.from({length:4097}, (_,i) => .46 * Math.tanh((i / 2048 - 1) / .46))
   bus.connect(destination)
   const buffers = new Map()
   let seed = 28717
@@ -32,19 +32,25 @@ export function createHitBank(ctx, destination) {
   }
   for (const [grade,factor,gain] of [['PERFECT',1,1],['GREAT',.71,.82],['GOOD',.33,.64]]) {
     bake(grade,.12,[
-      ['air',6800*factor,2300*factor,.037,.16*gain,.00065],
-      ['ring',3250*factor,2840*factor,.066,.068*gain],
-      ['ring',5220*factor,4910*factor,.046,.033*gain,.001,.002],
-      ['body',212,78,.105,.104*gain,.002]
+      ['air',6800*factor,2300*factor,.037,.27*gain,.00065],
+      ['ring',3250*factor,2840*factor,.066,.12*gain],
+      ['ring',5220*factor,4910*factor,.046,.058*gain,.001,.002],
+      ['body',212,78,.105,.165*gain,.002]
     ])
   }
-  bake('accent',.15,[['body',163,59,.14,.1,.003],['air',2800,900,.068,.10,.002]])
-  bake('flick',.18,[['air',850,9300,.175,.28,.028],['ring',1350,5400,.088,.066,.009,.021],
-                    ['ring',3850,6970,.066,.039,.004,.036]])
-  bake('pulse',.105,[['body',360,332,.098,.019,.013],['ring',1260,1340,.082,.009,.011]])
-  bake('release',.13,[['ring',1800,2240,.118,.042,.004],['air',3500,1500,.07,.077,.004]])
-  bake('miss',.16,[['body',135,53,.15,.105,.004],['air',630,145,.082,.11,.002]])
-  bake('key',.045,[['air',4300,2700,.035,.069],['body',870,540,.032,.034]])
+  bake('accent',.15,[['body',163,59,.14,.16,.003],['air',2800,900,.068,.16,.002]])
+  // Crisp, bright upward dual-harmonic metallic swipe for unmistakable Flick feedback.
+  bake('flick',.17,[
+    ['air',5200,11800,.058,.36,.001,0],
+    ['ring',4200,6800,.034,.28,.0005,0],
+    ['ring',1980,4400,.118,.34,.0018,.005],
+    ['ring',2970,6600,.096,.24,.0018,.011],
+    ['ring',5940,8800,.072,.14,.002,.016]
+  ])
+  bake('pulse',.105,[['body',360,332,.098,.032,.013],['ring',1260,1340,.082,.016,.011]])
+  bake('release',.13,[['ring',1800,2240,.118,.072,.004],['air',3500,1500,.07,.13,.004]])
+  bake('miss',.16,[['body',135,53,.15,.17,.004],['air',630,145,.082,.17,.002]])
+  bake('key',.045,[['air',4300,2700,.035,.115],['body',870,540,.032,.058]])
   let variant=0
   function play(id, lane=1, level=1) {
     const voice=ctx.createBufferSource()
@@ -61,9 +67,13 @@ export function createHitBank(ctx, destination) {
   return {play, hit(n,grade) {
     const chord=n.chordCount===2
     const level=grade==='PERFECT'?1:grade==='GREAT'?.76:.52
+    if (n.type==='flick') {
+      play('flick',n.lane,level)
+      play(grade,n.lane,.52)
+      return
+    }
     play(grade,n.lane,chord?.72:1)
     if (chord || n.type==='hold' || n.type==='slide' || n.at%4===0)
       play('accent',n.lane,level*(chord?.62:.82))
-    if (n.type==='flick') play('flick',n.lane,level)
   }}
 }

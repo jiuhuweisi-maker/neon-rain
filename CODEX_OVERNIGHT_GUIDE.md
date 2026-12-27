@@ -19,9 +19,13 @@
 
 ---
 
-## 二、手动精修谱面速查
+## 二、全局写谱规范（所有新曲目必须复用）与手写精修
 
-完整字段说明与示例见 [tools/CHART.md](tools/CHART.md)。常用命令：
+- **全局写谱规范（单一事实来源）**：
+  - [tools/CHART_STYLE.md](tools/CHART_STYLE.md)：基于 Bilibili 参考视频 `BV1U46nYjEBu`（Ave Mujica《KiLLKiSS》EXPERT **Lv.28**）总结的写谱原则、判定窗基准与混音基准。
+  - [tools/chart_rules.json](tools/chart_rules.json)：机器可读配置（含 `referenceChart` 量化特征：`8.92 NPS`、`27.9%` 双押时刻、`9.2%` 长条与 `22.7%` 另手陪打、`7.2%/8.4%` Flick、副歌前 `3.5–4.5` 拍规整交替过门；硬约束；`simple ±55/±105/±140 ms`、`hard ±45/±85/±115 ms`；默认 `BGM 50% / SFX 100%`）。
+  - **强制要求**：后续 M1（纯浏览器上传新曲转谱）与 M2（本地离线 CLI 转谱）都必须直接读取 `tools/chart_rules.json`，生成后自动对照硬约束与 `targetRatios`。
+- **局部手写精修入口**：完整字段说明与示例见 [tools/CHART.md](tools/CHART.md)。常用命令：
 
 ```powershell
 # 查看当前 AIZO 短谱指定小节或秒数（不修改文件）

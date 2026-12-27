@@ -11,6 +11,7 @@
 - **预览页**：雪地模型预览独立保留在 `/penguin-preview.html`。
 
 ### 文档索引
+- [tools/CHART_STYLE.md](tools/CHART_STYLE.md) & [tools/chart_rules.json](tools/chart_rules.json)：全局写谱偏好与手感规范（基于 `BV1U46nYjEBu`《KiLLKiSS》Lv.28 量化基准，供后续新曲自动转谱与编谱共用）
 - [tools/CHART.md](tools/CHART.md)：局部手写精修谱面指南（查看/导出/校验/回退）
 - [CODEX_OVERNIGHT_GUIDE.md](CODEX_OVERNIGHT_GUIDE.md)：通宵自治打磨、上传歌曲自动转谱路线与自测闭环指南
 - [HANDOFF.md](HANDOFF.md)：历轮改动与实测验收交接记录

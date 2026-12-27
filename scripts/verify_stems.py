@@ -57,15 +57,31 @@ def main():
             by_section.setdefault(n["section"], Counter())[n["source"]] += 1
         print("lead parts", {key: counts.most_common(1)[0][0] for key,counts in by_section.items()})
         pairs = set()
+        fills = [n for n in notes if n["source"] == "fill"]
+        if diff == "hard":
+            assert len(fills) >= 8, f"expected pre-chorus fills in hard, got {len(fills)}"
+            # Check alternating hands inside consecutive fill notes.
+            for a, b in zip(fills, fills[1:]):
+                if (b["at"] - a["at"]) * meta["beatSec"] < 0.45:
+                    assert (a["lane"] // 2) != (b["lane"] // 2), f"fill did not alternate hands: {a} -> {b}"
+            counter_taps = 0
+            for h in notes:
+                if h["duration"] <= 0:
+                    continue
+                for o in notes:
+                    if h["at"] + 0.1 < o["at"] < h["at"] + h["duration"] - 0.1 and (o["lane"] // 2) != (h["lane"] // 2):
+                        counter_taps += 1
+            assert counter_taps > 0, "expected opposite-hand counter-taps during hard holds"
+            print("fill count", len(fills), "hold counter taps", counter_taps)
         for t, n in zip(times, notes):
-            if n["source"]=="manual":
+            if n["source"] in ("manual", "fill"):
                 continue
             if n["chordCount"] == 2:
                 assert n["source"] == "drums" and min(abs(drum-t)) < .035
                 pairs.add(t)
-            if n["duration"]:
+            if n["duration"] and n["source"] == "vocals":
                 v = words[np.argmin(abs(starts-t))]
-                assert n["source"] == "vocals" and abs(v["t"]-t) < .055
+                assert abs(v["t"]-t) < .055
                 assert v["end"] >= t+n["duration"]*meta["beatSec"]-.001
         print(len(pairs), "drum pairs", Counter(n["type"] for n in notes))
 

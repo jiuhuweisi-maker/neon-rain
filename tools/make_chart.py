@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from analyze_aizo import generate
 from separate_stems import ensure_stems
-from chart_segment import CONFIG, apply_segments, read
+from chart_segment import CONFIG, RULES_PATH, apply_segments, read
 
 
 def validate(notes, meta):
@@ -44,6 +44,7 @@ def main():
     parser.add_argument("--overrides", type=Path, default=CONFIG)
     args = parser.parse_args()
     config = read(args.overrides)
+    rules = read(RULES_PATH)
     if args.bpm is not None and not 30 <= args.bpm <= 400:
         parser.error("BPM must be between 30 and 400")
     if args.offset is not None and not -5 <= args.offset <= 5:
@@ -57,7 +58,7 @@ def main():
     meta = data["meta"]
     meta["beatSec"] = 60 / meta["bpm"]
     files = {}
-    manifest = {"version": 1, **meta, "sections": data["sections"], "energy1Hz": data["energy1Hz"], "charts": {}, "maxSimultaneousNotes": 0}
+    manifest = {"version": 1, "rulesVersion": rules["version"], "referenceBenchmark": rules["referenceChart"]["bvid"], **meta, "sections": data["sections"], "energy1Hz": data["energy1Hz"], "charts": {}, "maxSimultaneousNotes": 0}
     for name, source in (("easy", "simple"), ("hard", "hard")):
         pack = data["charts"][source]
         try:

@@ -21,8 +21,10 @@ try {
       const rect=el.getBoundingClientRect()
       const queue=[]
       window.pressLog=[]
+      window.expectedBefore=0
       for(const n of api.getEvents()){
         if(n.at>=note.at) break
+        expectedBefore++
         const add=(at,kind,lane)=>queue.push({at:api.noteTargetSec({at}),kind,lane,id:10+n.lane})
         add(n.at,'pointerdown',n.lane)
         if(n.type==='slide') add(n.at+n.duration/2,'pointermove',n.nodes.at(-1).lane)
@@ -77,11 +79,11 @@ try {
         peak=Math.max(peak,d.jump)
         if(!d.jump&&i>1)break
       }
-      return {pressLog,before,consumed,perfect:hit.perfect-before,ms:hit.lastHitMs,gap,peak,chop}
+      return {pressLog,before,expectedBefore:window.expectedBefore,consumed,perfect:hit.perfect-before,ms:hit.lastHitMs,gap,peak,chop}
     },name==='mobile')
     console.log(name,summary,errors)
     assert.deepEqual(errors,[])
-    assert.ok(summary.before===6 && summary.consumed===0 && summary.perfect===1 && summary.peak>.5 && summary.chop>.5)
+    assert.ok(summary.expectedBefore>=2 && summary.before===summary.expectedBefore && summary.consumed===0 && summary.perfect===1 && summary.peak>.5 && summary.chop>.5)
     if(summary.gap<=0) process.exitCode=1
     await page.evaluate(async()=>{
       const api=window.__THREE_GAME_TEST_HOOKS__

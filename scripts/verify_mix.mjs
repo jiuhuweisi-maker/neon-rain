@@ -54,7 +54,7 @@ try{
     for(let c=0;c<2;c++){
       const mixed=buffer.getChannelData(c), src=song.getChannelData(c)
       for(let i=0;i<mixed.length;i++){
-        const dry=.8*.65*src[i+start*sampleRate]
+        const dry=.8*.50*src[i+start*sampleRate]
         peak=Math.max(peak,Math.abs(mixed[i]))
         if(Math.abs(mixed[i])>=1) clipped++
         songPower+=dry*dry
@@ -64,6 +64,6 @@ try{
     return {hits,peak,clipped,relativeDifferenceDb:10*Math.log10(deltaPower/songPower)}
   })
   console.log(stats)
-  assert.ok(stats.hits>100&&stats.peak<1&&stats.clipped===0)
+  assert.ok(stats.hits>100&&stats.peak<1&&stats.clipped===0&&stats.relativeDifferenceDb>-14)
   writeFileSync('artifacts/shinjuku-10/mix.json',JSON.stringify(stats,null,2))
 }finally{await browser.close()}

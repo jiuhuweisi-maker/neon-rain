@@ -1,6 +1,6 @@
 import { createHitBank } from './hit-bank.js'
 let hits, music, effects
-let musicLevel = .65, effectsLevel = .95
+let musicLevel = .50, effectsLevel = 1.0
 export function setMix({bgm,sfx}) {
   musicLevel = bgm / 100
   effectsLevel = sfx / 100

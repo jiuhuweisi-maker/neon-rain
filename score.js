@@ -57,7 +57,7 @@ export function setOffsetMs(ms) {
   return v
 }
 
-export const defaults = { simple: 9, hard: 10, offsetMs: 0, curve: 'linear', distance: 100, bgm: 65, sfx: 95 }
+export const defaults = { simple: 9, hard: 10, offsetMs: 0, curve: 'linear', distance: 100, bgm: 50, sfx: 100 }
 function normalize(p) {
   const difficulty = p.difficulty === 'hard' ? 'hard' : 'simple'
   const range = (key, min) => Number.isFinite(p[key])

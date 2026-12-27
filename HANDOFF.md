@@ -619,3 +619,32 @@
   - `npm.cmd run build`：`223 ms`，零报错。
   - `node scripts/verify_judgement.mjs`：`JUDGEMENT_OK`（`perfect/normal/bounce` 均为 `1,000,000`；`good` `300,000 / 298,807` 且 `0` 连；`early` `0`；`mash` `1,024 / 2,274`；`random` `81,760 / 141,533`；`allKeys` `238,095 / 112,965`）。
   - `node check.mjs`：`CHECK_OK`；`verify_response.mjs`：通过（误差 `0 ms`）；`verify_flick.mjs`：通过（双端 6/6 Perfect）；`verify_sync.mjs`：`SYNC_OK`（28/28 Perfect、`median=2 ms`、`mean=1.96 ms`）。
+
+
+## 2026-12-27 全局写谱规范（Lv.28 量化基准）、谱面重调与上滑音效混音（shinjuku-18）
+
+### 1. 固化全局写谱规范（单一事实来源）
+- 新增 [tools/chart_rules.json](tools/chart_rules.json) 与 [tools/CHART_STYLE.md](tools/CHART_STYLE.md)，已写入 Bilibili 参考视频 `BV1U46nYjEBu`（Ave Mujica《KiLLKiSS》BanG Dream! EXPERT **Lv.28**，Bestdori ID `659`，BPM `200`，跨度 `90.90 s`）实测量化特征：
+  - 总判 `903` / 4K 等效起音 `811`；平均密度 **`8.92 NPS`**（总判 `9.93 NPS`），峰值 2s **`14.00 NPS`** / 4s **`13.25 NPS`**；
+  - 双押时刻占比 **`27.9%`**（音符占比 `43.6%`）；
+  - 长条占起音 **`9.2%`**（均长 `1.13 拍`），另手陪打率 **`22.7%`**（`17/75` 条，`35` 个陪打单点）；
+  - Flick 单点占起音 **`7.2%`**（含尾滑 `8.4%`）；
+  - 进副歌前交互长度：8 分铺垫 **`3.5–4.5 拍`（`8–10` 步）**，16 分爆发 **`1.5–4.0 拍`（`7–17` 步）**，典型收尾 `Flick / 双押 / Hold`。
+- `scripts/stem_chart.py`、`tools/chart_segment.py`、`tools/make_chart.py`、`scripts/verify_chart.mjs`、`scripts/verify_stems.py` 均已接入读取 `tools/chart_rules.json`；同步更新 [CODEX_OVERNIGHT_GUIDE.md](CODEX_OVERNIGHT_GUIDE.md) 与 [README.md](README.md)，要求今后所有新曲目自动转谱与 dots 自治优化强制复用同一规范。
+
+### 2. 重调后 `AIZO` 谱面量化对照（`py -3.12 -B tools/make_chart.py`）
+- **`simple/short`**：保持简单踩音（`252` 音符、`2.80 NPS`、`0` 双押、`12` 长条、`0` Flick、`maxSimultaneousNotes=1`）。
+- **`hard/short`**：`548` 音符、`6.09 NPS`、`116` 组双押（时刻占比 **`26.9%`**）、`38` 长条（**`6.9%`**，其中 **`15/38`** 含另一只手陪打单点，共 **`16`** 个）、`71` Flick（**`13.0%`**，不限位置顺手即放）、`16` 步副歌前规整左右手交替过门（两段副歌前各 8 步 = 4 拍，末拍 `Flick` 收尾）、同轨释放间距 `0.65` 拍、`maxSimultaneousNotes=2`、零重叠零非法时长。
+
+### 3. 清脆上滑 `Flick` 音效与默认混音占比
+- `hit-bank.js`：软限幅天花板从 `.215` 提至 **`.46`**，同步放大打击层；重做 `flick` 为 0.5 ms 极速脆击 + 高亮上扬双和声金属铃音（`flickRms=0.0639 > perfectRms=0.0284`, `flickBright=0.1743`, 尾端归零），`Flick` 命中不再叠加闷重 `accent`。
+- `score.js` / `audio.js`：默认混音调整为 **`BGM 50%` / `SFX 100%`**（原 `65% / 95%`），保留 0–100% 独立调节。
+
+### 4. 全量构建与自测结果（`dist/` @ `127.0.0.1:5188`）
+- 企鹅模型 SHA256 未改：`FCFFA851E721DC998CE23D7E8192D1B85CD7791A0598819B664BA4274F0B6EA2`（`public/` & `dist/`）。
+- `npm.cmd run build`：`249 ms`，零报错。
+- `node scripts/verify_chart.mjs`：`CHART_ASSERT_OK`；`verify_stems.py`：通过；`verify_overrides.py`：`OVERRIDES_OK`。
+- `node scripts/verify_hit_bank.mjs`：`HIT_BANK_OK`（`stress peak=0.448 < 0.465`）。
+- `node scripts/verify_mix.mjs`：`hits=154`, `peak=0.452`, `clipped=0`, `relativeDifferenceDb=-1.17 dB`（清晰穿透 BGM、零削波）。
+- `node scripts/verify_judgement.mjs`：`JUDGEMENT_OK`（`perfect/normal/bounce=1,000,000`、`good=300,000 / 298,907` 且 `0` 连、`early=0`、`mash=977 / 2,560`、`random=81,760 / 150,186`、`allKeys=238,095 / 113,600`）。
+- `node scripts/verify_response.mjs`：通过（误差 `0 ms`）；`verify_flick.mjs`：通过（双端 5/5 Perfect、箭头仅触发 1 次）；`verify_tuning.mjs`：desktop/mobile OK（默认 `[10, 100, 0, 50, 100]`）；`verify_sync.mjs`：`SYNC_OK`（28/28 Perfect、`median=3 ms`）；`check.mjs`：`CHECK_OK`；`smoke_fever.mjs`：`SHORT_FEVER_OK`（`base=99`, `chorus=103`）。

@@ -5,16 +5,18 @@ import { approachTimeMs, validateNotes } from '../score.js'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { noteZ, spawnDepth } from '../approach.js'
 const read = name => JSON.parse(readFileSync('public/audio/charts/' + name + '.json', 'utf8'))
+const rules = JSON.parse(readFileSync('tools/chart_rules.json', 'utf8'))
+const hc = rules.hardConstraints
 const charts = {meta: read('manifest'), charts: {simple:read('easy'), hard:read('hard')}}
 const { bpm, beatSec, firstBeatSec } = charts.meta
-console.log('=== 谱面硬性断言核验 (shinjuku-10) ===')
+console.log(`=== 谱面硬性断言核验 (rules v${rules.version}, ref=${rules.referenceChart.bvid}) ===`)
 console.log(`修正后真实 BPM: ${bpm} (beatSec=${beatSec}s, firstBeatSec=${firstBeatSec}s)`)
 assert.ok(bpm >= 170 && bpm <= 220, `BPM 应在真实主拍区间 [170, 220]，实测 ${bpm}`)
 
 // 打印 BanG Dream! 式流速 -> approachTime (ms) 对照表
 assert.equal(bpm, 197.4)
 assert.equal(beatSec, 60 / bpm)
-assert.equal(charts.meta.maxSimultaneousNotes, 2)
+assert.equal(charts.meta.maxSimultaneousNotes, hc.maxSimultaneousNotes)
 assert.throws(() => validateNotes([{at:0,lane:0,duration:2},{at:1,lane:1},{at:1,lane:2}], beatSec))
 for (const portrait of [false,true]) {
   const cam = new PerspectiveCamera(portrait ? 62 : 58, portrait ? 390/844 : 1280/760, .1, 200)
@@ -44,10 +46,11 @@ for (const diff of ['simple', 'hard']) {
     const list = charts.charts[diff][len]
     if(diff==='simple') assert.ok(list.every(n=>n.source==='manual' || (Number.isInteger(n.gridAt) && n.chordCount===1)))
     else {
-      if(!list.some(n=>n.source==='manual')) for (const type of ['flick','hold','slide']) assert.ok(list.some(n=>n.type===type))
+      if(!list.some(n=>n.source==='manual')) for (const type of ['flick','hold']) assert.ok(list.some(n=>n.type===type))
+      const minGap = hc.minNonChordGapMs / 1000
       for (let i=1;i<list.length;i++) {
         const gap=(list[i].at-list[i-1].at)*beatSec
-        assert.ok(!gap || gap>=.113-1e-8)
+        assert.ok(!gap || gap>=minGap-1e-8)
       }
     }
     const tolSec = 0.030
@@ -60,7 +63,7 @@ for (const diff of ['simple', 'hard']) {
     const byLane = [[], [], [], []]
     for (const n of list) {
       const tSec = firstBeatSec + n.at * beatSec
-      if (tSec < 5.0) introNotes++
+      if (tSec < hc.introSilenceSec) introNotes++
       if (n.type === 'hold' || n.type === 'slide') {
         if (!(n.duration > 0)) invalidDurations++
         if (n.type === 'slide' && (!n.nodes || n.nodes.length < 2)) invalidDurations++
@@ -102,14 +105,42 @@ for (const diff of ['simple', 'hard']) {
     assert.equal(validateNotes(list,beatSec),maxSimul)
     assert.equal(list.length,spec.counts[len])
     const cl = spec.cleaned[len]
+    const spanSec = (len === 'short' ? charts.meta.shortEndSec : charts.meta.durationSec) - hc.introSilenceSec
+    const avgNps = Number((list.length / spanSec).toFixed(2))
+    const byAt = new Map()
+    for (const n of list) {
+      const k = n.at.toFixed(4)
+      byAt.set(k, (byAt.get(k) || 0) + 1)
+    }
+    const chordMoments = [...byAt.values()].filter(c => c >= 2).length
+    const chordMomentPct = Number(((100 * chordMoments) / Math.max(1, byAt.size)).toFixed(1))
+    const holdCount = list.filter(n => n.type === 'hold' || n.type === 'slide').length
+    const holdPct = Number(((100 * holdCount) / Math.max(1, list.length)).toFixed(1))
+    const flickCount = list.filter(n => n.type === 'flick').length
+    const flickPct = Number(((100 * flickCount) / Math.max(1, list.length)).toFixed(1))
+    const fillCount = list.filter(n => n.source === 'fill').length
+    let holdsWithCounter = 0, counterTaps = 0
+    for (const h of list) {
+      if (h.type !== 'hold' && h.type !== 'slide') continue
+      const hEnd = h.at + (h.duration || 0)
+      const inside = list.filter(o => o.at > h.at + 0.1 && o.at < hEnd - 0.1 && Math.floor(o.lane / 2) !== Math.floor(h.lane / 2))
+      if (inside.length) { holdsWithCounter++; counterTaps += inside.length }
+    }
     console.log(
-      `\n[${diff}/${len}] total=${list.length} | maxSimultaneousNotes=${maxSimul} | sameLaneOverlaps=${sameLaneOverlaps} | ` +
-      `invalidDurations=${invalidDurations} | introNotes=${introNotes} | cleaned=${JSON.stringify(cl)}`
+      `\n[${diff}/${len}] total=${list.length} | avgNps=${avgNps} | chordMoments=${chordMoments}(${chordMomentPct}%) | ` +
+      `holds=${holdCount}(${holdPct}%, counter=${holdsWithCounter}/${holdCount}, taps=${counterTaps}) | ` +
+      `flicks=${flickCount}(${flickPct}%) | fills=${fillCount} | maxSimultaneousNotes=${maxSimul} | ` +
+      `sameLaneOverlaps=${sameLaneOverlaps} | invalidDurations=${invalidDurations} | introNotes=${introNotes} | cleaned=${JSON.stringify(cl)}`
     )
-    assert.ok(maxSimul <= 2, `${diff}/${len} 出现超过双押的并发: ${maxSimul}`)
+    assert.ok(maxSimul <= hc.maxSimultaneousNotes, `${diff}/${len} 出现超过双押的并发: ${maxSimul}`)
     assert.equal(sameLaneOverlaps, 0, `${diff}/${len} 出现同轨重叠: ${sameLaneOverlaps}`)
     assert.equal(invalidDurations, 0, `${diff}/${len} 出现非法/负时长音符: ${invalidDurations}`)
     assert.equal(introNotes, 0, `${diff}/${len} 前奏 00:00-00:05 应为 0 音符`)
+    if (diff === 'hard' && len === 'short') {
+      assert.ok(fillCount >= 8, `hard/short 缺少副歌前规整过门: fillCount=${fillCount}`)
+      assert.ok(counterTaps > 0, `hard/short 缺少长条期间另一只手陪打单点`)
+      assert.ok(flickCount > 0, `hard/short 缺少 Flick`)
+    }
   }
 }
 

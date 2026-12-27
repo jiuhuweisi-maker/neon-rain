@@ -27,8 +27,9 @@ try{
     return runs
   },readFileSync('hit-bank.js','utf8'))
   writeFileSync('artifacts/shinjuku-09/audio.json',JSON.stringify(result,null,2))
-  for(const r of Object.values(result))assert.ok(r.peak>0&&r.peak<.216&&r.tail===0)
+  for(const r of Object.values(result))assert.ok(r.peak>0&&r.peak<.465&&r.tail===0)
   assert.ok(result.PERFECT.brightness>result.GREAT.brightness&&result.GREAT.brightness>result.GOOD.brightness)
   assert.ok(result.chord.rms>result.PERFECT.rms&&result.pulse.rms<result.hold.rms*.35)
-  console.log('HIT_BANK_OK',result.stress.peak)
+  assert.ok(result.flick.rms>result.PERFECT.rms&&result.flick.brightness>result.PERFECT.brightness*.85&&result.flick.tail===0)
+  console.log('HIT_BANK_OK',result.stress.peak,{flickRms:+result.flick.rms.toFixed(4),perfectRms:+result.PERFECT.rms.toFixed(4),flickBright:+result.flick.brightness.toFixed(4)})
 }finally{await browser.close()}

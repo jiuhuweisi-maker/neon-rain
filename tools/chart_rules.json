@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "referenceChart": {
+    "videoUrl": "https://www.bilibili.com/video/BV1U46nYjEBu/",
+    "bvid": "BV1U46nYjEBu",
+    "title": "KiLLKiSS",
+    "artist": "Ave Mujica",
+    "difficulty": "EXPERT Lv.28",
+    "bestdoriSongId": 659,
+    "bpm": 200,
+    "playSpanSec": 90.9,
+    "totalJudgements": 903,
+    "onsetNotes4kEquiv": 811,
+    "avgNpsOnset": 8.92,
+    "avgNpsTotal": 9.93,
+    "peak2sNps": 14.0,
+    "peak4sNps": 13.25,
+    "chordMomentRatioPct": 27.9,
+    "chordNoteRatioPct": 43.6,
+    "holdOnsetRatioPct": 9.2,
+    "holdAvgBeats": 1.13,
+    "holdsWithCounterTapPct": 22.7,
+    "flickSingleRatioPct": 7.2,
+    "flickAllRatioPct": 8.4,
+    "preChorusFill": {
+      "eighthRunBeats": [3.5, 4.5],
+      "eighthRunSteps": [8, 10],
+      "sixteenthBurstBeats": [1.5, 4.0],
+      "sixteenthBurstSteps": [7, 17],
+      "typicalEndings": ["flick", "chord", "hold"]
+    }
+  },
+  "hardConstraints": {
+    "maxSimultaneousNotes": 2,
+    "introSilenceSec": 5.0,
+    "outroMarginSec": 0.3,
+    "minNonChordGapMs": 113,
+    "minSameLaneReleaseGapMs": 55,
+    "minHoldMs": 150
+  },
+  "judgementWindowsMs": {
+    "simple": {
+      "earlyPerfect": 55,
+      "perfect": 55,
+      "earlyGreat": 105,
+      "great": 105,
+      "earlyGood": 140,
+      "good": 140,
+      "earlyBad": 190,
+      "holdReleaseGraceMs": 135
+    },
+    "hard": {
+      "earlyPerfect": 45,
+      "perfect": 45,
+      "earlyGreat": 85,
+      "great": 85,
+      "earlyGood": 115,
+      "good": 115,
+      "earlyBad": 165,
+      "holdReleaseGraceMs": 110
+    }
+  },
+  "mixDefaults": {
+    "bgm": 50,
+    "sfx": 100
+  },
+  "difficulties": {
+    "simple": {
+      "gridSubdivision": "quarter",
+      "minGapSec": 0.252,
+      "laneReleaseBeats": 0.60,
+      "allowChords": false,
+      "allowFlick": false,
+      "hold": {
+        "enabled": true,
+        "minBeats": 0.85,
+        "maxBeats": 3.0,
+        "cooldownBeats": 6.0,
+        "allowOppositeHandTap": false,
+        "allowNonVocal": false
+      },
+      "drumFill": {
+        "enabled": false
+      }
+    },
+    "hard": {
+      "gridSubdivision": "eighth_and_accented_sixteenth",
+      "minGapSec": 0.128,
+      "laneReleaseBeats": 0.65,
+      "targetRatios": {
+        "avgNpsRange": [5.5, 8.9],
+        "chordMomentRatioPctRange": [18.0, 32.0],
+        "holdOnsetRatioPctRange": [6.0, 12.0],
+        "holdsWithCounterTapPctMin": 15.0,
+        "flickOnsetRatioPctRange": [7.0, 14.0]
+      },
+      "allowChords": true,
+      "chordDrumThresholdChorus": 0.68,
+      "chordDrumThresholdNormal": 0.86,
+      "chordCooldownBeats": 0.95,
+      "drumFill": {
+        "enabled": true,
+        "targetSectionPrefixes": ["chorus", "drop"],
+        "leadBeats": 4,
+        "stepBeats": 0.5,
+        "minStepMs": 128,
+        "allowSixteenthWhenBpmAtMost": 132,
+        "handPattern": [0, 2, 1, 3, 0, 2, 1, 3],
+        "endWithFlick": true
+      },
+      "hold": {
+        "enabled": true,
+        "minBeats": 0.75,
+        "maxBeats": 3.0,
+        "cooldownBeats": 2.0,
+        "allowOppositeHandTap": true,
+        "allowNonVocal": true,
+        "counterTapMinGapBeats": 0.5,
+        "nonVocalDrumOrOtherMin": 0.90
+      },
+      "flick": {
+        "enabled": true,
+        "unrestrictedPlacement": true,
+        "cooldownBeats": 1.65,
+        "vocalTailEnabled": true,
+        "accentVoiceThreshold": 0.96,
+        "accentDrumThreshold": 0.78,
+        "accentOtherThreshold": 0.64,
+        "chorusAccentReduction": 0.10,
+        "allowDuringHold": true
+      }
+    }
+  }
+}

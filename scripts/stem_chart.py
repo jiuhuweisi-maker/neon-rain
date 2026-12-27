@@ -1,4 +1,6 @@
 """Short chart: drum-anchored grid, vocal articulation and contour, backing accents."""
+import json
+from pathlib import Path
 import numpy as np
 import soundfile as sf
 import librosa
@@ -7,6 +9,12 @@ from scipy.signal import find_peaks, resample_poly
 from bisect import bisect_right
 
 from accents import measure_grid
+
+RULES_PATH = Path(__file__).resolve().parents[1] / "tools/chart_rules.json"
+
+
+def load_rules():
+    return json.loads(RULES_PATH.read_text(encoding="utf-8-sig"))
 
 SR = 22050
 HOP = 220
@@ -130,7 +138,8 @@ def candidates(folder, grid, beat, origin, auto_phase):
     return rows
 
 
-def select_rhythm(rows, limit, hard, beat, origin):
+def select_rhythm(rows, limit, hard, beat, origin, cfg=None):
+    cfg = cfg or load_rules()["difficulties"]["hard" if hard else "simple"]
     choices = []
     for r in rows:
         d, a, q = r["drum"], r["other"], r["gridAt"]
@@ -183,7 +192,7 @@ def select_rhythm(rows, limit, hard, beat, origin):
     # not erase both surrounding beats. Backtrack without moving their times.
     choices.sort(key=lambda x:x[0])
     times = [x[0] for x in choices]
-    gap = .128 if hard else .252
+    gap = cfg["minGapSec"]
     scores, links = [0.], []
     for i, (t, weight, _) in enumerate(choices):
         prev = bisect_right(times, t-gap, 0, i)
@@ -200,81 +209,261 @@ def select_rhythm(rows, limit, hard, beat, origin):
     return selected[::-1]
 
 
+def build_drum_fills(rows, fill_cfg, keys, beat, origin, limit):
+    """Build clean alternating hand fills right before chorus/drop entries."""
+    if not fill_cfg.get("enabled"):
+        return [], []
+    prefixes = tuple(fill_cfg.get("targetSectionPrefixes", ("chorus", "drop")))
+    anchors = []
+    prev_sec = ""
+    for r in rows:
+        sec = r["sec"]
+        if sec.startswith(prefixes) and not prev_sec.startswith(prefixes):
+            anchors.append((float(r["gridAt"]), sec))
+        prev_sec = sec
+
+    bpm = 60.0 / beat
+    step = float(fill_cfg.get("stepBeats", 0.5))
+    min_step_ms = float(fill_cfg.get("minStepMs", 128))
+    if bpm <= float(fill_cfg.get("allowSixteenthWhenBpmAtMost", 132)) and 0.25 * beat * 1000.0 >= min_step_ms:
+        step = 0.25
+    while step * beat * 1000.0 < min_step_ms and step < 1.0:
+        step *= 2.0
+
+    lead = float(fill_cfg.get("leadBeats", 4))
+    pattern = fill_cfg.get("handPattern", [0, 2, 1, 3, 0, 2, 1, 3])
+    end_flick = bool(fill_cfg.get("endWithFlick", True))
+    fill_notes, zones = [], []
+    for anchor, sec in anchors:
+        start_b = max(0.0, anchor - lead)
+        if origin + start_b * beat < 5.15 or anchor > limit - 0.5:
+            continue
+        zones.append((start_b, anchor))
+        beats_in_fill = []
+        b = start_b
+        while b < anchor - 1e-4:
+            beats_in_fill.append(round(b, 5))
+            b += step
+        for idx, at in enumerate(beats_in_fill):
+            lane = int(pattern[idx % len(pattern)])
+            is_last = idx == len(beats_in_fill) - 1
+            kind = "flick" if (end_flick and is_last) else "tap"
+            fill_notes.append(dict(
+                at=at, gridAt=round(at * 4) / 4, lane=lane, key=keys[lane],
+                type=kind, duration=0.0, nodes=None, tutorial=False,
+                section=sec, source="fill",
+            ))
+    return fill_notes, zones
+
+
+def add_hold_counter_taps(notes, keys, beat, origin, limit, min_gap_sec=0.132):
+    """Ensure long hard holds (>=1.25 beats) feature opposite-hand counter-taps."""
+    holds = [n for n in notes if n["type"] == "hold" and n["duration"] >= 1.25]
+    additions = []
+    for h in holds:
+        h_start, h_end = h["at"], h["at"] + h["duration"]
+        h_hand = h["lane"] // 2
+        inside = [
+            n for n in notes + additions
+            if n["at"] > h_start + 0.1 and n["at"] < h_end - 0.1 and (n["lane"] // 2) != h_hand
+        ]
+        if inside:
+            continue
+        # Pick midpoint on clean half-beat grid away from neighboring notes.
+        mid = round(((h_start + h_end) * 0.5) * 2) / 2
+        if not (h_start + 0.45 <= mid <= h_end - 0.45) or mid >= limit:
+            mid = round((h_start + h_end) * 0.5, 5)
+        if (mid - h_start) * beat < min_gap_sec or (h_end - mid) * beat < min_gap_sec:
+            continue
+        conflict = False
+        for n in notes + additions:
+            if abs((n["at"] - mid) * beat) < min_gap_sec:
+                conflict = True
+                break
+            if n["duration"] > 0 and n["at"] < mid < n["at"] + n["duration"] and (n["lane"] // 2) != h_hand:
+                conflict = True
+                break
+        if conflict:
+            continue
+        opp_lane = 2 if h_hand == 0 else 1
+        additions.append(dict(
+            at=mid, gridAt=round(mid * 4) / 4, lane=opp_lane, key=keys[opp_lane],
+            type="tap", duration=0.0, nodes=None, tutorial=False,
+            section=h["section"], source="drums",
+        ))
+    if additions:
+        notes.extend(additions)
+        notes.sort(key=lambda n: (n["at"], n["lane"]))
+
+
 def arrange_short(rows, limit, hard, keys, beat, origin, auto_phase):
-    selected = select_rhythm(rows, limit, hard, beat, origin)
+    rules = load_rules()
+    cfg = rules["difficulties"]["hard" if hard else "simple"]
+    hold_cfg = cfg.get("hold", {})
+    flick_cfg = cfg.get("flick", {})
+    fill_cfg = cfg.get("drumFill", {})
+    release_beats = float(cfg.get("laneReleaseBeats", 0.56 if hard else 0.60))
+    min_hold_beats = float(hold_cfg.get("minBeats", 0.75 if hard else 0.85))
+    max_hold_beats = float(hold_cfg.get("maxBeats", 3.0))
+    hold_cooldown = float(hold_cfg.get("cooldownBeats", 2.0 if hard else 6.0))
+    allow_opp_tap = bool(hold_cfg.get("allowOppositeHandTap", hard))
+    allow_non_vocal_hold = bool(hold_cfg.get("allowNonVocal", hard))
+    non_vocal_min = float(hold_cfg.get("nonVocalDrumOrOtherMin", 0.90))
+
+    fill_notes, fill_zones = build_drum_fills(rows, fill_cfg, keys, beat, origin, limit)
+    pad_beats = 0.132 / beat
+    if fill_zones:
+        filtered_rows = [
+            r for r in rows
+            if not any(z0 - pad_beats <= float(r["gridAt"]) < z1 + pad_beats for z0, z1 in fill_zones)
+        ]
+    else:
+        filtered_rows = rows
+
+    selected = select_rhythm(filtered_rows, limit, hard, beat, origin, cfg)
     notes = []
-    free = [-10.]*4
+    free = [-10.] * 4
     prev_pitch, prev_lane, prev_t = None, 1, -10
     last_chord = last_flick = last_hold = hold_end = -10
+    active_hold_hand = -1
     last_lane = 2
     pitches = {}
+
+    # Seed fill notes reservation check via a simple cursor.
+    fill_idx = 0
+    fill_notes.sort(key=lambda n: n["at"])
+    def flush_fills_up_to(limit_at):
+        nonlocal fill_idx, last_flick, last_lane
+        while fill_idx < len(fill_notes) and fill_notes[fill_idx]["at"] <= limit_at:
+            fn = fill_notes[fill_idx]
+            fill_idx += 1
+            if fn["at"] < max(free) and not allow_opp_tap:
+                continue
+            notes.append(fn)
+            last_lane = fn["lane"]
+            if fn["type"] == "flick":
+                last_flick = fn["at"]
+            free[fn["lane"]] = fn["at"] + release_beats
+
     for r in selected:
         t, d, v, q = r["t"], r["drum"], r["voice"], r["gridAt"]
         source = r["source"]
         if source != "vocals":
             v = 0.
-        at = round((t-origin)/beat, 5)
-        available = [l for l in range(4) if free[l] <= at]
-        if not available or (not hard and max(free)>at):
+        at = round((t - origin) / beat, 5)
+        flush_fills_up_to(at)
+
+        in_hold = hard and allow_opp_tap and at < hold_end
+        if not in_hold:
+            active_hold_hand = -1
+
+        available = [
+            l for l in range(4)
+            if free[l] <= at and (not in_hold or (l // 2) != active_hold_hand)
+        ]
+        if not available or (not hard and max(free) > at):
             continue
         hot = r["sec"].startswith("chorus")
-        # Consecutive voiced attacks climb right and descend left. Repeated notes
-        # alternate within a hand instead of forcing an immediate same-key jack.
         if v:
             pitch = r["pitch"]
-            if prev_pitch is None or t-prev_t>1.1:
-                target = 1 if pitch<62 else 2
+            if prev_pitch is None or t - prev_t > 1.1:
+                target = 1 if pitch < 62 else 2
             else:
-                delta = pitch-prev_pitch
-                target = prev_lane + (1 if delta>.65 else -1 if delta<-.65 else 0)
-            lane = min(available, key=lambda l:(abs(l-target), free[l]))
+                delta = pitch - prev_pitch
+                target = prev_lane + (1 if delta > .65 else -1 if delta < -.65 else 0)
+            lane = min(available, key=lambda l: (abs(l - target), free[l]))
             prev_pitch, prev_lane, prev_t = pitch, lane, t
             pitches[at] = pitch
         else:
-            # Alternate hands, with low drums outside and snares inside.
-            preferred = (0,3) if r["family"]=="kick" else (1,2)
-            lane = min(available, key=lambda l:(l//2==last_lane//2, l not in preferred, free[l]))
+            preferred = (0, 3) if r["family"] == "kick" else (1, 2)
+            lane = min(available, key=lambda l: (l // 2 == last_lane // 2, l not in preferred, free[l]))
         last_lane = lane
-        other = [l for l in available if l//2 != lane//2]
-        pair = hard and source=="drums" and other and d>(.82 if hot else .98) and q%.5==0 and at-last_chord>1.35
+
+        other = [l for l in available if l // 2 != lane // 2]
+        chord_thr = float(cfg.get("chordDrumThresholdChorus", 0.68)) if hot else float(cfg.get("chordDrumThresholdNormal", 0.86))
+        chord_cd = float(cfg.get("chordCooldownBeats", 0.95))
+        # Ensure chords never overlap a fill zone or an active hold.
+        near_fill = any(z0 - pad_beats <= at < z1 + pad_beats for z0, z1 in fill_zones)
+        pair = (
+            hard and cfg.get("allowChords", True) and not in_hold and not near_fill
+            and source == "drums" and bool(other) and d > chord_thr and q % .5 == 0
+            and at - last_chord > chord_cd
+        )
+
         kind, length, nodes = "tap", 0., None
-        dur = min(3., (r["end"]-t)/beat, limit-at)
-        if not auto_phase:
-            dur = min(limit-at, round(dur*4)/4)
-        if v and dur>=.85 and at-last_hold>(3 if hard else 6) and at>hold_end+.5 and len(notes)>=4:
-            last_hold, pair, length = at, False, round(dur,5)
+        dur = min(max_hold_beats, (r["end"] - t) / beat, limit - at) if r["end"] else 0.0
+        if not auto_phase and dur > 0:
+            dur = min(limit - at, round(dur * 4) / 4)
+
+        can_non_vocal_hold = (
+            hard and allow_non_vocal_hold and not in_hold and not pair and not near_fill
+            and source in ("drums", "other") and (d >= non_vocal_min or r["other"] >= non_vocal_min)
+            and q % 1 == 0 and at - last_hold > hold_cooldown and at > hold_end + .45
+            and len(notes) >= 4
+        )
+        next_fill_start = min((z0 for z0, _ in fill_zones if z0 > at), default=limit)
+        if v and dur >= min_hold_beats and not in_hold and at - last_hold > hold_cooldown and at > hold_end + .45 and len(notes) >= 4 and at + dur < next_fill_start - pad_beats:
+            last_hold, pair, length = at, False, round(dur, 5)
             kind = "hold"
-            hold_end = at+length
-            # Moving vowels use the two fingers of one hand, leaving the other free.
-            if hard and 1.4 < abs(r["bend"]) < 8 and length>=1.04 and (lane^1) in available:
-                lane = (lane//2)*2 + int(r["bend"]<0)
-                dest = lane^1
+            hold_end = at + length
+            active_hold_hand = lane // 2
+            if hard and 1.4 < abs(r["bend"]) < 8 and length >= 1.04 and (lane ^ 1) in available:
+                lane = (lane // 2) * 2 + int(r["bend"] < 0)
+                dest = lane ^ 1
                 kind = "slide"
-                nodes = [dict(at=at,lane=lane),dict(at=round(at+length,5),lane=dest)]
+                nodes = [dict(at=at, lane=lane), dict(at=round(at + length, 5), lane=dest)]
                 prev_lane = dest
-        elif hard and v and r["tail"] and at-last_flick>1.65:
-            kind, pair, last_flick = "flick", False, at
-        elif pair:
+        elif can_non_vocal_hold and at + 1.5 < next_fill_start - pad_beats:
+            hold_len = 1.5 if hot and at + 2.0 < limit - 1 else 1.0
+            last_hold, pair, length = at, False, round(hold_len, 5)
+            kind = "hold"
+            hold_end = at + length
+            active_hold_hand = lane // 2
+        elif hard and flick_cfg.get("enabled", True) and not pair and at - last_flick > float(flick_cfg.get("cooldownBeats", 1.65)):
+            if not in_hold or bool(flick_cfg.get("allowDuringHold", True)):
+                red = float(flick_cfg.get("chorusAccentReduction", 0.10)) if hot else 0.0
+                v_hit = bool(v) and (
+                    (bool(flick_cfg.get("vocalTailEnabled", True)) and r["tail"])
+                    or v >= float(flick_cfg.get("accentVoiceThreshold", 0.96)) - red
+                )
+                d_hit = d >= float(flick_cfg.get("accentDrumThreshold", 0.78)) - red and r["other"] >= float(flick_cfg.get("accentOtherThreshold", 0.64)) - red
+                o_hit = bool(flick_cfg.get("unrestrictedPlacement", True)) and q % .5 == 0 and (d >= 0.88 - red and q % 1 == 0.5)
+                if v_hit or d_hit or o_hit:
+                    kind, last_flick = "flick", at
+        if pair:
             last_chord = at
             source = "drums"
-        elif hard and at-last_flick>2.4 and (v>1.23 or (d>.8 and r["other"]>.7)):
-            kind, last_flick = "flick", at
-        lanes = [lane, min(other,key=lambda l:free[l])] if pair else [lane]
+
+        lanes = [lane, min(other, key=lambda l: free[l])] if pair else [lane]
         for l in lanes:
-            notes.append(dict(at=at, gridAt=q, lane=l, key=keys[l], type=kind, duration=length,
-                              nodes=nodes, tutorial=not hard and len(notes)<4, section=r["sec"],
-                              source=source))
-            free[l] = at + length + (.56 if hard else .60)
-            if length:
-                # Reserve the entire sliding path and keep the opposite hand for taps.
+            notes.append(dict(
+                at=at, gridAt=q, lane=l, key=keys[l], type=kind, duration=length,
+                nodes=nodes, tutorial=not hard and len(notes) < 4, section=r["sec"],
+                source=source,
+            ))
+            free[l] = at + length + release_beats
+            if length and (not hard or not allow_opp_tap):
+                # Simple mode locks opposite hand during holds; hard allows counter-taps.
                 for k in range(4):
-                    if k//2==l//2 or (nodes and k==dest):
+                    if k // 2 == l // 2 or (nodes and k == dest):
                         free[k] = free[l]
-    voice_path(notes, pitches, keys, beat)
+            elif length and nodes:
+                free[dest] = free[l]
+            elif length and hard and allow_opp_tap:
+                # Only lock the holding hand; keep the opposite hand free for counter-taps!
+                for k in range(4):
+                    if k // 2 == l // 2:
+                        free[k] = free[l]
+
+    flush_fills_up_to(limit + 1)
+    notes.sort(key=lambda n: (n["at"], n["lane"]))
+    if hard and allow_opp_tap:
+        add_hold_counter_taps(notes, keys, beat, origin, limit)
+    voice_path(notes, pitches, keys, beat, release_beats)
     return notes
 
 
-def voice_path(notes, pitches, keys, beat):
+def voice_path(notes, pitches, keys, beat, release_beats=0.65):
     """Choose the start of a staircase with lookahead over the whole vocal phrase."""
     sung = [n for n in notes if n["source"]=="vocals"]
     locked = [n for n in notes if n["source"]!="vocals" or n["duration"]]
@@ -305,7 +494,7 @@ def voice_path(notes, pitches, keys, beat):
                     if last is not None:
                         delta = pitches[t]-pitches[previous["at"]]
                         step = lane-last
-                        if not step and t-previous["at"]<.56:
+                        if not step and t-previous["at"]<release_beats:
                             continue
                         if abs(delta)>.65:
                             step_cost += 0 if step*delta>0 else 2 if step==0 else 5

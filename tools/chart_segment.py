@@ -7,11 +7,24 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 CHARTS = TOOLS.parent / "public/audio/charts"
 CONFIG = TOOLS / "aizo.overrides.json"
+RULES_PATH = TOOLS / "chart_rules.json"
 KEYS = "DFJK"
 
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def load_constraints():
+    hc = read(RULES_PATH)["hardConstraints"]
+    return (
+        hc["maxSimultaneousNotes"],
+        hc["introSilenceSec"],
+        hc["outroMarginSec"],
+        hc["minNonChordGapMs"] / 1000.0,
+        hc["minSameLaneReleaseGapMs"] / 1000.0,
+        hc["minHoldMs"] / 1000.0,
+    )
 
 
 def number(v):
@@ -51,6 +64,7 @@ def lane_index(key):
 
 
 def manual_note(item, bounds, meta):
+    _, intro_sec, outro_margin_sec, _, _, min_hold_sec = load_constraints()
     lo, hi, zero, scale = bounds
     if set(item)-{"at","lane","type","duration","nodes"}:
         raise ValueError(f"Unknown field in {item}")
@@ -59,13 +73,13 @@ def manual_note(item, bounds, meta):
     at = round(zero + number(item["at"])*scale, 8)
     length = round(number(item.get("duration",0))*scale, 8)
     when = meta["firstBeatSec"] + at*meta["beatSec"]
-    if not lo<=at<hi or when<5 or when+length*meta["beatSec"]>meta["shortEndSec"]-.3:
+    if not lo<=at<hi or when<intro_sec or when+length*meta["beatSec"]>meta["shortEndSec"]-outro_margin_sec:
         raise ValueError(f"Note outside interval or playable SHORT at {when:.4f}s")
     if kind not in ("tap","hold","flick","slide") or length<0 or (
             (kind in ("hold","slide")) != (length>0)):
         raise ValueError(f"Invalid type/duration at {when:.4f}s")
-    if length and length*meta["beatSec"]<.15:
-        raise ValueError(f"Hold shorter than 150ms at {when:.4f}s")
+    if length and length*meta["beatSec"]<min_hold_sec:
+        raise ValueError(f"Hold shorter than {int(round(min_hold_sec*1000))}ms at {when:.4f}s")
     nodes = None
     if kind=="slide":
         nodes = [dict(at=round(zero+number(n["at"])*scale,8),lane=lane_index(n["lane"])) for n in item["nodes"]]
@@ -81,6 +95,7 @@ def manual_note(item, bounds, meta):
 
 def check_and_group(notes, meta):
     # Include holds that started outside the edited section. Never drop a user's note.
+    max_simul, _, _, min_gap_sec, min_release_sec, _ = load_constraints()
     beat = meta["beatSec"]
     busy = []
     previous = None
@@ -88,17 +103,17 @@ def check_and_group(notes, meta):
     for i,n in enumerate(notes):
         start = n["at"]
         when = meta["firstBeatSec"]+start*beat
-        if previous is not None and 0 < (start-previous)*beat < .113-1e-8:
-            raise ValueError(f"{when:.5f}s: space notes by 113ms or use an exact chord")
+        if previous is not None and 0 < (start-previous)*beat < min_gap_sec-1e-8:
+            raise ValueError(f"{when:.5f}s: space notes by {int(round(min_gap_sec*1000))}ms or use an exact chord")
         previous = start
         lanes = {n["lane"]} | {nd["lane"] for nd in n.get("nodes") or []}
-        if any((start-release[l])*beat < .055 for l in lanes):
+        if any((start-release[l])*beat < min_release_sec for l in lanes):
             raise ValueError(f"{when:.5f}s: same-lane collision or insufficient release gap on {n['key']}")
         for lane in lanes:
             release[lane] = start + n["duration"]
         busy = [end for end in busy if end>start-1e-7]
-        if len(busy)>=2:
-            raise ValueError(f"{when:.5f}s: more than two simultaneous notes")
+        if len(busy)>=max_simul:
+            raise ValueError(f"{when:.5f}s: more than {max_simul} simultaneous notes")
         busy.append(start+n["duration"])
         if n.get("source")=="manual":
             other = (i>0 and notes[i-1]["at"]==start) or (i+1<len(notes) and notes[i+1]["at"]==start)
