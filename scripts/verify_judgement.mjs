@@ -17,7 +17,7 @@ try {
   await page.goto((process.env.GAME_URL || 'http://127.0.0.1:5188/')+'?inspect=1')
   await page.waitForSelector('#play:enabled')
   await page.evaluate(()=>document.querySelector('#audio').click())
-  const results = await page.evaluate(async()=>{
+  const results = await page.evaluate(async(windowsByDiff)=>{
     const api = window.__THREE_GAME_TEST_HOOKS__
     const ms = (await (await fetch('/audio/charts/manifest.json')).json()).beatSec*1000
     const key = (lane,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',
@@ -38,11 +38,13 @@ try {
           }
         } else {
           const played = new Set()
+          const win = windowsByDiff[diff]
           for(const n of notes){
             let offset=0
+            const scale = n.type === 'flick' ? 1.15 : 1
             if(mode==='normal') offset=(rand()-.5)*(diff==='simple'?100:78)
-            if(mode==='early') offset=diff==='simple'?-139:-113
-            if(mode==='good') offset=diff==='simple'?110:87
+            if(mode==='early') offset=-Math.round(((win.earlyGood+win.earlyBad)/2)*scale)
+            if(mode==='good') offset=Math.round(((win.great+win.good)/2)*scale)
             const t=n.at*ms+offset
             if(mode==='allKeys'){
               if(!played.has(t))for(let l=0;l<4;l++){add(t,l,true);add(t+20,l,false)}
@@ -78,7 +80,7 @@ try {
       }
     }
     return out
-  })
+  }, WINDOWS_BY_DIFF)
   console.table(results.map(({diff,mode,score,accuracy,perfect,great,good,bad,miss,maxCombo})=>
       ({diff,mode,score,accuracy,perfect,great,good,bad,miss,maxCombo})))
   assert.deepEqual(errors,[])

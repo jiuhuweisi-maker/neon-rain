@@ -607,3 +607,15 @@
 - **GitHub 公开仓库**：https://github.com/jiuhuweisi-maker/neon-rain（默认分支 `main`，已推送完整源码、测试、指南与资产；已排除 `artifacts/`、`node_modules/`、`dist/`、`public/characters/A.vrm`、`B.vrm` 与临时截图）。
 - **主线下一阶段（见 `CODEX_OVERNIGHT_GUIDE.md`）**：实现「上传任意歌曲 → 自动转换为可玩 4K 谱面」（优先 M1 纯浏览器端 Web Worker + 独立排行键 + `scripts/verify_custom_song.mjs`）。
 - **未实测项**：实体手机真机 GPU 与长时间温升降频、电容屏多指边缘手势、蓝牙耳机无线音频延迟听感。
+
+
+## 2026-12-27 判定窗微调（shinjuku-17）
+- 严格保留防乱按机制（`48 ms` 防抖 `bounced()`、空按/早判 `BAD`、`GOOD` 及以下断连）与统一单权重计分规则（`100 / 70 / 30 / 0 / 0`、断长按改记 `MISS`、`neon_rain_best_v2`）。
+- 按用户指定将 `score.js` 的 `WINDOWS_BY_DIFF` 调整为对称判定窗：
+  - `simple`：`PERFECT ±55 ms`、`GREAT ±105 ms`、`GOOD ±140 ms`、`earlyBad 190 ms`、`holdReleaseGraceMs 135 ms`
+  - `hard`：`PERFECT ±45 ms`、`GREAT ±85 ms`、`GOOD ±115 ms`、`earlyBad 165 ms`、`holdReleaseGraceMs 110 ms`
+- `scripts/verify_judgement.mjs` 改为按 `WINDOWS_BY_DIFF`（及 `flick` 1.15×）动态计算 `early`/`good` 采样点，保留全部原有断言。
+- 实测通过（`dist/` @ `127.0.0.1:5188`）：
+  - `npm.cmd run build`：`223 ms`，零报错。
+  - `node scripts/verify_judgement.mjs`：`JUDGEMENT_OK`（`perfect/normal/bounce` 均为 `1,000,000`；`good` `300,000 / 298,807` 且 `0` 连；`early` `0`；`mash` `1,024 / 2,274`；`random` `81,760 / 141,533`；`allKeys` `238,095 / 112,965`）。
+  - `node check.mjs`：`CHECK_OK`；`verify_response.mjs`：通过（误差 `0 ms`）；`verify_flick.mjs`：通过（双端 6/6 Perfect）；`verify_sync.mjs`：`SYNC_OK`（28/28 Perfect、`median=2 ms`、`mean=1.96 ms`）。

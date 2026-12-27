@@ -8,10 +8,10 @@ export const total = 68
 
 // Milliseconds, early and late limits are deliberately asymmetric.
 export const WINDOWS_BY_DIFF = {
-  simple: { earlyPerfect:42, perfect:52, earlyGreat:75, great:90, earlyGood:108,
-    good:128, earlyBad:170, holdReleaseGraceMs:115 },
-  hard: { earlyPerfect:30, perfect:38, earlyGreat:55, great:67, earlyGood:82,
-    good:100, earlyBad:142, holdReleaseGraceMs:90 }
+  simple: { earlyPerfect:55, perfect:55, earlyGreat:105, great:105, earlyGood:140,
+    good:140, earlyBad:190, holdReleaseGraceMs:135 },
+  hard: { earlyPerfect:45, perfect:45, earlyGreat:85, great:85, earlyGood:115,
+    good:115, earlyBad:165, holdReleaseGraceMs:110 }
 }
 export function gradeInput(ms, win, flick=false) {
   const error = Math.abs(ms) / (flick ? 1.15 : 1)
