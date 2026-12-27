@@ -1,0 +1,30 @@
+node_modules/
+dist/
+artifacts/
+**/__pycache__/
+*.pyc
+*.log
+*.blend1
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Third-party VRM files not used by default build (A.vrm forbids redistribution)
+public/characters/A.vrm
+public/characters/B.vrm
+
+# Legacy ad-hoc verification screenshots in repo root
+/battle.jpg
+/classic.jpg
+/classic-battle.jpg
+/result.jpg
+/rig.jpg
+/rig-left.jpg
+/run1280.jpg
+/run390.jpg
+/split.jpg
+/title1280.jpg
+/title390.jpg
+/touch.jpg
+/track1280.jpg
+/track390.jpg

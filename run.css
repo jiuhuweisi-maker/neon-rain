@@ -1,0 +1,258 @@
+body{--mint:#38f2ff;--theme-accent:#38f2ff}
+body.four-lane :is(#cue,#timeline,#touch,footer){display:none !important}
+
+/* 游玩区域防缩放、防误滑、防文本选中 */
+body[data-mode=fight],
+body[data-mode=countdown],
+body[data-mode=fight] :is(#stage,#fx,#lanes,#lanes button),
+body[data-mode=countdown] :is(#stage,#fx,#lanes,#lanes button){
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-touch-callout:none;
+}
+
+/* 漫画风 hey? 气泡 */
+#hey-bubble{
+ position:fixed;left:50%;top:40%;
+ transform:translate(-50%,-115%) scale(0);
+ background:#fffdf7;color:#101420;
+ border:3px solid #101420;border-radius:26px;
+ padding:6px 20px;
+ font:900 28px/1.15 "Anton","Microsoft YaHei",sans-serif;
+ letter-spacing:.03em;
+ box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(56,242,255,.32);
+ pointer-events:none;opacity:0;z-index:16;
+ transition:transform .18s cubic-bezier(.22,1.45,.36,1),opacity .18s ease;
+}
+#hey-bubble::after{
+ content:"";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);
+ border:10px solid transparent;border-top-color:#101420;border-bottom:0;
+}
+#hey-bubble::before{
+ content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+ border:7px solid transparent;border-top-color:#fffdf7;border-bottom:0;z-index:1;
+}
+#hey-bubble.show{opacity:1;transform:translate(-50%,-115%) scale(1)}
+
+/* 首屏氛围遮罩 */
+body[data-mode=home] #shade{
+ background:
+  radial-gradient(circle at 72% 48%,rgba(56,242,255,.18) 0%,transparent 48%),
+  radial-gradient(circle at 22% 52%,rgba(2,5,24,.78) 0%,rgba(2,5,24,.30) 40%,transparent 66%),
+  linear-gradient(90deg,#020416e6 0%,#020416a8 30%,transparent 58%,rgba(2,4,22,.22) 100%),
+  linear-gradient(#020416a0 0%,transparent 20%,transparent 74%,#020312d8 100%);
+}
+
+/* 首屏轻量 AIZO 设置面板 */
+body:not([data-mode=home]) #song-panel{display:none}
+#song-panel{
+ position:fixed;left:8.8%;
+ bottom:max(4.4vh,env(safe-area-inset-bottom) + 14px);
+ display:flex;flex-direction:column;gap:8px;
+ max-width:min(540px,86vw);padding:12px 15px;
+ border:1px solid rgba(150,225,255,.28);border-radius:14px;
+ background:rgba(6,11,32,.80);backdrop-filter:blur(10px);
+ box-shadow:0 12px 28px rgba(0,0,0,.46);z-index:12;
+}
+.sp-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sp-head strong{font:900 italic 19px/1 Anton,"Arial Black",sans-serif;letter-spacing:.06em;color:#fff}
+.sp-head small{font:700 11px/1 system-ui,"Microsoft YaHei",sans-serif;color:#8feaff;letter-spacing:.06em}
+.sp-best{font:700 11px/1 system-ui,"Microsoft YaHei",sans-serif;color:#ffd966}
+.sp-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#flick-tip{font:700 11px "Microsoft YaHei",sans-serif;color:#ffe46e}
+.sp-duration{margin-left:auto;color:#9cdeeb;font:700 11px Arial;letter-spacing:.08em}
+.sp-seg{display:inline-flex;border:1px solid rgba(160,220,255,.28);border-radius:9px;overflow:hidden;background:rgba(4,8,24,.7)}
+.sp-seg button{margin:0;padding:6px 12px;border:0;background:transparent;color:rgba(220,240,255,.76);font:700 12px/1 "Microsoft YaHei",sans-serif;cursor:pointer}
+.sp-seg button[aria-pressed=true]{background:#38f2ff;color:#041022}
+.sp-seg button[data-diff=hard][aria-pressed=true]{background:#ff2456;color:#fff}
+.sp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid rgba(160,220,255,.24);border-radius:9px;background:rgba(4,8,24,.66);font:700 11px/1 "Microsoft YaHei",sans-serif;color:#dcefff}
+.sp-chip button{width:22px;height:22px;padding:0;margin:0;border:1px solid rgba(180,235,255,.32);border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font:900 13px/1 Arial;cursor:pointer}
+.sp-chip button:hover{background:rgba(56,242,255,.25)}
+.sp-chip span{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+#spd-val{min-width:74px}
+.sp-toggle{padding:6px 10px;border:1px solid rgba(160,220,255,.28);border-radius:9px;background:rgba(4,8,24,.7);color:rgba(220,240,255,.72);font:700 11px/1 "Microsoft YaHei",sans-serif;cursor:pointer}
+.sp-toggle[aria-pressed=true]{border-color:#38f2ff;color:#38f2ff;background:rgba(56,242,255,.12)}
+
+/* 顶部细进度条 */
+#progress{
+ position:fixed;left:0;top:0;height:4px;width:100%;
+ background:linear-gradient(90deg,#38f2ff,#9b5cff,#ff3ba7,#ffae34);
+ transform-origin:left;transform:scaleX(0);
+ box-shadow:0 0 10px rgba(56,242,255,.55);
+ z-index:15;pointer-events:none;
+}
+body:not([data-mode=fight]):not([data-mode=paused]):not([data-mode=countdown]) :is(#progress,#lanes,#combo-side,#judge-line-box){display:none}
+
+/* 工具栏暂停按钮 */
+#pause-btn{display:none}
+body[data-mode=fight] #pause-btn{display:inline-flex;align-items:center;justify-content:center}
+
+/* 战斗 HUD：无血条极简日英杂志风 */
+body[data-mode=fight] #shade,
+body[data-mode=countdown] #shade,
+body[data-mode=paused] #shade{
+ opacity:1;
+ background:linear-gradient(#02051bc8,transparent 20%,transparent 78%,#030413c8),radial-gradient(ellipse,#0000 60%,#03021c52);
+}
+#hud{left:3.2%;top:2.6%;background:none;border:0;backdrop-filter:none;padding:0;text-shadow:0 2px 6px #02112b;z-index:11;pointer-events:none}
+#hp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;position:relative}
+#hp:before,#hp:after{display:none !important}
+#hp strong{font:italic clamp(26px,3.1vw,40px)/1 Anton,Arial;color:#fff;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#hp span{font:700 11px/1.2 "Microsoft YaHei",Arial;color:#38f2ff;letter-spacing:.14em}
+.chain #hp span{color:#ffdf63}
+#count{font:700 11px/1.3 "Microsoft YaHei",Arial;color:rgba(240,248,255,.86);margin-top:4px;letter-spacing:.04em}
+
+/* 原创排版 1：判定文字贴在判定线中心正上方（通透不遮挡高速音符流） */
+#judge-line-box{
+ position:fixed;
+ left:50%;
+ bottom:calc(max(2.4vh,env(safe-area-inset-bottom) + 10px) + 86px);
+ transform:translateX(-50%);
+ display:flex;flex-direction:column;align-items:center;gap:2px;
+ pointer-events:none;z-index:13;text-align:center;
+}
+#hit{
+ position:static !important;transform:none !important;
+ font:900 italic clamp(24px,3.4vh,36px)/1 Anton,"Microsoft YaHei",sans-serif;
+ letter-spacing:.10em;
+ text-shadow:0 2px 8px rgba(4,4,18,.92);
+ min-height:1em;
+}
+#hit-fl{
+ font:900 11px/1 Arial,sans-serif;letter-spacing:.2em;
+ text-shadow:0 2px 6px rgba(0,0,0,.85);min-height:12px;
+}
+#hit-fl.fast{color:#38f2ff}
+#hit-fl.late{color:#ff8a4c}
+
+/* 原创排版 2：大号弹性连击数字移至赛道右侧外缘（彻底让开中央音符流） */
+#combo-side{
+ position:fixed;
+ left:calc(50% + min(26vw,310px));
+ top:36%;
+ transform:translateY(-50%);
+ display:flex;flex-direction:column;align-items:flex-start;
+ pointer-events:none;z-index:13;
+ opacity:0;
+ transition:opacity .14s ease;
+}
+#combo-side.active{opacity:1}
+#combo-side strong{
+ font:900 italic clamp(46px,6.4vw,84px)/0.88 Anton,Arial,sans-serif;
+ color:#f4fdff;letter-spacing:-2px;
+ text-shadow:0 4px 16px rgba(0,0,0,.78),0 0 22px rgba(56,242,255,.35);
+ will-change:transform;
+}
+#combo-side small{
+ font:700 11px/1 "Microsoft YaHei",Arial;
+ letter-spacing:.26em;color:#8eefff;margin-top:6px;padding-left:4px;
+}
+.chain #combo-side strong{
+ color:#ffdf63;
+ text-shadow:0 4px 16px rgba(0,0,0,.82),0 0 24px rgba(255,174,52,.45);
+}
+.chain #combo-side small{color:#ffe694}
+/* 3-2-1 倒数恢复浮层 */
+#countdown-overlay{
+ position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+ background:rgba(2,5,20,.38);z-index:22;pointer-events:none;
+}
+body[data-mode=countdown] #countdown-overlay{display:flex}
+#countdown-num{
+ font:900 italic clamp(76px,16vw,144px)/1 Anton,Arial;color:#fff;
+ text-shadow:0 0 38px rgba(56,242,255,.8),0 6px 20px rgba(0,0,0,.6);
+ animation:cdPop .5s cubic-bezier(.2,1.4,.35,1);
+}
+@keyframes cdPop{0%{transform:scale(1.5);opacity:.2}100%{transform:scale(1);opacity:1}}
+
+/* 暂停面板 */
+#pause-modal{
+ position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+ background:rgba(2,5,20,.64);backdrop-filter:blur(8px);z-index:24;
+}
+body[data-mode=paused] #pause-modal{display:flex}
+.pause-card{
+ width:min(320px,86vw);padding:22px 24px;
+ border:1.5px solid rgba(56,242,255,.45);border-radius:16px;
+ background:rgba(8,14,38,.94);
+ box-shadow:0 18px 46px rgba(0,0,0,.65);
+ display:flex;flex-direction:column;gap:10px;text-align:center;
+}
+.pause-card h2{font:900 italic 28px/1 Anton,"Microsoft YaHei",sans-serif;letter-spacing:.08em;color:#fff;margin-bottom:4px}
+.pause-card button{margin:0;padding:11px 14px;border:1px solid rgba(160,220,255,.28);border-radius:10px;background:rgba(255,255,255,.07);color:#f4fbff;font:700 14px/1 "Microsoft YaHei",sans-serif;cursor:pointer}
+.pause-card button:hover{background:rgba(56,242,255,.2);border-color:#38f2ff}
+.pause-card button.primary{background:linear-gradient(95deg,#38f2ff,#44bfff);color:#041022;border:0;font-weight:900}
+
+/* 底部 4 轨严格对齐大键槽 */
+#lanes{
+ position:fixed;left:50%;transform:translateX(-50%);
+ bottom:max(2.4vh,env(safe-area-inset-bottom) + 10px);
+ width:min(78vw,740px);
+ display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+ z-index:12;pointer-events:auto;
+}
+#lanes button{
+ position:relative;height:68px;
+ border:2px solid color-mix(in srgb,var(--lc) 75%,#ffffff);
+ border-radius:14px;
+ background:linear-gradient(180deg,rgba(12,18,46,.82),rgba(5,8,24,.92));
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 -4px 0 rgba(0,0,0,.45);
+ /* Keep the hit surface fixed. Only the prebuilt flash layers animate. */
+ transition:none;transform:none;
+ overflow:visible;
+}
+#lanes button .lfx{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;will-change:opacity}
+#lanes button .lfx.hit{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.94),color-mix(in srgb,var(--lc) 50%,#fff) 72%,rgba(255,255,255,.86))}
+#lanes button .lfx.bad{background:radial-gradient(ellipse at 50% 50%,rgba(255,26,60,.82),rgba(255,26,60,.34) 70%,rgba(255,26,60,.76))}
+#lanes button b{position:relative;z-index:1;font:900 italic 30px/1 Anton,Arial,sans-serif;color:#fff;padding-right:4px;pointer-events:none}
+#lanes button i{position:absolute;bottom:7px;left:22%;right:22%;width:auto;height:4px;margin:0;transform:none;border-radius:2px;background:var(--lc);box-shadow:none;pointer-events:none;z-index:1}
+#lanes button.guide{background:color-mix(in srgb,var(--lc) 28%,#0d1438);box-shadow:0 0 22px var(--lc);transform:none}
+#lanes button.pressed{background:var(--lc);box-shadow:0 0 28px var(--lc)}
+#lanes button.pressed b{color:#050818}
+/* 结算弹窗徽章与明细 */
+#res-badge{
+ display:inline-block;margin:4px auto 8px;padding:4px 14px;border-radius:999px;
+ font:900 italic 13px/1.2 Anton,"Microsoft YaHei",sans-serif;letter-spacing:.12em;
+ background:linear-gradient(95deg,#ffd24a,#ff6ec7);color:#13071d;
+ box-shadow:0 0 18px rgba(255,200,80,.55);
+}
+#res-badge:empty{display:none}
+dialog p{line-height:1.75;white-space:pre-line;font-size:13px}
+#rank{display:block;font-size:clamp(54px,10vw,78px);line-height:1}
+
+/* 手机竖屏自适应 */
+@media(max-width:820px) and (min-height:521px){
+ #song-panel{
+  left:4vw;right:4vw;max-width:none;
+  bottom:max(calc(6.5dvh + 76px),calc(env(safe-area-inset-bottom) + 92px));
+  padding:9px 11px;gap:6px;
+ }
+ .sp-head strong{font-size:16px}
+ .sp-seg button{padding:5px 9px;font-size:11px}
+ .sp-chip{padding:3px 6px;font-size:10px;gap:4px}
+ .sp-chip span{min-width:36px}
+ #hud{top:max(env(safe-area-inset-top),2vh);left:4%}
+ #hp strong{font-size:26px}
+ #combo-side{
+  left:auto;right:4%;top:11.5%;transform:none;align-items:flex-end;
+ }
+ #combo-side strong{font-size:48px}
+ #judge-line-box{
+  bottom:calc(max(1.8dvh,env(safe-area-inset-bottom) + 10px) + 114px);
+ }
+ #hit{font-size:28px}
+ #lanes{
+  width:96vw;gap:7px;
+  bottom:max(1.8dvh,env(safe-area-inset-bottom) + 10px);
+ }
+ #lanes button{height:88px;border-radius:14px}
+ #lanes button b{font-size:34px}
+}
+@media(max-height:520px){
+ #song-panel{left:4%;bottom:3%;padding:8px 10px}
+ #lanes{width:76vw;bottom:2%}
+ #lanes button{height:56px}
+ #lanes button b{font-size:26px}
+}

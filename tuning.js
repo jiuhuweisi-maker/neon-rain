@@ -1,0 +1,56 @@
+import { approachTimeMs } from './score.js'
+import './tuning.css'
+
+export function tuningPanel(change) {
+  const panel = document.createElement('dialog')
+  panel.id = 'tuning'
+  panel.setAttribute('aria-labelledby','tune-title')
+  const slider = (id, title, min, max, step=1) => `<label for="t-${id}">${title}
+    <output for="t-${id}"></output>
+    <input type="range" id="t-${id}" name="${id}" min="${min}" max="${max}" step="${step}"></label>`
+  panel.innerHTML = `
+    <header><div><b>NEON RAIN　/　SETTINGS</b><h2 id="tune-title">游戏设置</h2></div>
+      <button aria-label="关闭设置" id="t-close">×</button></header>
+    <section><h3>读谱 <span></span></h3>
+      <div role="group" aria-label="下落曲线">
+        <button data-curve="linear">视觉匀速</button><button data-curve="natural">3D 透视自然</button>
+      </div>
+      ${slider('scrollSpeed','音符流速',1,12,.1)}
+      ${slider('distance','赛道可视长度',55,100)}
+      ${slider('offsetMs','判定偏移',-150,150)}
+      <div class="hint">负值提前判定，正值延后判定</div>
+    </section>
+    <section><h3>声音</h3>
+      ${slider('bgm','背景音乐',0,100)}
+      ${slider('sfx','打击音效',0,100)}
+    </section>
+    <div class="t-actions"><button id="t-reset">恢复默认</button><button id="t-done">完成</button></div>`
+  document.body.append(panel)
+  const find = selector => panel.querySelector(selector)
+  for (const id of ['tune-home','tune-pause']) document.getElementById(id).onclick = () => {
+    panel.showModal()
+    panel.scrollTop = 0
+  }
+  find('#t-done').onclick = find('#t-close').onclick = () => panel.close()
+  find('#t-reset').onclick = () => change('reset')
+  const curves = panel.querySelectorAll('[data-curve]')
+  for (const btn of curves) btn.onclick = () => change({curve:btn.dataset.curve})
+  const inputs = panel.querySelectorAll('input')
+  for (const input of inputs) input.oninput = () => change({[input.name]: input.valueAsNumber})
+  return {
+    get open() { return panel.open },
+    sync(s, enabled) {
+      find('h3 span').textContent = s.difficulty === 'hard' ? 'HARD' : 'EASY'
+      for (const btn of curves) btn.setAttribute('aria-pressed', String(btn.dataset.curve === s.curve))
+      for (const el of inputs) {
+        const v = el.name === 'sfx' && !enabled ? 0 : s[el.name]
+        el.value = v
+        el.style.setProperty('--level', 100*(v-el.min)/(el.max-el.min)+'%')
+        const text = el.name === 'scrollSpeed' ? `${v.toFixed(1)}  /  ${approachTimeMs(v)} ms`
+          : el.name === 'offsetMs' ? `${v>0?'+':''}${v} ms` : v+'%'
+        el.previousElementSibling.textContent = text
+        el.setAttribute('aria-valuetext',text)
+      }
+    }
+  }
+}

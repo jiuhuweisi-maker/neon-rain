@@ -1,0 +1,17 @@
+import {chromium} from 'playwright'
+const browser=await chromium.launch({channel:'msedge'})
+await Promise.all([1280,390].map(async width=>{
+const p=await browser.newPage({viewport:{width,height:width===390?844:760},hasTouch:width===390})
+p.on('pageerror',console.error)
+p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,420))})
+await p.goto('http://127.0.0.1:5173')
+await p.waitForSelector('#play:enabled',{timeout:5000})
+await p.waitForTimeout(450)
+await p.screenshot({path:'title'+width+'.jpg'})
+await p.click('#play')
+await p.waitForTimeout(1420)
+await p.screenshot({path:'run'+width+'.jpg'})
+await p.waitForTimeout(1450)
+await p.screenshot({path:'track'+width+'.jpg'})
+}))
+await browser.close()

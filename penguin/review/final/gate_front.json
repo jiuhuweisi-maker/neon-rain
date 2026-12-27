@@ -1,0 +1,21 @@
+{
+  "view": "front",
+  "az": 0.0,
+  "matte": "D:\\\u6e38\u620f\u6d4b\u8bd5\\\u6296\u97f3\u5c0f\u7ad9\u6e38\u620f\\neon-rain\\penguin\\review\\final\\ref_front.png",
+  "m_per_px": 0.01,
+  "iou": 0.9081,
+  "ref_only_pct": 6.9,
+  "render_only_pct": 2.51,
+  "band_width_diff": [
+    -0.0223,
+    0.0168,
+    0.0,
+    -0.0615,
+    -0.0112,
+    0.0056,
+    0.0112,
+    0.0,
+    -0.0168,
+    -0.0279
+  ]
+}

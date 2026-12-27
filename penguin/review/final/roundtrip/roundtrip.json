@@ -1,0 +1,199 @@
+{
+  "file": "D:\\\u6e38\u620f\u6d4b\u8bd5\\\u6296\u97f3\u5c0f\u7ad9\u6e38\u620f\\neon-rain\\public\\characters\\minato-penguin.glb",
+  "errors": [],
+  "meshes": [
+    {
+      "name": "Bob",
+      "tris": 24992,
+      "verts": 12640,
+      "uv": true,
+      "materials": [
+        "Smoky brown"
+      ],
+      "skinned": true,
+      "shape_keys": 0
+    },
+    {
+      "name": "Earring",
+      "tris": 348,
+      "verts": 180,
+      "uv": true,
+      "materials": [
+        "Pearl"
+      ],
+      "skinned": true,
+      "shape_keys": 0
+    },
+    {
+      "name": "Flipper_L",
+      "tris": 220,
+      "verts": 112,
+      "uv": true,
+      "materials": [
+        "Ink"
+      ],
+      "skinned": true,
+      "shape_keys": 0
+    },
+    {
+      "name": "Flipper_R",
+      "tris": 220,
+      "verts": 112,
+      "uv": true,
+      "materials": [
+        "Ink"
+      ],
+      "skinned": true,
+      "shape_keys": 0
+    },
+    {
+      "name": "Mantle",
+      "tris": 1148,
+      "verts": 588,
+      "uv": true,
+      "materials": [
+        "Plumage"
+      ],
+      "skinned": true,
+      "shape_keys": 0
+    },
+    {
+      "name": "Portrait",
+      "tris": 1052,
+      "verts": 528,
+      "uv": true,
+      "materials": [
+        "Porcelain"
+      ],
+      "skinned": true,
+      "shape_keys": 0
+    },
+    {
+      "name": "Webbed_L",
+      "tris": 432,
+      "verts": 224,
+      "uv": true,
+      "materials": [
+        "Tangerine"
+      ],
+      "skinned": true,
+      "shape_keys": 0
+    },
+    {
+      "name": "Webbed_R",
+      "tris": 432,
+      "verts": 224,
+      "uv": true,
+      "materials": [
+        "Tangerine"
+      ],
+      "skinned": true,
+      "shape_keys": 0
+    }
+  ],
+  "armatures": [
+    {
+      "name": "PenguinRig",
+      "bones": [
+        "Root",
+        "Body",
+        "Foot_L",
+        "Foot_R",
+        "Head",
+        "Wing_L",
+        "Wing_R"
+      ],
+      "roots": [
+        "Root"
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "name": "idle",
+      "frames": [
+        0,
+        48
+      ],
+      "length_s": 2.0
+    },
+    {
+      "name": "waddle",
+      "frames": [
+        0,
+        20
+      ],
+      "length_s": 0.8
+    }
+  ],
+  "materials": [
+    "Ink",
+    "Pearl",
+    "Plumage",
+    "Porcelain",
+    "Smoky brown",
+    "Tangerine"
+  ],
+  "images": [
+    {
+      "name": "Ash fibres",
+      "size": [
+        512,
+        512
+      ],
+      "ok": true
+    },
+    {
+      "name": "BellyUV",
+      "size": [
+        1024,
+        1024
+      ],
+      "ok": true
+    },
+    {
+      "name": "Portrait",
+      "size": [
+        128,
+        128
+      ],
+      "ok": true
+    }
+  ],
+  "empties": [
+    {
+      "name": "SOCKET_Glasses",
+      "parent": "PenguinRig",
+      "parent_bone": "Head"
+    },
+    {
+      "name": "SOCKET_Katana",
+      "parent": "PenguinRig",
+      "parent_bone": "Wing_R"
+    },
+    {
+      "name": "SOCKET_Chest",
+      "parent": "PenguinRig",
+      "parent_bone": "Body"
+    }
+  ],
+  "bounds_m": {
+    "min": [
+      -0.4749,
+      -0.3422,
+      -0.0
+    ],
+    "max": [
+      0.4748,
+      0.3069,
+      1.7798
+    ],
+    "size": [
+      0.9497,
+      0.649,
+      1.7798
+    ]
+  },
+  "height_m": 1.7798,
+  "render": "D:\\\u6e38\u620f\u6d4b\u8bd5\\\u6296\u97f3\u5c0f\u7ad9\u6e38\u620f\\neon-rain\\penguin\\review\\final/roundtrip\\roundtrip_clay_threequarter.png"
+}

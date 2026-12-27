@@ -1,0 +1,298 @@
+{
+  "blend": "D:\\\u6e38\u620f\u6d4b\u8bd5\\\u6296\u97f3\u5c0f\u7ad9\u6e38\u620f\\neon-rain\\penguin\\minato_penguin.blend",
+  "summary": {
+    "tris_by_lod": {
+      "0": 28844
+    },
+    "fail": [],
+    "warn": []
+  },
+  "objects": [
+    {
+      "name": "Mantle",
+      "type": "MESH",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 1148,
+        "verts_evaluated": 576,
+        "verts": 576,
+        "faces": 620,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 1,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Plumage"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "PenguinRig",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 0,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Flipper_L",
+      "type": "MESH",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 220,
+        "verts_evaluated": 112,
+        "verts": 112,
+        "faces": 124,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 1,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Ink"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "PenguinRig",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 0,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Webbed_L",
+      "type": "MESH",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 432,
+        "verts_evaluated": 224,
+        "verts": 224,
+        "faces": 260,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 4,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Tangerine"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "PenguinRig",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 0,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Flipper_R",
+      "type": "MESH",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 220,
+        "verts_evaluated": 112,
+        "verts": 112,
+        "faces": 124,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 1,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Ink"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "PenguinRig",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 0,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Webbed_R",
+      "type": "MESH",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 432,
+        "verts_evaluated": 224,
+        "verts": 224,
+        "faces": 260,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 4,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Tangerine"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "PenguinRig",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 0,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Portrait",
+      "type": "MESH",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 1052,
+        "verts_evaluated": 528,
+        "verts": 528,
+        "faces": 572,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 1,
+        "uv_loops_outside_0_1": 72,
+        "materials": [
+          "Porcelain"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "PenguinRig",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 0,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Earring",
+      "type": "MESH",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 348,
+        "verts_evaluated": 180,
+        "verts": 180,
+        "faces": 204,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 3,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Pearl"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "PenguinRig",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 0,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Bob",
+      "type": "MESH",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 24992,
+        "verts_evaluated": 12640,
+        "verts": 12640,
+        "faces": 13126,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 72,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Smoky brown"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "PenguinRig",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 0,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "SOCKET_Katana",
+      "type": "SOCKET",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "parent": "PenguinRig",
+        "parent_bone": "Wing_R",
+        "props": {}
+      }
+    },
+    {
+      "name": "SOCKET_Chest",
+      "type": "SOCKET",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "parent": "PenguinRig",
+        "parent_bone": "Body",
+        "props": {}
+      }
+    },
+    {
+      "name": "SOCKET_Glasses",
+      "type": "SOCKET",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "parent": "PenguinRig",
+        "parent_bone": "Head",
+        "props": {}
+      }
+    },
+    {
+      "name": "PenguinRig",
+      "type": "ARMATURE",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "bones": 7,
+        "deform_bones": 7,
+        "roots": [
+          "Root"
+        ]
+      }
+    }
+  ]
+}
