@@ -603,6 +603,7 @@
 - `node scripts/verify_visibility.mjs`：通过（桌面五状态最小 `31.74 px` / 手机五状态最小 `21.09 px`）。
 - `node scripts/smoke_fever.mjs`：`SHORT_FEVER_OK`（`base=98`、`chorus=103`、`fever=0.902`、`errors=[]`）。
 
-### 3. 待办与未实测项
+### 3. GitHub 仓库与待办 / 未实测项
+- **GitHub 私有仓库**：https://github.com/jiuhuweisi-maker/neon-rain（默认分支 `main`，已推送完整源码、测试、指南与资产；已排除 `artifacts/`、`node_modules/`、`dist/`、`public/characters/A.vrm`、`B.vrm` 与临时截图）。
 - **主线下一阶段（见 `CODEX_OVERNIGHT_GUIDE.md`）**：实现「上传任意歌曲 → 自动转换为可玩 4K 谱面」（优先 M1 纯浏览器端 Web Worker + 独立排行键 + `scripts/verify_custom_song.mjs`）。
 - **未实测项**：实体手机真机 GPU 与长时间温升降频、电容屏多指边缘手势、蓝牙耳机无线音频延迟听感。
