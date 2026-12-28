@@ -460,14 +460,14 @@
     "easy": {
       "file": "simple.json",
       "counts": {
-        "short": 313
+        "short": 260
       },
       "maxSimultaneousNotes": 1
     },
     "hard": {
       "file": "hard.json",
       "counts": {
-        "short": 857
+        "short": 682
       },
       "maxSimultaneousNotes": 2
     }

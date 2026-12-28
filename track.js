@@ -7,6 +7,7 @@ import { floorKit, LANE_X, LANE_COLORS } from './line-kit.js'
 import { slideLaneAt, approachTimeMs, beat as defaultBeatSec } from './score.js'
 
 export const KEYS = ['D', 'F', 'J', 'K']
+export const JUDGE_Z = 1.5
 export { LANE_X, LANE_COLORS }
 export const xOf = l => LANE_X[Math.max(0, Math.min(3, Math.round(l)))] ?? 0
 export const height = () => 0
@@ -90,31 +91,34 @@ export function track() {
   const keyTex = KEYS.map((k, i) => makeKeycapTexture(k, KEY_HEX[i]))
   const beamTex = makeBeamTexture()
 
-  const judgeZ = -1.56
+  const judgeZ = JUDGE_Z
   const baseRings = [], pads = [], beamMats = [], guides = [], approachRings = [], approachMats = []
   const stripGeo = new T.PlaneGeometry(0.92, 24)
   // One draw for the four fixed rings, with independent RGBA per lane.
-  const ringGeo = new T.RingGeometry(.36,.46,32).rotateX(-Math.PI/2)
+  const ringGeo = new T.RingGeometry(.38,.49,32).rotateX(-Math.PI/2)
   const stride = ringGeo.attributes.position.count
   const rings = mergeGeometries(LANE_X.map(x=>ringGeo.clone().translate(x,0,0)))
   const rgba = new T.BufferAttribute(new Float32Array(4*stride*4),4).setUsage(T.DynamicDrawUsage)
   rings.setAttribute('color',rgba)
-  const ringMat = new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false})
-  mesh(root,rings,ringMat,0,.052,judgeZ).renderOrder=3
-  const approachGeo = new T.RingGeometry(0.38, 0.46, 32)
-  const beamGeo = new T.PlaneGeometry(0.84, 12.5)
+  const ringMat = new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:false})
+  mesh(root,rings,ringMat,0,.052,judgeZ).renderOrder=14
+  const approachGeo = new T.RingGeometry(0.40, 0.49, 32)
+  const beamGeo = new T.PlaneGeometry(0.86, 13.5)
 
-  mesh(root, new T.BoxGeometry(4.26, 0.026, 0.075), basic(0xf2ffff, 0.94), 0, 0.05, judgeZ)
+  const judgeBarMat = basic(0xf2ffff, 0.94)
+  judgeBarMat.depthTest = false
+  judgeBarMat.depthWrite = false
+  mesh(root, new T.BoxGeometry(4.32, 0.03, 0.09), judgeBarMat, 0, 0.05, judgeZ).renderOrder = 14
 
   for (let i = 0; i < 4; i++) {
     const x = LANE_X[i], col = LANE_COLORS[i]
     baseRings.push({color:new T.Color(col),opacity:1})
 
     // 判定线前缘地面 D/F/J/K 标牌
-    const capMat = new T.MeshBasicMaterial({ map: keyTex[i], transparent: true, depthWrite: false, opacity: 0.92 })
-    const floorCap = mesh(root, new T.PlaneGeometry(0.58, 0.58), capMat, x, 0.058, judgeZ + 0.45)
+    const capMat = new T.MeshBasicMaterial({ map: keyTex[i], transparent: true, depthWrite: false, depthTest: false, opacity: 0.88 })
+    const floorCap = mesh(root, new T.PlaneGeometry(0.54, 0.54), capMat, x, 0.058, judgeZ + 0.44)
     floorCap.rotation.x = -Math.PI / 2
-    floorCap.renderOrder = 3
+    floorCap.renderOrder = 13
 
     // 按下/命中/错轨地面光板
     const padMat = basic(col, 0)
@@ -133,9 +137,9 @@ export function track() {
       blending: T.AdditiveBlending,
       side: T.DoubleSide
     })
-    const beam = mesh(root, beamGeo, bMat, x, 0.056, judgeZ - 6.25)
+    const beam = mesh(root, beamGeo, bMat, x, 0.056, judgeZ - 6.75)
     beam.rotation.x = -Math.PI / 2
-    beam.renderOrder = 3
+    beam.renderOrder = 13
     beamMats.push(bMat)
 
     const guideMat = basic(col, 0)
@@ -145,36 +149,45 @@ export function track() {
     guides.push(guideMat)
 
     const aMat = basic(col, 0)
+    aMat.depthTest = false
+    aMat.depthWrite = false
     const ar = mesh(root, approachGeo, aMat, x, 0.068, judgeZ)
     ar.rotation.x = -Math.PI / 2
-    ar.renderOrder = 4
+    ar.renderOrder = 15
     approachRings.push(ar)
     approachMats.push(aMat)
   }
 
-  // ==================== 全批处理 InstancedMesh 音符层（零每帧 GC / 极低 Draw Calls） ====================
+  // ==================== 全批处理 InstancedMesh 音符层（零每帧 GC / 透明队列按 renderOrder 严格置顶于底板与角色之上防遮挡） ====================
+  const noteMat = (color, opacity = 1) => new T.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    fog: false,
+    depthTest: false,
+    depthWrite: false
+  })
 
-  // 1) Tap 单点：冷青色光刃胶囊 + 亮白刀脊
+  // 1) Tap 单点：加宽加厚冷青光刃胶囊 + 亮白刀脊（手机横竖屏皆清晰醒目）
   const MAX_TAP = 128
-  const tapBaseInst = new T.InstancedMesh(new T.BoxGeometry(0.78, 0.085, 0.24), basic(TAP_CYAN), MAX_TAP)
-  const tapRidgeInst = new T.InstancedMesh(new T.BoxGeometry(0.64, 0.045, 0.095), basic(TAP_WHITE), MAX_TAP)
-  // Distance fog belongs to the street, not to the input cues.
-  tapBaseInst.material.fog=tapRidgeInst.material.fog=false
+  const tapBaseInst = new T.InstancedMesh(new T.BoxGeometry(0.84, 0.095, 0.28), noteMat(TAP_CYAN), MAX_TAP)
+  const tapRidgeInst = new T.InstancedMesh(new T.BoxGeometry(0.70, 0.052, 0.11), noteMat(TAP_WHITE), MAX_TAP)
   tapBaseInst.frustumCulled = tapRidgeInst.frustumCulled = false
-  tapBaseInst.renderOrder = tapRidgeInst.renderOrder = 7
+  tapBaseInst.renderOrder = 18
+  tapRidgeInst.renderOrder = 19
   root.add(tapBaseInst, tapRidgeInst)
 
-  // 2) Flick 重斩：红色落点 + 朝向屏幕上方的箭头
+  // 2) Flick 重斩：绯红底座 + 加大高亮金箭头
   const MAX_FLICK = 64
-  const flickBaseInst = new T.InstancedMesh(new T.BoxGeometry(0.82, 0.095, 0.28), basic(FLICK_CRIMSON), MAX_FLICK)
+  const flickBaseInst = new T.InstancedMesh(new T.BoxGeometry(0.88, 0.105, 0.32), noteMat(FLICK_CRIMSON), MAX_FLICK)
   const arrow = new T.Shape()
-  arrow.moveTo(-.103,0)
-  for (const [x,y] of [[.103,0],[.103,.22],[.29,.22],[0,.51],[-.29,.22],[-.103,.22]]) arrow.lineTo(x,y)
+  arrow.moveTo(-.12,0)
+  for (const [x,y] of [[.12,0],[.12,.25],[.34,.25],[0,.58],[-.34,.25],[-.12,.25]]) arrow.lineTo(x,y)
   arrow.closePath()
-  const flickArrowInst = new T.InstancedMesh(new T.ShapeGeometry(arrow), basic(0xffe46e), MAX_FLICK)
-  flickBaseInst.material.fog=flickArrowInst.material.fog=false
+  const flickArrowInst = new T.InstancedMesh(new T.ShapeGeometry(arrow), noteMat(0xffe46e), MAX_FLICK)
   flickBaseInst.frustumCulled = flickArrowInst.frustumCulled = false
-  flickBaseInst.renderOrder = flickArrowInst.renderOrder = 8
+  flickBaseInst.renderOrder = 20
+  flickArrowInst.renderOrder = 21
   root.add(flickBaseInst, flickArrowInst)
 
   // 3) Hold / Slide 长按与跨轨折线：预分配动态 BufferGeometry 折线光束（电光紫→霓虹粉渐层，零 GC！）
@@ -192,35 +205,36 @@ export function track() {
   const ribbonMat = new T.MeshBasicMaterial({
     vertexColors: true,
     transparent: true,
-    opacity: 0.80,
+    opacity: 0.84,
+    depthTest: false,
     depthWrite: false,
+    fog: false,
     blending: T.AdditiveBlending,
     side: T.DoubleSide
   })
   const ribbonMesh = new T.Mesh(ribbonGeo, ribbonMat)
   ribbonMesh.frustumCulled = false
-  ribbonMesh.renderOrder = 5
+  ribbonMesh.renderOrder = 16
   root.add(ribbonMesh)
 
   // 折线节点/起止发光胶囊帽 + 雨丝电火花粒子
   const MAX_NODES = 96
-  const slideNodeInst = new T.InstancedMesh(new T.BoxGeometry(0.68, 0.085, 0.22), basic(0xffffff), MAX_NODES)
+  const slideNodeInst = new T.InstancedMesh(new T.BoxGeometry(0.76, 0.095, 0.26), noteMat(0xffffff), MAX_NODES)
   slideNodeInst.frustumCulled = false
-  slideNodeInst.renderOrder = 6
+  slideNodeInst.renderOrder = 17
   root.add(slideNodeInst)
 
   const MAX_SPARKS = 96
-  const slideSparkInst = new T.InstancedMesh(new T.BoxGeometry(0.05, 0.05, 0.34), basic(0xffd0f2), MAX_SPARKS)
+  const slideSparkInst = new T.InstancedMesh(new T.BoxGeometry(0.055, 0.055, 0.36), noteMat(0xffd0f2), MAX_SPARKS)
   slideSparkInst.frustumCulled = false
-  slideSparkInst.renderOrder = 9
+  slideSparkInst.renderOrder = 23
   root.add(slideSparkInst)
 
   // 4) Chord 双押水平亮白连接线
   const MAX_CHORD = 64
-  const chordInst = new T.InstancedMesh(new T.BoxGeometry(1, 0.036, 0.085), basic(CHORD_WHITE, 0.94), MAX_CHORD)
-  chordInst.material.fog=false
+  const chordInst = new T.InstancedMesh(new T.BoxGeometry(1, 0.044, 0.105), noteMat(CHORD_WHITE, 0.96), MAX_CHORD)
   chordInst.frustumCulled = false
-  chordInst.renderOrder = 6
+  chordInst.renderOrder = 17
   root.add(chordInst)
 
   // 5) 漂浮 D/F/J/K 键帽：固定 4 个 Sprite，仅在 simple 模式前 4 个 tutorial:true 音符显示！
@@ -228,7 +242,7 @@ export function track() {
     const sp = new T.Sprite(new T.SpriteMaterial({ map: keyTex[i], transparent: true, depthTest: false }))
     sp.visible = false
     sp.scale.set(0.76, 0.76, 1)
-    sp.renderOrder = 10
+    sp.renderOrder = 24
     root.add(sp)
     return sp
   })
@@ -244,8 +258,9 @@ export function track() {
   shadow.rotation.x = -Math.PI / 2
 
   // 复用实例化受击碎片与 3D 弧光
-  const shards = new T.InstancedMesh(new T.OctahedronGeometry(1), basic(0xffffff), 88)
+  const shards = new T.InstancedMesh(new T.OctahedronGeometry(1), noteMat(0xffffff), 88)
   shards.frustumCulled = false
+  shards.renderOrder = 23
   root.add(shards)
 
   function pushQuad(segIdx, x0, z0, x1, z1, halfW, y, c0, c1) {
@@ -277,11 +292,11 @@ export function track() {
   // Below the targets, expanding towards the player only.
   const arcGeo=new T.RingGeometry(.88,1,32,1,0,Math.PI)
   const impacts=LANE_X.map(x=>{
-    const arc=mesh(root,arcGeo,basic(0xffffff,.8),x,.085,judgeZ+.04)
+    const arc=mesh(root,arcGeo,noteMat(0xffffff,.82),x,.085,judgeZ+.04)
     arc.rotation.x=Math.PI/2
     arc.material.side=T.DoubleSide
     arc.material.forceSinglePass=true
-    arc.renderOrder=4
+    arc.renderOrder=22
     return arc
   })
   const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve}={}, fever=0,palette=[0x15edff,0xff226b],phase=0) => {
@@ -579,7 +594,7 @@ export function track() {
         for(let j=0;j<16;j++){
           const z=judgeZ-1.6*j+1.6*((b*2.5)%1)
           const wave=Math.max(0,Math.cos((z-judgeZ-4*b)*Math.PI/4))**4
-          const fade=Math.max(0,Math.min(1,(z+25.56)/4,(judgeZ+1.6-z)/1.6))
+          const fade=Math.max(0,Math.min(1,(z-(judgeZ-24))/4,(judgeZ+1.6-z)/1.6))
           const lift=fever*fade*(.18+.65*wave+.38*power+hit*(.92+.5*wave))
           // Lean outwards from the guardrail. No lights on the play surface.
           const height=.8*lift

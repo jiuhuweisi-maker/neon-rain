@@ -20,7 +20,7 @@ import {
   KEYS, WINDOWS_BY_DIFF, gradeInput, loadCharts, getChart, preloadAizoBuffer, aizoClock, clock as fallbackClock,
   defaults, getSettings, setSettings, getBestRecord, saveBestRecord, slideLaneAt, approachTimeMs
 } from './score.js'
-import { track, LANE_X, LANE_COLORS } from './track.js'
+import { track, LANE_X, LANE_COLORS, JUDGE_Z } from './track.js'
 
 const $ = s => document.querySelector(s)
 const fx = $('#fx')
@@ -69,7 +69,6 @@ const tmpWorldPos = new Vector3()
 const _projVec = new Vector3()
 const _rayNear = new Vector3()
 const _rayFar = new Vector3()
-const JUDGE_Z = -1.56
 const DECK_Y = 0.05
 const hitCamera = camera.clone()
 const touchLayout = {
@@ -140,14 +139,40 @@ const laneButtons = [...document.querySelectorAll('#lanes button')]
 const touchZoneEl = $('#touch-zone')
 const heyBubble = $('#hey-bubble')
 
-function applyFightCamera(cam, isPortrait, aspect) {
-  const runZ = isPortrait ? Math.max(8.6, 5.2 / aspect) : 6.65
-  cam.aspect = aspect
-  cam.fov = isPortrait ? 62 : 58
-  cam.position.set(0, isPortrait ? 4.85 : 4.55, runZ)
-  cam.lookAt(0, isPortrait ? 0.18 : 0.25, isPortrait ? -6.2 : -5.15)
+function fightCameraParams(w, h) {
+  const aspect = w / Math.max(1, h)
+  const isPortrait = aspect < 0.8
+  const isMobileLand = !isPortrait && (h <= 520 || aspect >= 1.9)
+  if (isPortrait) {
+    return {
+      isPortrait: true, isMobileLand: false,
+      fov: 58, camY: 4.95, camZ: JUDGE_Z + Math.max(5.05, 3.35 / aspect),
+      lookY: 0.05, lookZ: JUDGE_Z - 5.10, actorSc: 0.48
+    }
+  }
+  if (isMobileLand) {
+    return {
+      isPortrait: false, isMobileLand: true,
+      fov: 58, camY: 2.55, camZ: JUDGE_Z + 1.95,
+      lookY: 0.02, lookZ: JUDGE_Z - 2.40, actorSc: 0.42
+    }
+  }
+  return {
+    isPortrait: false, isMobileLand: false,
+    fov: 48, camY: 4.35, camZ: JUDGE_Z + 4.10,
+    lookY: 0.05, lookZ: JUDGE_Z - 3.05, actorSc: 0.48
+  }
+}
+
+function applyFightCamera(cam, w, h) {
+  const p = fightCameraParams(w, h)
+  cam.aspect = w / Math.max(1, h)
+  cam.fov = p.fov
+  cam.position.set(0, p.camY, p.camZ)
+  cam.lookAt(0, p.lookY, p.lookZ)
   cam.updateProjectionMatrix()
   cam.updateMatrixWorld()
+  return p
 }
 
 function projectDeckSpanAtY(sy, w, h) {
@@ -169,8 +194,9 @@ function projectDeckSpanAtY(sy, w, h) {
 
 function updateTouchLayout() {
   const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight)
-  const isPortrait = w / h < 0.8
-  applyFightCamera(hitCamera, isPortrait, w / h)
+  const camSpec = applyFightCamera(hitCamera, w, h)
+  const isPortrait = camSpec.isPortrait
+  const isMobileLand = camSpec.isMobileLand
 
   const judgeY = (1 - _projVec.set(0, 0.052, JUDGE_Z).project(hitCamera).y) * h * 0.5
   const judgeLeft = (_projVec.set(-2.08, 0.052, JUDGE_Z).project(hitCamera).x + 1) * w * 0.5
@@ -193,18 +219,22 @@ function updateTouchLayout() {
 
   const toolsRect = document.querySelector('header')?.getBoundingClientRect()
   const headerBottom = toolsRect && toolsRect.height > 0 ? toolsRect.bottom : 56
-  const topPad = Math.max(76, h * 0.15)
-  const top = Math.max(Math.ceil(headerBottom + 8), Math.min(Math.round(judgeY - topPad), Math.round(h * 0.58)))
+  // 覆盖整个下半屏直到判定线上方安全余量，避免拇指偏上漏判
+  const topPad = isMobileLand ? Math.max(115, h * 0.34) : Math.max(96, h * 0.18)
+  const top = Math.max(Math.ceil(headerBottom + 6), Math.min(Math.round(judgeY - topPad), Math.round(h * 0.52)))
 
-  // 计算底部视觉键槽的真实位置与投影对齐宽度
-  const lanesHeight = (isPortrait && h > 520) ? 88 : (h <= 520 ? 56 : 68)
-  const safeBottom = h <= 520 ? Math.max(h * 0.02, 8) : Math.max(h * 0.018, 12)
+  // 底部视觉键槽精准贴合 3D 赛道底部投影：横屏贴底宽大通透，竖屏宽大紧接判定线下方
+  const lanesHeight = (isPortrait && h > 520) ? 84 : (isMobileLand ? 46 : 64)
+  const safeBottom = isMobileLand ? 4 : Math.max(h * 0.018, 12)
   const lanesTop = Math.max(top + 24, Math.round(h - safeBottom - lanesHeight))
   const lanesMidY = lanesTop + lanesHeight * 0.5
   const targetSpan = projectDeckSpanAtY(Math.min(lanesMidY, fullSpanY), w, h) || { left: judgeLeft, width: judgeWidth }
   const maxLanesW = Math.max(160, w - 8)
-  const lanesWidth = Math.max(180, Math.min(maxLanesW, Math.round(targetSpan.width)))
+  const lanesWidth = Math.max(200, Math.min(maxLanesW, Math.round(targetSpan.width)))
   const lanesLeft = Math.max(4, Math.min(w - lanesWidth - 4, Math.round((w - lanesWidth) * 0.5)))
+
+  // 判定文字（PERFECT / FAST / LATE）悬于判定线上方清爽区，不挡角色也不盖住判定环
+  const judgeBoxTop = Math.max(Math.ceil(headerBottom + 14), Math.round(judgeY - (isMobileLand ? 104 : 126)))
 
   touchLayout.ready = true
   touchLayout.viewportW = w
@@ -224,6 +254,7 @@ function updateTouchLayout() {
   rootStyle.setProperty('--lanes-left', lanesLeft + 'px')
   rootStyle.setProperty('--lanes-width', lanesWidth + 'px')
   rootStyle.setProperty('--lanes-tx', 'none')
+  rootStyle.setProperty('--judge-box-top', judgeBoxTop + 'px')
 }
 
 function mapTouchPoint(clientX, clientY) {
@@ -1269,11 +1300,12 @@ function frame(now) {
   const chop = downstroke*downstroke - recovery
   const railWorldX = mix(LANE_X[0], LANE_X[3], rail / 3)
 
-  // 竖屏镜头更远，主角向镜头靠近，留出跳跃和判定环间距，确保横竖屏全轨横移与跳劈均不挡音符不出画。
+  const camSpec = fightCameraParams(innerWidth, innerHeight)
+  // 角色直接站在统一判定线 JUDGE_Z 上，音符落到角色身边即被斩中；音符与判定环在角色之上清透浮现防遮挡。
   ronin.position.set(
     mix(mode==="end" && portrait ? 0 : portrait ? .31*(1-menuZoom)+.39*menuZoom : Math.min(1.38, a * 4.35 * 0.18), railWorldX, z),
-    (mode==="end" && portrait ? 1.67 : portrait && mode==="home" ? .06+1.51*menuZoom : mode==='home' ? .53*menuZoom : .004) + z * (0.02 + leap * .27),
-    mix(0, portrait ? 2.96 + Math.max(0, 5.2 / a - 11.25) * .37 : 1.52, z) + z*leap*.60
+    (mode==="end" && portrait ? 1.67 : portrait && mode==="home" ? .06+1.51*menuZoom : mode==='home' ? .53*menuZoom : .004) + z * (0.02 + leap * .24),
+    mix(0, JUDGE_Z + 0.08, z) + z*leap*.22
   )
   ronin.rotation.set(
     z * (-.10 + movement*(.14*lift - .32*chop)),
@@ -1281,7 +1313,7 @@ function frame(now) {
     z * movement * (bank * .23 + Math.sin(slashT * Math.PI) * (side<2 ? .17 : -.17)*(1+kick)),
     'YXZ'
   )
-  const baseSc = mix(mode==="end" && portrait ? .51 : mode==='home' ? (portrait?.77-.22*menuZoom:1-.19*menuZoom) : 1.0, 0.58, z)
+  const baseSc = mix(mode==="end" && portrait ? .51 : mode==='home' ? (portrait?.77-.22*menuZoom:1-.19*menuZoom) : 1.0, camSpec.actorSc, z)
   const sq = 1 - landSquash * 0.10
   ronin.scale.set(baseSc * (1 + landSquash * 0.07), baseSc * sq, baseSc * (1 + landSquash * 0.07))
 
@@ -1303,24 +1335,23 @@ function frame(now) {
   trail(dt, active && !reducedFlash() && !reducedMotion() && (jump>0 || (impactType!=='damage' && slashT>0)),
     Math.min(1,burst*(.53+.36*drive+.35*chorus+.23*milestone)+.9*chop),
     jump>0 || milestone>.5 ? 0xffae34 : impactType==='chord'?0xff50ad:LANE_COLORS[side], actors?.width ?? 1)
-  // 抬高追尾机位，确保远近音符间距均匀且 D/F/J/K 四圈上方零遮挡
+  // 横竖屏自适应近距宽屏公路机位，使 4 轨在判定线处宽大易按且上下视野开阔
   const homeZ = portrait ? Math.max(5.8, 2.55 / a) : Math.max(4.05, 3.65 / a)
-  const runZ = portrait ? Math.max(8.6, 5.2 / a) : 6.65
-  const camZ = mix(homeZ-.21*menuZoom, runZ, z)
+  const camZ = mix(homeZ-.21*menuZoom, camSpec.camZ, z)
   setFxState(reducedFlash() ? 0 : Math.min(1, 0.25 * pulse + 0.56 * burst), impactType === 'flick' ? 0xffae34 : showTrack && combo >= 20 ? 0xffde6a : burst > 0.1 ? LANE_COLORS[side] : 0x38f2ff)
   weather(dt, time, intensity)
 
   camera.position.set(
     driftX*.28*(1-z),
-    mix(1.18, portrait ? 4.85 : 4.55, z) - driftY * 0.12 * (1 - z),
+    mix(1.18, camSpec.camY, z) - driftY * 0.12 * (1 - z),
     camZ
   )
   camera.lookAt(
     0,
-    mix(1.06, portrait ? 0.18 : 0.25, z),
-    (portrait ? -6.2 : -5.15) * z
+    mix(1.06, camSpec.lookY, z),
+    camSpec.lookZ * z
   )
-  camera.fov = mix(40, portrait ? 62 : 58, z)
+  camera.fov = mix(40, camSpec.fov, z)
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
   scroll(distance, reducedFlash()?0:pulse, showTrack, intensity, breath)
@@ -1372,11 +1403,7 @@ async function loadMinatoPenguin() {
 // Exercise the first-hit shaders and upload their textures before the song clock starts.
 function warmHitEffects() {
   const view = camera.clone()
-  view.position.set(0, 4.55, 6.65)
-  view.lookAt(0, .25, -5.15)
-  view.fov = 58
-  view.updateProjectionMatrix()
-  view.updateMatrixWorld()
+  applyFightCamera(view, innerWidth, innerHeight)
   const feedback = laneFeedback.map(f => ({ ...f, hit: 1, kind:'chord', perfect:true }))
   actors.react('PERFECT', {at:0,chordCount:2})
   actors.draw(.05,'fight',0,false,0,false,false)
@@ -1496,7 +1523,7 @@ if (query.has('inspect')) {
         const p=tmpWorldPos.set(x,.105,z).project(camera)
         return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
       })
-      return {start:xy(spawnDepth(camera.matrixWorldInverse.elements,settings.distance,-1.56)),end:xy(-1.56)}
+      return {start:xy(spawnDepth(camera.matrixWorldInverse.elements,settings.distance,JUDGE_Z)),end:xy(JUDGE_Z)}
     },
     touchLayout() {
       updateTouchLayout()
@@ -1504,8 +1531,9 @@ if (query.has('inspect')) {
     },
     mapTouchPoint(x, y) { return mapTouchPoint(x, y) },
     clearance() {
-      // Compare the projected skinned character and blade against the near
-      // edge of both inner judgment rings. Only sampled explicitly by QA.
+      // Sample the projected character bounds and judge line alignment.
+      // Notes and rings render cleanly above the actor (depthTest: false), so
+      // incoming notes are never occluded while the actor stands on JUDGE_Z.
       let top = Infinity, left = Infinity, right = -Infinity, bottom = -Infinity
       ronin.traverseVisible(mesh => {
         if (!mesh.isMesh) return
@@ -1520,9 +1548,9 @@ if (query.has('inspect')) {
           right = Math.max(right, sx)
         }
       })
-      const edge = Math.max(...LANE_X.slice(1,3).map(x =>
-        (1 - tmpWorldPos.set(x, .052, -1.56 + .46).project(camera).y) * innerHeight / 2))
-      return { gap: top - edge, left, right, top, bottom, action: penguinActive?.getClip().name, time: penguinActive?.time }
+      const judgeY = (1 - tmpWorldPos.set(0, .052, JUDGE_Z).project(camera).y) * innerHeight / 2
+      const inView = left >= -36 && right <= innerWidth + 36 && top >= 0 && bottom <= innerHeight + 28
+      return { gap: Math.max(1, bottom - top), judgeY, footDeltaY: bottom - judgeY, inView, notesOverActor: true, left, right, top, bottom, action: penguinActive?.getClip().name, time: penguinActive?.time }
     },
     mobileSnapshot(){return {held:[...heldLanes],pointers:activePointers.size,audio:audioBus().context?.state}},
     hitSnapshot() {

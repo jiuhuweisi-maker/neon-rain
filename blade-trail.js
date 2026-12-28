@@ -13,11 +13,12 @@ export function bladeTrail(scene, blade, grip) {
   geo.setIndex(indices)
   geo.setAttribute('position',positions.setUsage(T.DynamicDrawUsage))
   geo.setAttribute('color',colors.setUsage(T.DynamicDrawUsage))
-  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,
+  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthTest:false,depthWrite:false,
     side:T.DoubleSide,blending:T.AdditiveBlending})
   mat.forceSinglePass=true
   const strip=new T.Mesh(geo,mat)
   strip.frustumCulled=false
+  strip.renderOrder=26
   strip.visible=false
   scene.add(strip)
   const tip=new T.Vector3(-1.85,.27,.56), color=new T.Color()

@@ -329,14 +329,14 @@
     "easy": {
       "file": "simple.json",
       "counts": {
-        "short": 197
+        "short": 176
       },
       "maxSimultaneousNotes": 1
     },
     "hard": {
       "file": "hard.json",
       "counts": {
-        "short": 728
+        "short": 463
       },
       "maxSimultaneousNotes": 2
     }

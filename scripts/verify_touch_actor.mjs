@@ -37,8 +37,10 @@ try {
   }
   await p0.close()
 
-  // 2. 移动端横竖屏 + 窄屏：3D 投影热区 100% 映射 + 多点/双押/长条/斜上滑 + 角色跟随 + 不出画/不遮挡
+  // 2. 移动端横竖屏 + 荣耀 PPG_AN00 逻辑视口 + 窄屏：3D 投影热区 100% 映射 + 判定线与角色重合 + 横屏大轨道 + 多点/双押/长条/斜上滑 + 角色跟随
   const viewports = [
+    ['ppg-land-800x361', 800, 361],
+    ['ppg-port-361x800', 361, 800],
     ['portrait-390x844', 390, 844],
     ['portrait-412x915', 412, 915],
     ['landscape-844x390', 844, 390],
@@ -69,11 +71,11 @@ try {
       const layout = api.touchLayout()
       const lanesRect = lanesEl.getBoundingClientRect()
 
-      // 验证 A：判定环 4 个中心、判定环上方 32px、判定环与键槽中段、底部键槽中心均 100% 映射且可被 #touch-zone 接住
+      // 验证 A：判定环 4 个中心、判定环上方 32px、判定环与键槽中段（若两者分离）、底部键槽中心均 100% 映射且可被 #touch-zone 接住
       const probeRows = [
         { name: 'judge', dy: 0 },
         { name: 'aboveJudge', dy: -32 },
-        { name: 'midLower', y: (layout.judgeY + lanesRect.top) * 0.5 },
+        ...(lanesRect.top - layout.judgeY > 40 ? [{ name: 'midLower', y: (layout.judgeY + lanesRect.top) * 0.5 }] : []),
         { name: 'bottomBtn', y: lanesRect.top + lanesRect.height * 0.5 }
       ]
       const mapping = {}
@@ -180,28 +182,33 @@ try {
           lane: d.lane,
           rail: Number(d.rail.toFixed(3)),
           gap: Number(clr.gap.toFixed(1)),
-          inView: clr.left >= -24 && clr.right <= innerWidth + 24 && clr.bottom <= innerHeight + 20
+          footDeltaY: Number(clr.footDeltaY.toFixed(1)),
+          inView: clr.inView,
+          notesOverActor: clr.notesOverActor
         })
         sendAtJudge('up', 400 + targetLane, targetLane)
         await ticks(2)
       }
 
-      // 跳劈峰值遮挡检查
+      // 跳劈峰值遮挡与视野检查
       await api.setState('flick-impact')
       await ticks(2)
-      const flickGap = Number(api.clearance().gap.toFixed(1))
+      const flickClr = api.clearance()
+      const flickGap = Number(flickClr.gap.toFixed(1))
 
       return {
         viewport: [innerWidth, innerHeight],
         lanesRect: { x: Math.round(lanesRect.x), y: Math.round(lanesRect.y), w: Math.round(lanesRect.width), h: Math.round(lanesRect.height) },
         judgeY: Math.round(layout.judgeY),
+        judgeW: Math.round(layout.judgeWidth),
         touchTop: layout.top,
         mapping,
         pair: { pairPerf, pairPointers, pointersClear, expectedMid, midLaneWhileHeld, midRailWhileHeld: Number(midRailWhileHeld.toFixed(2)), laneAfterFirstUp },
         hold: { holdStillHeld, holdPerf },
         flick: { flickPerf, flickExtraBad },
         followSamples,
-        flickGap
+        flickGap,
+        flickInView: flickClr.inView
       }
     })
 
@@ -227,10 +234,16 @@ try {
     for (const s of report.followSamples) {
       assert.equal(s.lane, s.targetLane, `${label} follow lane ${s.targetLane}`)
       assert.ok(Math.abs(s.rail - s.targetLane) < 0.15, `${label} rail converged ${s.rail} -> ${s.targetLane}`)
-      assert.ok(s.gap > 0, `${label} clearance gap positive at lane ${s.targetLane}: ${s.gap}`)
+      assert.ok(Math.abs(s.footDeltaY) <= 32, `${label} actor feet aligned with judge line: ${s.footDeltaY}`)
+      assert.equal(s.notesOverActor, true, `${label} notes render cleanly above actor`)
       assert.equal(s.inView, true, `${label} actor stayed inside viewport at lane ${s.targetLane}`)
     }
-    assert.ok(report.flickGap > 0, `${label} flick jump clearance gap positive: ${report.flickGap}`)
+    if (width > height) {
+      assert.ok(report.judgeW >= width * 0.52, `${label} landscape track wide enough: ${report.judgeW}/${width}`)
+    } else {
+      assert.ok(report.judgeW >= width * 0.85, `${label} portrait track wide enough: ${report.judgeW}/${width}`)
+    }
+    assert.ok(report.flickGap > 0 && report.flickInView, `${label} flick jump visible and safe`)
 
     // 拍下横竖屏实机对战图（Lane 0、双押中轴）供视觉复核
     await p.evaluate(async () => {

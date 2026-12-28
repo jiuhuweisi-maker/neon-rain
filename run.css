@@ -64,11 +64,12 @@ body[data-mode=paused] #shade{
 .chain #hp span{color:#ffdf63}
 #count{font:700 11px/1.3 "Microsoft YaHei",Arial;color:rgba(240,248,255,.86);margin-top:4px;letter-spacing:.04em}
 
-/* 原创排版 1：判定文字贴在判定线中心正上方（通透不遮挡高速音符流） */
+/* 原创排版 1：判定文字悬于判定线上方清爽区（动态对齐 --judge-box-top，绝不遮挡角色与判定环） */
 #judge-line-box{
  position:fixed;
  left:50%;
- bottom:calc(max(2.4vh,env(safe-area-inset-bottom) + 10px) + 86px);
+ top:var(--judge-box-top,56vh);
+ bottom:auto;
  transform:translateX(-50%);
  display:flex;flex-direction:column;align-items:center;gap:2px;
  pointer-events:none;z-index:13;text-align:center;
@@ -205,20 +206,22 @@ dialog p{line-height:1.75;white-space:pre-line;font-size:13px}
  }
  #combo-side strong{font-size:48px}
  #judge-line-box{
-  bottom:calc(max(1.8dvh,env(safe-area-inset-bottom) + 10px) + 114px);
+  top:var(--judge-box-top,56dvh);
+  bottom:auto;
  }
  #hit{font-size:28px}
  #lanes{
   width:var(--lanes-width,96vw);gap:7px;
   bottom:max(1.8dvh,env(safe-area-inset-bottom) + 10px);
  }
- #lanes button{height:88px;border-radius:14px}
+ #lanes button{height:84px;border-radius:14px}
  #lanes button b{font-size:34px}
 }
 @media(max-height:520px){
- #lanes{width:var(--lanes-width,76vw);gap:6px;bottom:max(2dvh,env(safe-area-inset-bottom) + 6px)}
- #lanes button{height:56px;background:linear-gradient(180deg,rgba(10,16,42,.54),rgba(5,8,24,.72))}
- #lanes button b{font-size:24px}
+ #lanes{width:var(--lanes-width,60vw);gap:8px;bottom:max(4px,env(safe-area-inset-bottom))}
+ #lanes button{height:46px;border-radius:11px;background:linear-gradient(180deg,rgba(10,16,42,.42),rgba(5,8,24,.64))}
+ #lanes button b{font-size:21px}
+ #lanes button i{bottom:5px;height:3px}
 }
 
 #upload-song{color:#43faff;border-color:#43faff88}
