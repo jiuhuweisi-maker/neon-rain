@@ -12,7 +12,8 @@ try{
  const url='http://127.0.0.1:5194/'
  await page.goto(url+'?inspect=1')
  await page.waitForSelector('#play:enabled')
- await page.selectOption('#actor','thanos')
+ await page.click('#play')
+ await page.click('[data-actor=thanos]')
  await page.waitForFunction(()=>window.__THREE_GAME_DIAGNOSTICS__?.actor==='thanos')
  const wait=async state=>{
   await page.waitForFunction(s=>window.__THREE_GAME_DIAGNOSTICS__.character.state===s,state)
@@ -32,7 +33,7 @@ try{
   window.step(n.at*window.ms)
   for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{code:'Key'+'DFJK'[n.lane]}))
  })
- await wait('hit')
+ await page.waitForFunction(()=>window.__THREE_GAME_DIAGNOSTICS__.character.action==='tap')
  await page.evaluate(()=>window.step((window.__THREE_GAME_TEST_HOOKS__.getEvents()[1].at+1)*window.ms))
  await wait('miss')
  await page.evaluate(()=>window.__THREE_GAME_TEST_HOOKS__.setState('chorus'))

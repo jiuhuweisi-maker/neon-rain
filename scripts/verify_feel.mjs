@@ -29,6 +29,7 @@ try {
     assert.ok(await page.locator('#tuning').evaluate(el=>el.scrollWidth<=el.clientWidth))
     await press('#t-done')
     await press('#play')
+    await press('#launch')
     await page.waitForFunction(()=>window.__THREE_GAME_TEST_HOOKS__.getClockElapsedSec()>.5)
     await press('#pause-btn')
     await press('#tune-pause')

@@ -25,13 +25,15 @@ try {
   for(const id of ids){
   const manifest=JSON.parse(readFileSync('public/audio/songs/'+id+'/manifest.json'))
   console.log(id)
-  await page.selectOption('#catalog',id)
-  await page.waitForSelector('#restore-song')
-  assert.match(await page.textContent('#song-status'),/副歌待核/)
+  await page.click('#play')
+  await page.click('[data-song="'+id+'"]')
+  await page.waitForSelector('#launch:enabled')
+  assert.equal(await page.getAttribute('[data-song="'+id+'"]','aria-pressed'),'true')
 
   for(const diff of ['simple','hard']){
+    if(!await page.locator('body.browsing').count())await page.click('#play')
     await page.click('[data-diff='+diff+']')
-    await page.click('#play')
+    await page.click('#launch')
     await page.waitForFunction(()=>window.__THREE_GAME_TEST_HOOKS__.getClockElapsedSec()>.25)
     const count=await page.evaluate(()=>window.__THREE_GAME_TEST_HOOKS__.getEvents().length)
     assert.equal(count,manifest.charts[diff==='simple'?'easy':'hard'].counts.short)
@@ -84,8 +86,10 @@ try {
     assert.ok(result.scores[0]<400000 && result.scores[1]>850000)
     await page.click('#home')
   }
-  await page.click('#restore-song')
-  assert.equal(await page.inputValue('#catalog'),'aizo')
+  await page.click('#play')
+  await page.click('[data-song=aizo]')
+  await page.click('#shelf-back')
+  assert.equal(await page.getAttribute('#catalog [aria-pressed=true]','data-song'),'aizo')
   }
   const scores=await page.evaluate(()=>JSON.parse(localStorage.neon_rain_catalog_v1))
   console.log(Object.keys(scores))

@@ -16,6 +16,7 @@ try {
     const sample=()=>p.evaluate(()=>window.__THREE_GAME_TEST_HOOKS__.clearance())
     assert.equal((await sample()).action,'idle')
     await p.click('#play')
+    await p.click('#launch')
     await p.waitForFunction(()=>window.__THREE_GAME_TEST_HOOKS__.getClockElapsedSec() >= 3.15,null,{timeout:10000})
     const frames=[]
     for(let i=0;i<7;i++){

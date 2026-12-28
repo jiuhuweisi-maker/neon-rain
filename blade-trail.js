@@ -23,7 +23,7 @@ export function bladeTrail(scene, blade, grip) {
   const tip=new T.Vector3(-1.85,.27,.56), color=new T.Color()
   const samples=Array.from({length:size},()=>({t:0,end:new T.Vector3(),base:new T.Vector3()}))
   let head=0, count=0, now=0
-  return (dt,active,power,tint)=>{
+  return (dt,active,power,tint,width=1)=>{
     if(!active || power<.015){count=0;strip.visible=false;return}
     if(!dt)return
     now+=dt
@@ -39,12 +39,12 @@ export function bladeTrail(scene, blade, grip) {
     color.setHex(tint)
     for(let i=0;i<count;i++){
       const sample=samples[(head-i+size)%size]
-      const fade=1-(now-sample.t)/(.07+.05*power)
+      const fade=1-(now-sample.t)/(.08+.055*power)
       if(fade<=0){count=i;break}
-      const {base,end}=sample, w=(.16+.26*power)*fade
+      const {base,end}=sample, w=(.22+.31*power)*fade*width
       positions.setXYZ(i*2,end.x,end.y,end.z)
       positions.setXYZ(i*2+1,end.x+(base.x-end.x)*w,end.y+(base.y-end.y)*w,end.z+(base.z-end.z)*w)
-      const k=fade*fade*power
+      const k=fade*fade*power*1.25
       colors.setXYZ(i*2,(color.r+.42)*k,(color.g+.42)*k,(color.b+.42)*k)
       colors.setXYZ(i*2+1,.06*k*color.r,.06*k*color.g,.06*k*color.b)
     }

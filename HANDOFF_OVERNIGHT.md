@@ -21,7 +21,7 @@
 ## 第四轮 · 手感与流程
 ececc9e、8bcaf6e。保留 Offset、R、音量和判定窗口。增加减闪/减震及系统减弱动态效果联动，按等级反馈，深色背板修正局部坐标，结算统计有效头判 FAST/正中/LATE 与平均偏移。Tap 音高倍率 0.95–1.05，Flick 调亮。暂停恢复 3、2、1、GO 实测 3005 ms。
 Linux Chromium SwiftShader 下 artifacts/feel/results 六项均退出 0，包括 verify_hit_bank、verify_mix、verify_judgement、check、verify_input_queue、verify_feel。桌面及触控受控样例 FAST 1、正中 0、LATE 2，平均 +59.1 ms。混音 121 次打击，峰值 0.43407，削波 0。未通过的真机实时同步与上划仍须硬件复验。
-十首原件已核对，私有试听仅在并列工作树 neon-private（dot/private-catalog）。禁止把该分支推送到公开仓库。后续代码分支只择取无音源的提交。
+十首原件已核对，本地测试仅在并列工作树 neon-private（dot/private-catalog）。禁止把该分支推送到公开仓库。后续代码分支只择取无音源的提交。
 
 ## 私有曲库预览 · 不可发布
 原件均在共享 audio-originals，逐件大小、SHA256 与 ffprobe 核对。../private-audio/ 内 check.py、features.py、inspect_beats.py、review.py 和 jobs.json 供复验。以混音正向谱通量、约 16 拍分窗峰值相位差和 8 拍频谱纹理相似度判读，无本地 Demucs，未听审。偏差指分窗相位，非单键误差，±90 ms 搜索边缘可能低估。confirmed 仅表示本地预览切点已按结构检查。AIZO 保持原状。
@@ -127,7 +127,7 @@ This work is based on "Thanos" (https://sketchfab.com/3d-models/thanos-c055f1a59
 
 提交：9249f7d273a003187799ccc3e1ecfda252ef7769（dot/private-catalog）
 
-11 首可玩、5 个角色。AIZO 保留旧正式谱；10 首新增仅为算法辅助私有试听，非正式审核，禁止公开分发或部署。所有新增副歌起止仍需人工听审，暂不启用其副歌特效。云端不能 Demucs 分轨。
+11 首可玩、5 个角色。AIZO 保留旧正式谱；10 首新增仅为算法辅助本地测试，非正式审核，禁止公开分发或部署。所有新增副歌起止仍需人工听审，暂不启用其副歌特效。云端不能 Demucs 分轨。
 
 |曲目|SHORT 秒|BPM|Simple|Hard|NPS|LUFS|
 |---|---:|---:|---:|---:|---:|---:|

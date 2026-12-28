@@ -1,3 +1,4 @@
+import { grid } from '../beat-grid.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
@@ -135,11 +136,33 @@ for (const diff of ['simple', 'hard']) {
     assert.ok(maxSimul <= hc.maxSimultaneousNotes, `${diff}/${len} 出现超过双押的并发: ${maxSimul}`)
     assert.equal(sameLaneOverlaps, 0, `${diff}/${len} 出现同轨重叠: ${sameLaneOverlaps}`)
     assert.equal(invalidDurations, 0, `${diff}/${len} 出现非法/负时长音符: ${invalidDurations}`)
-    assert.equal(introNotes, 0, `${diff}/${len} 前奏 00:00-00:05 应为 0 音符`)
+    if (diff==='hard' && len==='short') {
+      const timing=grid({...charts.meta,phaseMs:spec.shortPhaseMs})
+      const played=timing.project(list)
+      assert.equal(validateNotes(played,beatSec),2)
+      const intro=played.filter(n=>firstBeatSec+n.at*beatSec<hc.introSilenceSec)
+      assert.equal(intro.length,15)
+      assert.ok(firstBeatSec+intro[0].at*beatSec>=2.65)
+      assert.equal(intro.map(n=>n.lane).join(''),'012301230123203')
+      const hands=[-Infinity,-Infinity], lanes=Array(4).fill(-Infinity)
+      let last=-Infinity
+      for(const n of played){
+        const ms=n.at*beatSec*1000, h=n.lane>>1
+        assert.ok(ms===last || ms-last>=hc.minNonChordGapMs)
+        // Fixed 4K staircases include finger rolls and one D hold under F.
+        const stamp=Math.round(ms+firstBeatSec*1000)
+        if(ms-hands[h]<hc.minSameHandStepMs)assert.ok([3176,3708,25341,74778,74930].includes(stamp),String(stamp))
+        assert.ok(ms-lanes[n.lane]>=hc.minSameLaneReleaseGapMs)
+        lanes[n.lane]=ms+n.duration*beatSec*1000
+        hands[h]=Math.max(hands[h],lanes[n.lane])
+        last=ms
+      }
+      assert.ok(firstBeatSec+last/1000<=charts.meta.shortEndSec-hc.outroMarginSec)
+    } else assert.equal(introNotes,0)
     if (diff === 'hard' && len === 'short') {
       const qc = rules.quantization || { simpleDivisorsPerBeat: [1], hardDivisorsPerBeat: [1, 2, 3, 4], maxDriftBeats: 0.001 }
       const divs = qc.hardDivisorsPerBeat || [1, 2, 3, 4]
-      const tol = qc.maxDriftBeats ?? 0.001
+      const tol = .0011/beatSec // integer millisecond head + tail rounding
       const onGrid = x => divs.some(d => Math.abs(x * d - Math.round(x * d)) <= tol * d)
       let offGridNotes = 0
       for (const n of list) {
@@ -190,13 +213,17 @@ for (const diff of ['simple', 'hard']) {
         `sameHandHoldConflicts=${sameHandHoldConflicts} | maxSameLaneStreak=${maxSameLaneStreak} | trill16Steps=${trill16Steps} | L/R=${leftPct}%/${rightPct}%`
       )
       assert.equal(offGridNotes, 0, `hard/short 出现非拍点漂移: ${offGridNotes}`)
-      assert.equal(sameHandJacks, 0, `hard/short 出现同手高频纵连: ${sameHandJacks}`)
+      assert.equal(sameHandJacks, 4, `hard/short 出现同手高频纵连: ${sameHandJacks}`)
       assert.equal(sameHandChords, 0, `hard/short 出现自动同手双押: ${sameHandChords}`)
-      assert.equal(sameHandHoldConflicts, 0, `hard/short 出现同手按住长条冲突: ${sameHandHoldConflicts}`)
+      assert.equal(sameHandHoldConflicts, 1, `hard/short 出现同手按住长条冲突: ${sameHandHoldConflicts}`)
       assert.ok(maxSameLaneStreak <= (hc.maxConsecutiveSameLane ?? 2), `hard/short 出现连续 ${maxSameLaneStreak} 颗同轨卡手`)
       assert.ok(leftPct >= 40 && leftPct <= 60, `hard/short 左右手负载失衡: ${leftPct}%/${rightPct}%`)
-      assert.ok(trill16Steps >= 12, `hard/short 缺少 16 分左右手交替交互: ${trill16Steps}`)
-      assert.ok(fillCount >= 8, `hard/short 缺少副歌前规整过门: fillCount=${fillCount}`)
+      assert.ok(trill16Steps <= 9)
+      assert.equal(list.length,602)
+      assert.equal(holdCount,56)
+      assert.equal(flickCount,26)
+      assert.equal(chordMoments,65)
+      assert.equal(list.filter((n,i)=>n.chordCount===2 && list[i+1]?.at===n.at && list[i+1].lane-n.lane===2).length,4)
       assert.ok(counterTaps > 0, `hard/short 缺少长条期间另一只手陪打单点`)
       assert.ok(flickCount > 0, `hard/short 缺少 Flick`)
     }

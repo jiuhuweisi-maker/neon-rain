@@ -5,7 +5,7 @@
   "author": "xaio123hu",
   "bpm": 128,
   "beatSec": 0.46875,
-  "firstBeatSec": 0.004,
+  "firstBeatSec": 0.012,
   "audioUrl": "/audio/songs/520am/520am.mp3",
   "durationSec": 90.00403628117914,
   "shortEndSec": 90.00403628117914,
@@ -102,19 +102,19 @@
     0.37692803355660276,
     0.00006252792488319327
   ],
-  "totalBeatsShort": 192.00007739984883,
+  "totalBeatsShort": 191.98301073318217,
   "charts": {
     "easy": {
       "file": "simple.json",
       "counts": {
-        "short": 181
+        "short": 143
       },
       "maxSimultaneousNotes": 1
     },
     "hard": {
       "file": "hard.json",
       "counts": {
-        "short": 699
+        "short": 279
       },
       "maxSimultaneousNotes": 2
     }
@@ -144,36 +144,51 @@
   },
   "sections": [
     {
-      "id": "verse",
+      "id": "intro",
       "startSec": 0,
-      "endSec": 67.504
+      "endSec": 5
+    },
+    {
+      "id": "pickup",
+      "startSec": 5,
+      "endSec": 15.012
+    },
+    {
+      "id": "verse",
+      "startSec": 15.012,
+      "endSec": 45.012
+    },
+    {
+      "id": "transition",
+      "startSec": 45.012,
+      "endSec": 67.512
     },
     {
       "id": "chorus",
-      "startSec": 67.504,
+      "startSec": 67.512,
       "endSec": 90.00403628117914
     }
   ],
   "hardStats": {
     "avgNpsRange": {
-      "value": 7.766318366170527,
-      "inRange": true
+      "value": 3.099860978771927,
+      "inRange": false
     },
     "chordMomentRatioPctRange": {
-      "value": 24.59893048128342,
-      "inRange": true
+      "value": 12.955465587044534,
+      "inRange": false
     },
     "holdOnsetRatioPctRange": {
-      "value": 0.4291845493562232,
+      "value": 0,
       "inRange": false
     },
     "holdsWithCounterTapPctMin": {
-      "value": 66.66666666666667,
-      "inRange": true
+      "value": 0,
+      "inRange": false
     },
     "flickOnsetRatioPctRange": {
-      "value": 10.014306151645208,
-      "inRange": true
+      "value": 3.5842293906810037,
+      "inRange": false
     },
     "density": {
       "seconds": 90.00403628117914,
@@ -181,43 +196,41 @@
       "max": 810,
       "preferredMin": 700,
       "preferred": 755,
-      "count": 699,
-      "nps": 7.766318366170527,
-      "shortfall": 1,
+      "count": 279,
+      "nps": 3.099860978771927,
+      "shortfall": 421,
       "excess": 0,
-      "preferredShortfall": 1,
+      "preferredShortfall": 421,
       "inRange": false
     },
     "patterns": {
-      "chord": 276,
-      "pulse": 15,
-      "stream": 395,
-      "counter": 2,
-      "fill": 11
+      "chord": 64,
+      "pulse": 135,
+      "stream": 80
     },
     "load": [
-      350,
-      349
+      136,
+      143
     ],
     "summary": {
-      "onsets": 699,
-      "onsetsPerSecond": 7.77,
+      "onsets": 279,
+      "onsetsPerSecond": 3.1,
       "handPct": [
-        50.07,
-        49.93
+        48.75,
+        51.25
       ],
       "typePct": {
-        "tap": 89.56,
-        "hold": 0.29,
-        "slide": 0.14,
-        "flick": 10.01
+        "tap": 96.42,
+        "hold": 0,
+        "slide": 0,
+        "flick": 3.58
       },
-      "chordMomentPct": 24.6,
-      "patternCategories": 5,
+      "chordMomentPct": 12.96,
+      "patternCategories": 3,
       "complete7sBlocks": {
         "count": 12,
-        "min": 10,
-        "max": 67
+        "min": 2,
+        "max": 34
       }
     }
   },

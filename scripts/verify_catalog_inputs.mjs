@@ -6,8 +6,9 @@ await session(async p=>{
  const ids=['aizo',...JSON.parse(readFileSync('catalog-ready.json'))]
  for(const id of ids){
   if(id!=='aizo'){
-   await p.selectOption('#catalog',id)
-   await p.waitForSelector('#restore-song')
+   await p.click('#play')
+   await p.click('[data-song="'+id+'"]')
+   await p.waitForSelector('#launch:enabled')
   }
   const result=await p.evaluate(async()=>{
    const api=window.__THREE_GAME_TEST_HOOKS__
@@ -40,7 +41,7 @@ await session(async p=>{
   console.log(id,result)
   assert.deepEqual(result,{tap:1,flick:1,extra:0,pointers:0})
   await p.click('#home')
-  if(id!=='aizo')await p.click('#restore-song')
+
  }
 })
 console.log('CATALOG_INPUT_OK')

@@ -1,6 +1,7 @@
 import { createHitBank } from './hit-bank.js'
 let hits, music, effects
-let musicLevel = .50, effectsLevel = 1.0
+export const defaultMix = { bgm: 60, sfx: 74 }
+let musicLevel = defaultMix.bgm / 100, effectsLevel = defaultMix.sfx / 100
 export function setMix({bgm,sfx}) {
   musicLevel = bgm / 100
   effectsLevel = sfx / 100
@@ -107,7 +108,8 @@ export function sound(id) {
     low.frequency.value = 1400;
     high.type = "highpass";
     high.frequency.value = 220;
-    rain.gain.value = 0.12;
+    // The room bed used to be louder than the hit bank in a dense phrase.
+    rain.gain.value = .024;
     source.connect(low).connect(high).connect(rain).connect(master);
     source.start();
     return;

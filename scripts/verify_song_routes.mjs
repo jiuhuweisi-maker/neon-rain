@@ -14,13 +14,14 @@ try {
     assert.equal(await page.locator('#upload-song').count(),path?0:1)
     if (!path) {
       const chooser=page.waitForEvent('filechooser')
+      await page.click('#tune-home')
       await page.click('#upload-song')
       await (await chooser).setFiles({name:'pulse.wav',mimeType:'audio/wav',buffer:clicks()})
-      await page.waitForSelector('#restore-song')
-      assert.equal(await page.textContent('.sp-head strong'),'pulse.wav')
+      await page.waitForSelector('#launch:enabled')
+      assert.equal(await page.textContent('#now-song'),'pulse.wav')
       console.log(await page.innerText('#song-panel'))
     }
-    await page.click('#play')
+    await page.click(path?'#play':'#launch')
     await page.waitForFunction(()=>document.body.dataset.mode!=='home')
     console.log(path||'default',await page.getAttribute('body','data-mode'),errors)
     assert.deepEqual(errors,[])

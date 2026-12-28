@@ -244,7 +244,7 @@ export function track() {
   shadow.rotation.x = -Math.PI / 2
 
   // 复用实例化受击碎片与 3D 弧光
-  const shards = new T.InstancedMesh(new T.OctahedronGeometry(1), basic(0xffffff), 72)
+  const shards = new T.InstancedMesh(new T.OctahedronGeometry(1), basic(0xffffff), 88)
   shards.frustumCulled = false
   root.add(shards)
 
@@ -274,6 +274,16 @@ export function track() {
     return LANE_X[0] + (LANE_X[3] - LANE_X[0]) * (cl / 3)
   }
 
+  // Below the targets, expanding towards the player only.
+  const arcGeo=new T.RingGeometry(.88,1,32,1,0,Math.PI)
+  const impacts=LANE_X.map(x=>{
+    const arc=mesh(root,arcGeo,basic(0xffffff,.8),x,.085,judgeZ+.04)
+    arc.rotation.x=Math.PI/2
+    arc.material.side=T.DoubleSide
+    arc.material.forceSinglePass=true
+    arc.renderOrder=4
+    return arc
+  })
   const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve}={}, fever=0,palette=[0x15edff,0xff226b],phase=0) => {
     root.visible = active
     if (!active) return
@@ -296,12 +306,25 @@ export function track() {
       let beamOp = held ? 0.52 : 0
       let beamHex = LANE_COLORS[i]
       const fb=laneFeedback?.[i]
+      const arc=impacts[i]
+      arc.visible=false
+      pads[i].opacity=0
       if (fb) {
         if (fb.wrong > 0) {
           pads[i].color.setHex(0xff1a3c); pads[i].opacity = fb.wrong * 0.62
           beamHex = 0xff1a3c; beamOp = Math.max(beamOp, fb.wrong * 0.48)
         } else if (fb.hit > 0) {
-          pads[i].color.setHex(LANE_COLORS[i]).lerp(_tmpColor.setHex(0xffffff), fb.hit * 0.55)
+          const heavy=fb.kind==='chord', flick=fb.kind==='flick'
+          if (heavy || flick || fb.perfect && fb.kind==='tap') {
+            const t=1-fb.hit
+            beamHex=heavy?0xff529d:flick?0xffbb43:LANE_COLORS[i]
+            arc.visible=fb.hit>.12
+            arc.scale.set((.24+t*.6)*(heavy?1.44:1),.12+t*(flick?1.05:.58),1)
+            arc.material.color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff),fb.hit*.7)
+            arc.material.opacity=fb.hit*(heavy||flick?.94:.6)
+            beamOp=Math.max(beamOp,fb.hit*(heavy||flick?.9:.7))
+          }
+          pads[i].color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff), fb.hit * 0.55)
           pads[i].opacity = fb.hit * 0.54
           beamOp = Math.max(beamOp, fb.hit * 0.62)
         } else if (fb.press > 0 || held) {
@@ -531,19 +554,23 @@ export function track() {
       const hit=laneFeedback?.[l]?.hit || 0
       if (hit<=.03) continue
       const age=1-hit
-      for (let j=0;j<9;j++) {
+      const {kind,perfect}=laneFeedback[l]
+      const fill=kind==='chord'?1.48:kind==='flick'?1.26:1
+      const tint=kind==='chord'?0xff54ac:kind==='flick'?0xffaf32:LANE_COLORS[l]
+      const chips=kind==='hold'?2:perfect?13:7
+      for (let j=0;j<chips;j++) {
         const dir=j%2===0?1:-1
-        const size=(.012+.023*hit)*(1+.44*fever)
-        _tmpObj.position.set(LANE_X[l]+dir*(.09+age*(.21+.074*(j%4))),
-          .08+.36*Math.sin(age*Math.PI)*(.45+.18*(j%4)),judgeZ+.08+age*(.52+.16*(j%3)))
+        const size=(.014+.029*hit)*fill*(1+.34*fever+.1*Math.min(1,combo/80))
+        _tmpObj.position.set(LANE_X[l]+dir*fill*(.09+age*(.23+.084*(j%5))),
+          .08+(kind==='flick'?.56:.32)*Math.sin(age*Math.PI)*(.45+.18*(j%4)),judgeZ+.08+age*(.52+.16*(j%3)))
         _tmpObj.rotation.set(age*3,j,dir*(.3+j*.2))
         _tmpObj.scale.set(size*.55,size*hit*(2.45+1.35*fever),size*.7)
         _tmpObj.updateMatrix()
         shards.setMatrixAt(count,_tmpObj.matrix)
-        shards.setColorAt(count++,_tmpColor.setHex(j%3?LANE_COLORS[l]:0xfff7cf))
+        shards.setColorAt(count++,_tmpColor.setHex(j%3?tint:0xfff7cf))
       }
     }
-    // Keep the 36 hit chips and 32 side lights in the same instanced batch.
+    // Keep the 52 hit chips and 32 side lights in the same instanced batch.
     // The light crests advance four metres per beat. Each hand kicks its own bank.
     if (fever>.015) {
       for(let bank=0;bank<2;bank++){

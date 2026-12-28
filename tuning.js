@@ -31,6 +31,11 @@ export function tuningPanel(change) {
       </div>
       <div class="hint" id="motion-hint" hidden>系统已开启减少动态效果，两项均已启用</div>
     </section>
+    <section class="extras">
+      <button id="quality"></button><button id="ks-toggle"></button>
+      <button id="upload-song" disabled>上传歌曲</button><button id="restore-song" hidden>切回 AIZO</button>
+      <input hidden id="local-song" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg">
+    </section>
     <div class="t-actions"><button id="t-reset">恢复默认</button><button id="t-done">完成</button></div>`
   document.body.append(panel)
   const find = selector => panel.querySelector(selector)
@@ -38,13 +43,18 @@ export function tuningPanel(change) {
     panel.showModal()
     panel.scrollTop = 0
   }
-  find('#t-done').onclick = find('#t-close').onclick = () => panel.close()
+  function close(){
+    if(document.body.classList.contains('reduce-motion'))return panel.close()
+    panel.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.94)'}],{duration:140}).onfinish=()=>panel.close()
+  }
+  panel.oncancel=e=>{e.preventDefault();close()}
+  find('#t-done').onclick = find('#t-close').onclick = close
   find('#t-reset').onclick = () => change('reset')
   const curves = panel.querySelectorAll('[data-curve]')
   for (const btn of curves) btn.onclick = () => change({curve:btn.dataset.curve})
   const comfort = panel.querySelectorAll('[data-comfort]')
   for (const btn of comfort) btn.onclick=()=>change({[btn.dataset.comfort]:btn.getAttribute('aria-pressed')!=='true'})
-  const inputs = panel.querySelectorAll('input')
+  const inputs = panel.querySelectorAll('input[type=range]')
   for (const input of inputs) input.oninput = () => change({[input.name]: input.valueAsNumber})
   return {
     get open() { return panel.open },

@@ -31,7 +31,8 @@ await session(async p=>{
  for(const [i,id] of ids.entries()){
   const [width,height]=sizes[i%3]
   await p.setViewportSize({width,height})
-  await p.selectOption('#actor',id)
+  await p.click('#play')
+  await p.click('[data-actor="'+id+'"]')
   await p.waitForFunction(id=>window.__THREE_GAME_DIAGNOSTICS__.actor===id,id)
   await preset(false)
   if(!i){

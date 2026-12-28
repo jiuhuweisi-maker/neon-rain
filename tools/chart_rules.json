@@ -331,7 +331,26 @@
     "hardDivisorsPerBeat": [1, 2, 3, 4],
     "snapHoldsToGrid": true
   },
+  "timingReview": {
+    "priority": ["playerRhythm", "audibleAnchors", "handComfort", "density"],
+    "audioWindowMs": 20,
+    "controlShiftBeats": 0.125,
+    "minMoments": 16,
+    "minControlAdvantagePct": 20,
+    "reviewResidualMs": 15,
+    "playWindowMs": 45,
+    "reviewLaneLossPct": 25,
+    "applyOffsetAutomatically": false
+  },
   "patterns4k": {
+    "phraseReview": {
+      "phraseBeats": 4,
+      "comparisonBeats": 32,
+      "repeatShapeBeforeVariation": true,
+      "changeOneFeatureAtATime": true,
+      "preferChordOnConfirmedAccent": true,
+      "keepManualOnsets": true
+    },
     "adaptive": {
       "strongDrum": 0.86,
       "repeatMaxGapBeats": 1,
@@ -415,8 +434,8 @@
     }
   },
   "mixDefaults": {
-    "bgm": 50,
-    "sfx": 100
+    "bgm": 80,
+    "sfx": 35
   },
   "difficulties": {
     "simple": {
@@ -499,7 +518,8 @@
         "verseHoldEmphasis": true,
         "preChorusBreatherDip": true,
         "chorusFlickAndChordSurge": true,
-        "outroZeroHoldClimax": true,
+        "outroZeroHoldClimax": false,
+        "allowAlternatingShortHolds": true,
         "avoidAdjacentSameHandChord": true
       },
       "sectionPacing": {

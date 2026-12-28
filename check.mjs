@@ -17,18 +17,17 @@ async function run(mobile) {
   await p.waitForSelector('#play:enabled', { timeout: 25000 })
   await p.waitForTimeout(350)
 
-  // 验证首屏凑企鹅主角、AIZO 设置面板（无旧 #actor-bar、默认 9.0 850ms）
-  assert.equal(await p.locator('#actor-bar').count(), 0)
-  assert.equal(await p.locator('#song-panel [data-diff="simple"]').getAttribute('aria-pressed'), 'true')
-  assert.equal(await p.locator('[data-len]').count(), 0)
-  assert.equal(await p.innerText('.sp-duration'), 'SHORT · 1:35')
-  assert.ok((await p.locator('#spd-val').innerText()).startsWith('9.0'))
-
-  // 验证流速范围 1.0–12.0（步进 0.5）
-  for (let i = 0; i < 6; i++) await p.click('#spd-inc')
-  assert.ok((await p.locator('#spd-val').innerText()).startsWith('12.0'))
-  for (let i = 0; i < 6; i++) await p.click('#spd-dec')
-  assert.ok((await p.locator('#spd-val').innerText()).startsWith('9.0'))
+  assert.equal(await p.locator('select').count(),0)
+  await p.click('#play')
+  await p.waitForSelector('#song-panel:not([inert])')
+  assert.equal(await p.locator('#catalog button').count(),11)
+  assert.equal(await p.locator('#actor button').count(),5)
+  assert.equal(await p.getAttribute('[data-diff=simple]','aria-pressed'),'true')
+  await p.click('#tune-home')
+  assert.equal(await p.inputValue('#t-scrollSpeed'),'9')
+  await p.fill('#t-scrollSpeed','12')
+  assert.equal(await p.inputValue('#t-scrollSpeed'),'12')
+  await p.fill('#t-scrollSpeed','9')
 
   // 切换打击音效验证开关
   const ksBefore = await p.locator('#ks-toggle').getAttribute('aria-pressed')
@@ -36,7 +35,8 @@ async function run(mobile) {
   assert.notEqual(await p.locator('#ks-toggle').getAttribute('aria-pressed'), ksBefore)
   await p.click('#ks-toggle')
 
-  await p.click('#play')
+  await p.click('#t-done')
+  await p.click('#launch')
   await p.waitForSelector('#lanes', { state: 'visible', timeout: 10000 })
   await p.waitForTimeout(550)
 

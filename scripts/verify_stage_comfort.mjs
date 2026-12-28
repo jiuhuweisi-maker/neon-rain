@@ -13,7 +13,7 @@ await session(async p=>{
    const d=await read()
    assert.equal(d.stage.contact,q==='high')
    await p.screenshot({path:'artifacts/stage/wet-'+q+'.png'})
-   if(q==='low')await p.click('#quality')
+   if(q==='low'){await p.click('#tune-home');await p.click('#quality');await p.click('#t-done')}
  }
  for(const shake of [false,true]){
    await p.click('#tune-home')

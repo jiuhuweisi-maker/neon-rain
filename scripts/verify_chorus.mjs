@@ -11,8 +11,9 @@ try{
   p.on('console',m=>{if(m.type()==='error') errors.push(m.text())})
   await p.goto((process.env.GAME_URL||'http://127.0.0.1:5188/')+'?inspect=1')
   await p.waitForSelector('#play:enabled')
-  await p.click('[data-diff="hard"]')
   await p.click('#play')
+  await p.click('[data-diff="hard"]')
+  await p.click('#launch')
   await p.waitForFunction(()=>window.__THREE_GAME_TEST_HOOKS__.getClockElapsedSec()>.1)
   await p.evaluate(async()=>{
     const api=window.__THREE_GAME_TEST_HOOKS__

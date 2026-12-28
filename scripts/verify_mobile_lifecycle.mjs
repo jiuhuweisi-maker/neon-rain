@@ -9,6 +9,7 @@ await session(async p=>{
   document.querySelector('#lanes').addEventListener('pointerdown',e=>fingers.push([e.pointerId,e.isTrusted]))
  })
  await p.tap('#play')
+    await p.tap('#launch')
  await p.waitForFunction(()=>window.__THREE_GAME_TEST_HOOKS__.getClockElapsedSec()>.1)
  const state=()=>p.evaluate(()=>{
   const api=window.__THREE_GAME_TEST_HOOKS__,d=window.__THREE_GAME_DIAGNOSTICS__

@@ -2,13 +2,13 @@
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-const server=await createServer({server:{host:'127.0.0.1',port:5198,strictPort:true}})
-await server.listen()
+const server=process.env.GAME_URL ? null : await createServer({server:{host:'127.0.0.1',port:5198,strictPort:true}})
+await server?.listen()
 let browser
 try{
   browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'msedge'})
   const page=await browser.newPage()
-  await page.goto('http://127.0.0.1:5198/audio/charts/manifest.json')
+  await page.goto((process.env.GAME_URL||'http://127.0.0.1:5198/')+'audio/charts/manifest.json')
   const data=await page.evaluate(async()=>{
     const {loadCharts,preloadAizoBuffer,aizoClock}=await import('/score.js')
     const {audioBus}=await import('/audio.js')
@@ -44,6 +44,6 @@ try{
   console.log(data)
   assert.ok(data.initial>0 && data.elapsed-data.initial>.15 && Math.abs(data.driftMs)<25)
   assert.ok(Math.abs(data.shifted-75)<10 && data.pauseDelta===0 && data.resumeDelta>.2 && data.resumeDelta<.5)
-  assert.ok(data.onset<Math.min(data.simple,data.hard) && data.simple>=5 && data.hard>=5)
+  assert.ok(data.onset<Math.min(data.simple,data.hard) && data.simple>=5 && Math.abs(data.hard-2.72021)<.001)
   console.log('AUDIO_CLOCK_OK')
-} finally {await browser?.close();await server.close()}
+} finally {await browser?.close();await server?.close()}

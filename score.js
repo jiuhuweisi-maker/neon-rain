@@ -1,5 +1,5 @@
 import {grid} from './beat-grid.js'
-import { audioBus } from './audio.js'
+import { audioBus, defaultMix } from './audio.js'
 import { drum } from './drums.js'
 
 export const KEYS = ['D', 'F', 'J', 'K']
@@ -58,7 +58,7 @@ export function setOffsetMs(ms) {
   return v
 }
 
-export const defaults = { simple: 9, hard: 10, offsetMs: 0, reduceShake: false, reduceFlash: false, curve: 'linear', distance: 100, bgm: 50, sfx: 100 }
+export const defaults = { simple: 9, hard: 10, offsetMs: 0, reduceShake: false, reduceFlash: false, curve: 'linear', distance: 100, ...defaultMix }
 function normalize(p) {
   const difficulty = p.difficulty === 'hard' ? 'hard' : 'simple'
   const range = (key, min) => Number.isFinite(p[key])
@@ -68,7 +68,7 @@ function normalize(p) {
     const legacy = d === difficulty && p.scrollSpeed > 2.5 && p.scrollSpeed !== 9 ? p.scrollSpeed : defaults[d]
     speeds[d] = clampNoteSpeed(p.speeds?.[d] ?? legacy)
   }
-  return { difficulty, lengthMode: 'short',
+  return { mixVersion: 3, difficulty, lengthMode: 'short',
     speeds, scrollSpeed: speeds[difficulty], offsetMs: clampOffset(p.offsetMs),
     reduceShake: p.reduceShake===true, reduceFlash: p.reduceFlash===true,
     curve: p.curve === 'natural' ? 'natural' : 'linear',
@@ -77,6 +77,9 @@ function normalize(p) {
 export function getSettings() {
   let p = {}
   try { p = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {} } catch {}
+  // Older saves always included the old mix, even when only speed changed.
+  if (!p.mixVersion && p.bgm === 50 && p.sfx === 100) Object.assign(p, defaultMix)
+  if (p.mixVersion===2 && p.bgm===86 && p.sfx===28) Object.assign(p,defaultMix)
   const result = normalize({...p, offsetMs:getOffsetMs()})
   const speed = new URLSearchParams(location.search).get('speed')
   if (speed?.trim()) result.scrollSpeed = clampNoteSpeed(speed)
@@ -171,7 +174,9 @@ export async function loadPack(directory = '/audio/charts/') {
     const peak = validateNotes(pack.short, meta.beatSec)
     if (peak > spec.maxSimultaneousNotes || pack.short.length !== spec.counts.short)
       throw Error('Chart does not match manifest: ' + name)
-    const short=grid(meta).project(pack.short)
+    // A short chart can refine its timing without moving the other difficulty.
+    const timing = spec.shortPhaseMs ? {...meta, phaseMs:spec.shortPhaseMs} : meta
+    const short=grid(timing).project(pack.short)
     validateNotes(short,meta.beatSec)
     return { short }
   }))
@@ -312,31 +317,41 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
 
   startNode(0)
 
-  function readElapsedSec() {
+  // Convert hardware event timestamps to the audible timeline exactly once.
+  // Subtract queue time after updating the monotonic playback cursor.
+  function eventSeconds(stamp) {
+    const sampleMs = performance.now()
+    const elapsed = readElapsedSec(sampleMs)
+    return elapsed - (stamp > 0 ? Math.max(0, sampleMs - stamp) / 1000 : 0)
+  }
+
+  function readElapsedSec(sampleMs = performance.now()) {
     if (paused || stopped) return playOffset
     if (c.state !== 'running') return lastAudioSec
     const cur = c.currentTime
-    let estCtx = cur - Math.min(0.06, (c.outputLatency || 0) + (c.baseLatency || 0) * 0.5)
+    let estCtx = cur - Math.min(.35, (c.outputLatency || 0) + (c.baseLatency || 0))
     usedTimestamp = false
     if (typeof c.getOutputTimestamp === 'function') {
       const ts = c.getOutputTimestamp()
-      if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
-        const cand = Math.min(cur, ts.contextTime + Math.max(0, (performance.now() - ts.performanceTime) / 1000))
-        if (cur - cand >= 0 && cur - cand < 0.16) {
+      if (ts && ts.contextTime > 0 && ts.performanceTime > 0 && Math.abs(sampleMs-ts.performanceTime)<350) {
+        const cand = Math.min(cur, ts.contextTime + Math.max(0, (sampleMs - ts.performanceTime) / 1000))
+        if (cur - cand >= 0 && cur - cand < .35) {
           estCtx = cand
           usedTimestamp = true
         }
       }
     }
     const songSec = estCtx - startedCtxTime
-    if (songSec >= lastAudioSec || lastAudioSec - songSec > 0.2) lastAudioSec = Math.max(0, songSec)
+    if (songSec >= lastAudioSec) lastAudioSec = Math.max(0, songSec)
     return lastAudioSec
   }
 
   return {
     durationSec: maxDur,
     totalBeats: (maxDur - firstBeatSec) / beatSec,
-    elapsedSec: readElapsedSec,
+    elapsedSec: () => readElapsedSec(),
+    eventSeconds,
+    eventBeat: stamp => (eventSeconds(stamp) - firstBeatSec - offsetMs / 1000) / beatSec,
     setOffset(ms) { offsetMs = clampOffset(ms) },
     now: () => (readElapsedSec() - firstBeatSec - offsetMs / 1000) / beatSec,
     isEnded: () => readElapsedSec() >= maxDur,

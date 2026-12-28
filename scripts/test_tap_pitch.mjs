@@ -5,15 +5,14 @@ const node=()=>({connect:dest=>dest,gain:{},playbackRate:{},start(){rates.push(t
 const bank=createHitBank({sampleRate:48000,createWaveShaper:node,createGain:node,
   createBuffer:(channels,length)=>({getChannelData:()=>new Float32Array(length)}),
   createBufferSource:node},node())
-const random=Math.random
-try {
-  for(const value of [0,.25,.5,.75,.999999]){
-    Math.random=()=>value
-    for(let lane=0;lane<4;lane++){
-      bank.hit({type:'tap',lane,at:4},'PERFECT')
-      assert.equal(rates.at(-1),rates.at(-2))
-      assert.ok(Math.abs(rates.at(-1)-(.95+.1*value))<1e-6)
+for (const type of ['tap','hold','slide','flick']) {
+  for (const at of [1,4,4.25,8]) for (let lane=0;lane<4;lane++) {
+    for (const chordCount of [1,2]) {
+      const before=rates.length
+      bank.hit({type,lane,at,chordCount},'PERFECT')
+      assert.equal(rates.length,before+1)
+      assert.equal(rates.at(-1),1)
     }
   }
-} finally { Math.random=random }
-console.log('TAP_PITCH_OK',Math.min(...rates),Math.max(...rates))
+}
+console.log('TAP_PITCH_OK',rates.length)

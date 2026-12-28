@@ -6,7 +6,7 @@
   "title": "AIZO",
   "audioUrl": "/audio/aizo.mp3",
   "durationSec": 227.23,
-  "shortEndSec": 95.0,
+  "shortEndSec": 95,
   "bpm": 197.4,
   "beatSec": 0.303951367781155,
   "firstBeatSec": 0.2886,
@@ -36,8 +36,8 @@
     {
       "id": "intro",
       "label": "低语前奏（企鹅歪头/hey?）",
-      "startSec": 0.0,
-      "endSec": 5.0,
+      "startSec": 0,
+      "endSec": 5,
       "avgRms": 0.234,
       "peakRms": 0.5273,
       "avgOnset": 0.2995
@@ -45,8 +45,8 @@
     {
       "id": "brass",
       "label": "铜管爆发",
-      "startSec": 5.0,
-      "endSec": 24.0,
+      "startSec": 5,
+      "endSec": 24,
       "avgRms": 0.4364,
       "peakRms": 1.0805,
       "avgOnset": 0.2949
@@ -54,8 +54,8 @@
     {
       "id": "chorus1",
       "label": "副歌 1 高潮",
-      "startSec": 24.0,
-      "endSec": 44.0,
+      "startSec": 24,
+      "endSec": 44,
       "avgRms": 0.6782,
       "peakRms": 1.0557,
       "avgOnset": 0.3872
@@ -63,8 +63,8 @@
     {
       "id": "verse",
       "label": "主歌过渡",
-      "startSec": 44.0,
-      "endSec": 63.0,
+      "startSec": 44,
+      "endSec": 63,
       "avgRms": 0.501,
       "peakRms": 0.9183,
       "avgOnset": 0.3262
@@ -72,8 +72,8 @@
     {
       "id": "prechorus",
       "label": "预副歌蓄力",
-      "startSec": 63.0,
-      "endSec": 75.0,
+      "startSec": 63,
+      "endSec": 75,
       "avgRms": 0.7029,
       "peakRms": 1.0696,
       "avgOnset": 0.3725
@@ -81,8 +81,8 @@
     {
       "id": "chorus2",
       "label": "副歌 2 高潮（短版结束）",
-      "startSec": 75.0,
-      "endSec": 95.0,
+      "startSec": 75,
+      "endSec": 95,
       "avgRms": 0.6979,
       "peakRms": 1.0124,
       "avgOnset": 0.3803
@@ -90,7 +90,7 @@
     {
       "id": "full_ext",
       "label": "完整版后半段",
-      "startSec": 95.0,
+      "startSec": 95,
       "endSec": 227.23,
       "avgRms": 0.7486,
       "peakRms": 1.2662,
@@ -98,7 +98,7 @@
     }
   ],
   "energy1Hz": [
-    0.0,
+    0,
     0.003,
     0.221,
     0.392,
@@ -354,7 +354,7 @@
       "file": "hard.json",
       "maxSimultaneousNotes": 2,
       "counts": {
-        "short": 520,
+        "short": 602,
         "full": 1248
       },
       "cleaned": {
@@ -370,7 +370,85 @@
           "droppedSlideConflict": 0,
           "droppedOverTwoChord": 0
         }
-      }
+      },
+      "shortPhaseMs": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          24,
+          -9
+        ],
+        [
+          40,
+          -16
+        ],
+        [
+          52,
+          -5
+        ],
+        [
+          64,
+          -10
+        ],
+        [
+          76,
+          -23
+        ],
+        [
+          96,
+          -25
+        ],
+        [
+          120,
+          -29
+        ],
+        [
+          134,
+          -34
+        ],
+        [
+          144,
+          -45
+        ],
+        [
+          160,
+          -48
+        ],
+        [
+          200,
+          -49
+        ],
+        [
+          216,
+          -51
+        ],
+        [
+          228,
+          -55
+        ],
+        [
+          252,
+          -55
+        ],
+        [
+          276,
+          -58
+        ],
+        [
+          310,
+          -64
+        ]
+      ]
     }
   },
   "maxSimultaneousNotes": 2

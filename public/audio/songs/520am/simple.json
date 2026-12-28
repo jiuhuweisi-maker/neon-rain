@@ -1,31 +1,7 @@
 {
   "short": [
     {
-      "at": 11,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 12,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 13,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 14,
+      "at": 12.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
@@ -33,31 +9,7 @@
       "strong": false
     },
     {
-      "at": 15,
-      "lane": 3,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 16,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 17,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 18,
+      "at": 14.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
@@ -65,7 +17,7 @@
       "strong": false
     },
     {
-      "at": 19,
+      "at": 16.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
@@ -73,23 +25,7 @@
       "strong": false
     },
     {
-      "at": 20,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 21,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 22,
+      "at": 20.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
@@ -97,7 +33,23 @@
       "strong": false
     },
     {
-      "at": 23,
+      "at": 24.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 26.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 28.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
@@ -105,7 +57,7 @@
       "strong": false
     },
     {
-      "at": 24,
+      "at": 30.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
@@ -113,111 +65,71 @@
       "strong": false
     },
     {
-      "at": 25,
+      "at": 32.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 26,
+      "at": 33.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 27,
-      "lane": 0,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 28,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 29,
+      "at": 34.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 30,
-      "lane": 3,
+      "at": 36.0,
+      "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 31,
+      "at": 37.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 32,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 33,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 34,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 35,
+      "at": 38.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 36,
+      "at": 40.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 37,
+      "at": 41.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 38,
+      "at": 42.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
@@ -225,79 +137,23 @@
       "strong": false
     },
     {
-      "at": 39,
+      "at": 44.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 40,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 41,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 42,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 43,
-      "lane": 0,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 44,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 45,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 46,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 47,
+      "at": 45.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 48,
+      "at": 46.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
@@ -305,287 +161,215 @@
       "strong": false
     },
     {
-      "at": 49,
+      "at": 48.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 50,
+      "at": 49.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 51,
+      "at": 50.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 52,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 53,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 54,
+      "at": 52.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 55,
+      "at": 53.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 54.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 56.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 57.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 58.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 56,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 57,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 58,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 59,
+      "at": 60.0,
       "lane": 3,
-      "type": "hold",
-      "duration": 1,
+      "type": "tap",
+      "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 60,
+      "at": 61.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 61,
+      "at": 62.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 62,
+      "at": 64.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 63,
+      "at": 65.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 64,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 65,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 66,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 67,
+      "at": 66.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 68,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 69,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 70,
+      "at": 68.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 71,
+      "at": 69.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 70.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 72.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 72,
+      "at": 73.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 73,
+      "at": 74.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 74,
+      "at": 76.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 75,
-      "lane": 0,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 76,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 77,
+      "at": 77.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 78,
-      "lane": 3,
+      "at": 78.0,
+      "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 79,
+      "at": 80.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 80,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 81,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 82,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 83,
+      "at": 81.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 84,
+      "at": 82.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
@@ -593,23 +377,23 @@
       "strong": false
     },
     {
-      "at": 85,
+      "at": 84.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 86,
+      "at": 85.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 87,
+      "at": 86.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
@@ -617,39 +401,63 @@
       "strong": false
     },
     {
-      "at": 88,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 89,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 90,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 91,
+      "at": 88.0,
       "lane": 0,
-      "type": "hold",
-      "duration": 1,
+      "type": "tap",
+      "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 92,
+      "at": 89.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 90.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 92.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 93.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 94.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 96.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 97.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
@@ -657,7 +465,7 @@
       "strong": false
     },
     {
-      "at": 93,
+      "at": 98.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
@@ -665,7 +473,23 @@
       "strong": false
     },
     {
-      "at": 94,
+      "at": 99.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 100.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 101.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
@@ -673,7 +497,23 @@
       "strong": false
     },
     {
-      "at": 95,
+      "at": 102.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 104.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 105.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
@@ -681,7 +521,7 @@
       "strong": false
     },
     {
-      "at": 96,
+      "at": 106.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
@@ -689,23 +529,7 @@
       "strong": false
     },
     {
-      "at": 97,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 98,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 99,
+      "at": 107.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
@@ -713,15 +537,15 @@
       "strong": false
     },
     {
-      "at": 100,
-      "lane": 2,
+      "at": 108.0,
+      "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 101,
+      "at": 109.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
@@ -729,15 +553,143 @@
       "strong": false
     },
     {
-      "at": 102,
-      "lane": 3,
+      "at": 112.0,
+      "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
       "strong": false
     },
     {
-      "at": 103,
+      "at": 113.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 114.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 115.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 116.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 117.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 118.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 120.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 121.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 122.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 123.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 124.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 125.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 126.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 128.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 129.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 131.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 132.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
@@ -745,47 +697,39 @@
       "strong": false
     },
     {
-      "at": 104,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 105,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 106,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 107,
+      "at": 133.0,
       "lane": 3,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 108,
-      "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
       "strong": false
     },
     {
-      "at": 109,
+      "at": 134.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 135.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 136.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 137.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
@@ -793,7 +737,295 @@
       "strong": false
     },
     {
-      "at": 110,
+      "at": 139.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 140.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 142.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 143.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 144.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 145.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 146.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 147.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 148.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 149.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 150.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 151.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 152.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 153.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 154.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 155.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 156.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 157.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 158.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 159.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 160.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 161.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 162.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 163.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 164.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 165.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 166.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 167.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 168.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 169.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 170.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 171.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 172.0,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 173.0,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 174.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 175.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 176.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
@@ -801,648 +1033,112 @@
       "strong": false
     },
     {
-      "at": 111,
+      "at": 177.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 112,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 113,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 114,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 115,
+      "at": 178.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 116,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 117,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 118,
+      "at": 179.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 119,
+      "at": 180.0,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 181.0,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": true
+    },
+    {
+      "at": 182.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 120,
+      "at": 183.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 121,
+      "at": 184.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 122,
+      "at": 185.0,
       "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 123,
-      "lane": 0,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 124,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 125,
+      "at": 186.0,
       "lane": 1,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 126,
-      "lane": 3,
+      "at": 187.0,
+      "lane": 2,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 127,
+      "at": 188.0,
       "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 128,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 129,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 130,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 131,
+      "at": 189.0,
       "lane": 3,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
-      "strong": false
+      "strong": true
     },
     {
-      "at": 132,
+      "at": 190.0,
       "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 133,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 134,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 135,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 136,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 137,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 138,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 139,
-      "lane": 0,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 140,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 141,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 142,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 143,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 144,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 145,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 146,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 147,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 148,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 149,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 150,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 151,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 152,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 153,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 154,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 155,
-      "lane": 3,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 156,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 157,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 158,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 159,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 160,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 161,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 162,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 163,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 164,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 165,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 166,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 167,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 168,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 169,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 170,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 171,
-      "lane": 0,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 172,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 173,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 174,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 175,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 176,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 177,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 178,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 179,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 180,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 181,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 182,
-      "lane": 0,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 183,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 184,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 185,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 186,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 187,
-      "lane": 0,
-      "type": "hold",
-      "duration": 1,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 188,
-      "lane": 2,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 189,
-      "lane": 1,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 190,
-      "lane": 3,
-      "type": "tap",
-      "duration": 0,
-      "pattern": "pulse",
-      "strong": false
-    },
-    {
-      "at": 191,
-      "lane": 0,
       "type": "tap",
       "duration": 0,
       "pattern": "pulse",
@@ -1451,10 +1147,10 @@
   ],
   "report": {},
   "load": [
-    90,
-    91
+    72,
+    71
   ],
   "patterns": {
-    "pulse": 181
+    "pulse": 143
   }
 }
