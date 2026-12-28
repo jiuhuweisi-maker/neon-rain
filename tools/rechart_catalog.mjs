@@ -12,12 +12,12 @@ const FPS = 200 // 5 ms per frame
 const PROFILES = {
   'that-girl': {
     style: '快歌底力+律动推进向',
-    targetNps: 7.0, simpleNps: 2.55,
+    targetNps: 7.5, simpleNps: 2.55,
     subdivs: [0, 0.25, 0.5, 0.75],
-    holdShare: 0.11, flickShare: 0.12, chordShare: 0.14,
+    holdShare: 0.11, flickShare: 0.125, chordShare: 0.145,
     syncopation: 0.45, stairBias: 0.35, holdMinBeats: 1.0, holdMaxBeats: 2.0,
-    chordCooldown: 1.25, holdCooldown: 2.75, flickCooldown: 1.5,
-    chorusBoost: 1.25, verseCalm: 0.85, allow16th: true
+    chordCooldown: 1.0, holdCooldown: 2.5, flickCooldown: 1.5,
+    chorusBoost: 1.28, verseCalm: 0.85, allow16th: true
   },
   'yuai': {
     style: '抒情慢板·跳拍与配置向',
@@ -48,21 +48,21 @@ const PROFILES = {
   },
   'all-my-people': {
     style: '电音舞曲·切分律动爆发向',
-    targetNps: 7.4, simpleNps: 2.15,
+    targetNps: 8.6, simpleNps: 2.15,
     subdivs: [0, 0.25, 0.5, 0.75],
-    holdShare: 0.115, flickShare: 0.135, chordShare: 0.155,
-    syncopation: 0.72, stairBias: 0.22, holdMinBeats: 0.75, holdMaxBeats: 1.5,
-    chordCooldown: 1.0, holdCooldown: 2.25, flickCooldown: 1.25,
-    chorusBoost: 1.28, verseCalm: 0.84, allow16th: true
+    holdShare: 0.105, flickShare: 0.135, chordShare: 0.16,
+    syncopation: 0.72, stairBias: 0.22, holdMinBeats: 0.75, holdMaxBeats: 1.25,
+    chordCooldown: 0.75, holdCooldown: 2.25, flickCooldown: 1.25,
+    chorusBoost: 1.38, verseCalm: 0.84, allow16th: true
   },
   'light-dance': {
     style: '轻舞曲·灵动折返技巧配置向',
-    targetNps: 7.2, simpleNps: 2.10,
+    targetNps: 8.4, simpleNps: 2.10,
     subdivs: [0, 0.25, 0.5, 0.75],
-    holdShare: 0.125, flickShare: 0.14, chordShare: 0.135,
-    syncopation: 0.80, stairBias: 0.42, holdMinBeats: 0.75, holdMaxBeats: 1.5,
-    chordCooldown: 1.25, holdCooldown: 2.0, flickCooldown: 1.25,
-    chorusBoost: 1.25, verseCalm: 0.85, allow16th: true
+    holdShare: 0.11, flickShare: 0.14, chordShare: 0.145,
+    syncopation: 0.80, stairBias: 0.42, holdMinBeats: 0.75, holdMaxBeats: 1.25,
+    chordCooldown: 1.0, holdCooldown: 2.25, flickCooldown: 1.25,
+    chorusBoost: 1.35, verseCalm: 0.85, allow16th: true
   },
   '520am': {
     style: '夜色R&B·懒散跳拍延音配置向',
@@ -75,30 +75,30 @@ const PROFILES = {
   },
   'pengyou': {
     style: '摇滚酒歌·欢快跳拍双押向',
-    targetNps: 7.2, simpleNps: 2.15,
+    targetNps: 8.4, simpleNps: 2.15,
     subdivs: [0, 0.25, 0.5, 0.75],
-    holdShare: 0.125, flickShare: 0.13, chordShare: 0.15,
-    syncopation: 0.68, stairBias: 0.25, holdMinBeats: 0.75, holdMaxBeats: 1.5,
-    chordCooldown: 1.0, holdCooldown: 2.25, flickCooldown: 1.25,
-    chorusBoost: 1.26, verseCalm: 0.84, allow16th: true
+    holdShare: 0.11, flickShare: 0.13, chordShare: 0.16,
+    syncopation: 0.68, stairBias: 0.25, holdMinBeats: 0.75, holdMaxBeats: 1.25,
+    chordCooldown: 0.75, holdCooldown: 2.25, flickCooldown: 1.25,
+    chorusBoost: 1.36, verseCalm: 0.84, allow16th: true
   },
   'jiugui': {
     style: '戏剧诡魅·大反差跳拍配置向',
-    targetNps: 7.1, simpleNps: 2.10,
+    targetNps: 8.3, simpleNps: 2.10,
     subdivs: [0, 0.25, 0.5, 0.75],
-    holdShare: 0.13, flickShare: 0.135, chordShare: 0.145,
-    syncopation: 0.82, stairBias: 0.34, holdMinBeats: 0.75, holdMaxBeats: 2.0,
-    chordCooldown: 1.0, holdCooldown: 2.0, flickCooldown: 1.25,
-    chorusBoost: 1.32, verseCalm: 0.80, allow16th: true
+    holdShare: 0.115, flickShare: 0.135, chordShare: 0.155,
+    syncopation: 0.82, stairBias: 0.34, holdMinBeats: 0.75, holdMaxBeats: 1.5,
+    chordCooldown: 0.75, holdCooldown: 2.25, flickCooldown: 1.25,
+    chorusBoost: 1.40, verseCalm: 0.80, allow16th: true
   },
   'dongnan': {
     style: '古风顿挫·切分长条韵尾向',
-    targetNps: 6.8, simpleNps: 2.10,
+    targetNps: 8.0, simpleNps: 2.10,
     subdivs: [0, 0.25, 0.5, 0.75],
-    holdShare: 0.135, flickShare: 0.135, chordShare: 0.14,
-    syncopation: 0.78, stairBias: 0.36, holdMinBeats: 0.75, holdMaxBeats: 1.75,
-    chordCooldown: 1.25, holdCooldown: 2.0, flickCooldown: 1.25,
-    chorusBoost: 1.26, verseCalm: 0.82, allow16th: true
+    holdShare: 0.12, flickShare: 0.135, chordShare: 0.145,
+    syncopation: 0.78, stairBias: 0.36, holdMinBeats: 0.75, holdMaxBeats: 1.5,
+    chordCooldown: 1.0, holdCooldown: 2.25, flickCooldown: 1.25,
+    chorusBoost: 1.34, verseCalm: 0.82, allow16th: true
   }
 }
 
@@ -397,7 +397,8 @@ function buildSongCharts(id) {
     bars.forEach(([bar, list], idx) => {
       const barStart = bar * 4
       const isFillBar = hard && chorusStarts.some(cs => barStart >= cs - 4 && barStart < cs)
-      const cap = hard ? (profile.allow16th ? 12 : 9) : 5
+      const isChorusBar = list.some(s => s.isChorus)
+      const cap = hard ? (profile.allow16th ? (isChorusBar ? 15 : 13) : 9) : 5
       let quota = Math.max(hard ? 3 : 2, Math.min(cap, Math.round(desiredMoments * barWeights[idx] / weightSum)))
       if (isFillBar) quota = Math.min(cap, Math.max(quota, profile.allow16th ? 10 : 7))
 
@@ -446,6 +447,7 @@ function buildSongCharts(id) {
     let lastChordAt = -Infinity, lastHoldAt = -Infinity, lastFlickAt = -Infinity
     let prevSingleLane = -1, prevStreak = 0, prevHand = 1
     let prevMomentLanes = new Set()
+    const recentSingles = []
     let activeHold = null // { note, hand, lane, endAt, counterCount }
     let lastHoldEndAt = -Infinity, lastHoldHand = -1
     let phraseKeyIdx = 0
@@ -510,7 +512,8 @@ function buildSongCharts(id) {
         }
       }
 
-      // 单键手型决策：若正按着长条，只能用另一只手陪打；否则左右交替 + 负载均衡 + 乐句造型
+      // 单键手型决策：若正按着长条，只能用另一只手陪打；
+      // 刚打完双押起步时由负载更轻的手先出（且奇偶变化避免死循环）；单键之间始终优先左右手自然交替！
       let targetHand
       if (activeHold) {
         // Simple 模式严禁长条期间另手并发
@@ -520,16 +523,29 @@ function buildSongCharts(id) {
         if (activeHold.counterCount >= 2 && m.isSixteenth) continue
       } else if (m.isFill) {
         targetHand = 1 - prevHand
-      } else {
-        // 根据左右负载均衡与自然交替选择出手方向
+      } else if (prevMomentLanes.size >= 2) {
+        // 双押后的第一颗单键：按负载与乐句索引自然换手起拍，防止连续几组双押之间永远同一只手起手
         const diffLoad = handLoad[0] - handLoad[1]
-        if (Math.abs(diffLoad) >= 3) targetHand = diffLoad > 0 ? 1 : 0
-        else targetHand = 1 - prevHand
+        if (Math.abs(diffLoad) >= 2) targetHand = diffLoad > 0 ? 1 : 0
+        else targetHand = (chordMoments + phraseKeyIdx) & 1
+      } else if (Math.abs(handLoad[0] - handLoad[1]) >= 5 && i > 0 && (at - selectedMoments[i - 1].at) >= 0.75) {
+        // 乐句呼吸间隙时平滑拉回左右手平衡，绝不在紧凑交互中断拍
+        targetHand = handLoad[0] > handLoad[1] ? 1 : 0
+      } else {
+        targetHand = 1 - prevHand
       }
 
-      // 在目标手内挑最顺手的轨道（参考乐句模板，避开连续 3 颗同轨）
+      // 在目标手内挑最顺手的轨道（参考乐句模板，避开连续 3 颗同轨 & 机械 4 键死循环）
       const patLane = phrasePattern[i % phrasePattern.length]
       let lane = (patLane >> 1) === targetHand ? patLane : (targetHand * 2 + (patLane & 1))
+      if (recentSingles.length >= 8) {
+        const a4 = recentSingles.slice(-8, -4).join('')
+        const b4 = recentSingles.slice(-4).join('')
+        if (a4 === b4 && lane === recentSingles[recentSingles.length - 4] && canLane(lane ^ 1)) {
+          lane ^= 1
+          phraseKeyIdx++
+        }
+      }
       if (lane === prevSingleLane && prevStreak >= 2) lane ^= 1
       if (!canLane(lane)) lane ^= 1
       if (!canLane(lane) && !activeHold) {
@@ -551,19 +567,20 @@ function buildSongCharts(id) {
       let type = 'tap'
       let duration = 0
 
-      // 1) 优先检验是否做“长条尾后异手顺势上挑 Flick”联动！
+      // 1) 优先检验是否做“长条尾后异手顺势上挑 Flick”联动！（慢歌半拍可达 ~0.48s，放宽到 0.52s）
       const justReleasedOtherHand = hard && !activeHold && lastHoldHand >= 0 && hand !== lastHoldHand &&
-        (at - lastHoldEndAt >= 0.05 / beatSec) && (at - lastHoldEndAt <= 0.36 / beatSec)
+        (at - lastHoldEndAt >= 0.05 / beatSec) && (at - lastHoldEndAt <= 0.52 / beatSec)
 
       // 2) 检查是否放长条 Hold（主歌/延音强处高发，副歌保留短律动长条，并主动把长条区间内的多余时刻交给对侧陪打）
       const holdBudget = hard
-        ? (holdCount / Math.max(1, notes.length + 1) < profile.holdShare * (m.isChorus ? 0.92 : 1.30))
+        ? (holdCount / Math.max(1, notes.length + 1) < profile.holdShare * (m.isChorus ? (profile.allow16th ? 0.65 : 0.90) : 1.32))
         : (holdCount / Math.max(1, notes.length + 1) < 0.14)
 
       const canStartHold = !activeHold && !m.isFill && holdBudget &&
         (at - lastHoldAt >= (hard ? profile.holdCooldown * 0.8 : 3.5)) &&
         (m.f.sustain >= 0.42 || m.isQuarter || m.isEighth) &&
-        (at + minHoldBeats <= maxBeat - 0.5)
+        (at + minHoldBeats <= maxBeat - 0.5) &&
+        (!hard || Math.abs(handLoad[0] - handLoad[1]) < 4 || hand === (handLoad[0] >= handLoad[1] ? 0 : 1))
 
       if (canStartHold) {
         let candidateDurs = hard ? [1.5, 1.25, 1.0, 0.75, 2.0] : [2, 1]
@@ -623,6 +640,8 @@ function buildSongCharts(id) {
       handLoad[hand]++
       prevHand = hand
       prevMomentLanes = new Set([lane])
+      recentSingles.push(lane)
+      if (recentSingles.length > 16) recentSingles.shift()
       if (lane === prevSingleLane) prevStreak++
       else { prevSingleLane = lane; prevStreak = 1 }
       if (i % 16 === 15) phraseKeyIdx++
@@ -776,6 +795,51 @@ function sanitizeChart(rawNotes, meta, diff) {
       prevLanes = new Set([x.lane])
     }
   }
+
+  // 打破任何连续 12 颗以上相同 4 键重复循环（优先同手翻轨，其次安全换手，保持零相邻同轨纵连）
+  const momentMap = new Map()
+  for (const n of clean) {
+    const k = Math.round(n.at * 1000)
+    if (!momentMap.has(k)) momentMap.set(k, [])
+    momentMap.get(k).push(n)
+  }
+  const orderedMoments = [...momentMap.entries()].sort((a, b) => a[0] - b[0])
+  const momentIndexByKey = new Map(orderedMoments.map(([k], idx) => [k, idx]))
+  const singles = clean.filter(n => n.chordCount === 1)
+
+  for (let i = 0; i <= singles.length - 12; i++) {
+    const p4 = singles.slice(i, i + 4).map(n => n.lane).join('')
+    if (singles.slice(i, i + 12).map(n => n.lane).join('') !== p4.repeat(3)) continue
+    let broken = false
+    for (let offset = 11; offset >= 6 && !broken; offset--) {
+      const cand = singles[i + offset]
+      const mIdx = momentIndexByKey.get(Math.round(cand.at * 1000))
+      const prevM = mIdx > 0 ? orderedMoments[mIdx - 1][1] : []
+      const nextM = mIdx + 1 < orderedMoments.length ? orderedMoments[mIdx + 1][1] : []
+      const cStart = seconds(cand.at)
+      const cEnd = seconds(cand.at + cand.duration)
+      const candidates = [cand.lane ^ 1, (cand.lane ^ 2), (cand.lane ^ 3)]
+      for (const alt of candidates) {
+        if (prevM.some(x => x.lane === alt) || nextM.some(x => x.lane === alt)) continue
+        const altHand = alt >> 1
+        const clash = clean.some(o => {
+          if (o === cand) return false
+          const oStart = seconds(o.at)
+          const oEnd = seconds(o.at + o.duration)
+          if (o.lane === alt && !(cEnd + 0.165 <= oStart || oEnd + 0.165 <= cStart)) return true
+          if ((o.lane >> 1) === altHand && !(cEnd + 0.155 <= oStart || oEnd + 0.155 <= cStart)) return true
+          return false
+        })
+        if (clash) continue
+        cand.lane = alt
+        cand.key = KEYS[alt]
+        broken = true
+        i += 7
+        break
+      }
+    }
+  }
+
   return clean
 }
 

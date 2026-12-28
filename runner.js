@@ -153,8 +153,8 @@ function fightCameraParams(w, h) {
   if (isMobileLand) {
     return {
       isPortrait: false, isMobileLand: true,
-      fov: 58, camY: 2.55, camZ: JUDGE_Z + 1.95,
-      lookY: 0.02, lookZ: JUDGE_Z - 2.40, actorSc: 0.42
+      fov: 52, camY: 2.52, camZ: JUDGE_Z + 2.15,
+      lookY: 0.02, lookZ: JUDGE_Z - 1.38, actorSc: 0.43
     }
   }
   return {
@@ -197,6 +197,7 @@ function updateTouchLayout() {
   const camSpec = applyFightCamera(hitCamera, w, h)
   const isPortrait = camSpec.isPortrait
   const isMobileLand = camSpec.isMobileLand
+  document.body.classList.toggle('mobile-land', isMobileLand)
 
   const judgeY = (1 - _projVec.set(0, 0.052, JUDGE_Z).project(hitCamera).y) * h * 0.5
   const judgeLeft = (_projVec.set(-2.08, 0.052, JUDGE_Z).project(hitCamera).x + 1) * w * 0.5
@@ -234,7 +235,7 @@ function updateTouchLayout() {
   const lanesLeft = Math.max(4, Math.min(w - lanesWidth - 4, Math.round((w - lanesWidth) * 0.5)))
 
   // 判定文字（PERFECT / FAST / LATE）悬于判定线上方清爽区，不挡角色也不盖住判定环
-  const judgeBoxTop = Math.max(Math.ceil(headerBottom + 14), Math.round(judgeY - (isMobileLand ? 104 : 126)))
+  const judgeBoxTop = Math.max(Math.ceil(headerBottom + 14), Math.round(judgeY - (isMobileLand ? 96 : 126)))
 
   touchLayout.ready = true
   touchLayout.viewportW = w
@@ -576,7 +577,7 @@ async function start(source = null) {
   if (prior) { URL.revokeObjectURL(prior.href); prior.remove() }
   const run=++runId
   clearInterval(countdownTimer)
-  clockSource?.stop()
+  clockSource?.stop?.()
 
   inputEpoch = performance.now()
   previousScanBeat = 0
@@ -632,7 +633,7 @@ async function start(source = null) {
 
 function finish() {
   clearInterval(countdownTimer)
-  clockSource?.stop()
+  clockSource?.stop?.()
   clearTimeout(heyTimer)
   heyBubble.classList.remove('show')
   jump=landSquash=slashT=burst=0
@@ -667,7 +668,7 @@ function pauseGame() {
   if (mode !== 'fight') return
   clearInterval(countdownTimer)
   take?.pause()
-  clockSource?.pause()
+  clockSource?.pause?.()
   screen('paused')
 }
 
@@ -692,7 +693,7 @@ function resumeGame() {
       countdownBeep(0)
       screen('fight')
       inputEpoch = performance.now()
-      clockSource?.resume()
+      clockSource?.resume?.()
     }
   }, 1000)
 }
@@ -706,7 +707,7 @@ $('#pause-btn').onclick = pauseGame
 $('#btn-resume').onclick = resumeGame
 $('#home').onclick = $('#btn-pause-home').onclick = () => {
   clearInterval(countdownTimer)
-  clockSource?.stop()
+  clockSource?.stop?.()
   runId++
   take=undefined
   screen('home')

@@ -104,14 +104,14 @@
     "easy": {
       "file": "simple.json",
       "counts": {
-        "short": 160
+        "short": 155
       },
       "maxSimultaneousNotes": 1
     },
     "hard": {
       "file": "hard.json",
       "counts": {
-        "short": 426
+        "short": 497
       },
       "maxSimultaneousNotes": 2
     }

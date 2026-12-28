@@ -8,8 +8,9 @@ try {
     page.on('pageerror',e=>errors.push(String(e)))
     await page.goto((process.env.GAME_URL||'http://127.0.0.1:5188/')+'?inspect=1')
     await page.waitForSelector('#play:enabled')
-    await page.click('[data-diff=hard]')
     await page.click('#play')
+    await page.click('[data-diff=hard]')
+    await page.click('#launch')
     await page.waitForFunction(()=>window.__THREE_GAME_TEST_HOOKS__.getClockElapsedSec()>1)
     await page.evaluate(()=>{
       const api=window.__THREE_GAME_TEST_HOOKS__

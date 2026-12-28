@@ -175,6 +175,17 @@ export function auditChart(id, diff, meta, rawNotes) {
     }
   }
 
+  // 5. 机械复读机循环检测（检查是否出现连续 16 颗相同 4 键重复循环）
+  const singleLanes = notes.filter(n => (byAt.get(Math.round(n.at * 1000))?.length || 1) === 1).map(n => n.lane)
+  let monoLoops = 0
+  for (let i = 0; i <= singleLanes.length - 16; i++) {
+    const p4 = singleLanes.slice(i, i + 4).join('')
+    if (singleLanes.slice(i, i + 16).join('') === p4.repeat(4)) {
+      monoLoops++
+      i += 15
+    }
+  }
+
   const total = notes.length
   const leftPct = Number(((100 * handCounts[0]) / Math.max(1, total)).toFixed(1))
   const symPct = chords ? Number(((100 * symChords) / chords).toFixed(1)) : 100
@@ -183,7 +194,7 @@ export function auditChart(id, diff, meta, rawNotes) {
   return {
     id, title: meta.title, diff, bpm: Number(meta.bpm.toFixed(1)), sec: Number(meta.shortEndSec.toFixed(1)),
     total, taps, holds, flicks, chords, symChords, diagChords, symPct, nps, leftPct,
-    holdsWithCounter, holdTailToFlick, peak, maxStreak,
+    holdsWithCounter, holdTailToFlick, peak, maxStreak, monoLoops,
     violations: {
       sameHandChords,
       holdEndToChord,
@@ -231,6 +242,7 @@ if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || proce
       if (diff === 'hard' && res.symPct < LIMITS.minSymChordPct) errs.push(`symPct=${res.symPct}% < ${LIMITS.minSymChordPct}%`)
       if (res.leftPct < 42 || res.leftPct > 58) errs.push(`leftPct=${res.leftPct}%`)
       if (diff === 'simple' && res.chords > 0) errs.push(`simple has chords=${res.chords}`)
+      if (diff === 'hard' && res.monoLoops > 0) errs.push(`monoLoops=${res.monoLoops}`)
 
       const status = errs.length ? 'FAIL: ' + errs.join(', ') : 'OK'
       if (errs.length) failed++

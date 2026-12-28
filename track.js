@@ -105,18 +105,25 @@ export function track() {
   const approachGeo = new T.RingGeometry(0.40, 0.49, 32)
   const beamGeo = new T.PlaneGeometry(0.86, 13.5)
 
-  const judgeBarMat = basic(0xf2ffff, 0.94)
+  const judgeBarMat = basic(0xf6ffff, 0.86)
   judgeBarMat.depthTest = false
   judgeBarMat.depthWrite = false
-  mesh(root, new T.BoxGeometry(4.32, 0.03, 0.09), judgeBarMat, 0, 0.05, judgeZ).renderOrder = 14
+  mesh(root, new T.BoxGeometry(4.36, 0.026, 0.056), judgeBarMat, 0, 0.052, judgeZ).renderOrder = 14
+  const judgeHaloMat = new T.MeshBasicMaterial({
+    color: 0x38f2ff, transparent: true, opacity: 0.30,
+    depthTest: false, depthWrite: false, blending: T.AdditiveBlending
+  })
+  const judgeHalo = mesh(root, new T.PlaneGeometry(4.48, 0.28), judgeHaloMat, 0, 0.049, judgeZ)
+  judgeHalo.rotation.x = -Math.PI / 2
+  judgeHalo.renderOrder = 13
 
   for (let i = 0; i < 4; i++) {
     const x = LANE_X[i], col = LANE_COLORS[i]
     baseRings.push({color:new T.Color(col),opacity:1})
 
-    // 判定线前缘地面 D/F/J/K 标牌
-    const capMat = new T.MeshBasicMaterial({ map: keyTex[i], transparent: true, depthWrite: false, depthTest: false, opacity: 0.88 })
-    const floorCap = mesh(root, new T.PlaneGeometry(0.54, 0.54), capMat, x, 0.058, judgeZ + 0.44)
+    // 判定环圆心极简半透明键位水印（消除与底部 DOM 键槽的字母重影）
+    const capMat = new T.MeshBasicMaterial({ map: keyTex[i], transparent: true, depthWrite: false, depthTest: false, opacity: 0.42 })
+    const floorCap = mesh(root, new T.PlaneGeometry(0.38, 0.38), capMat, x, 0.054, judgeZ)
     floorCap.rotation.x = -Math.PI / 2
     floorCap.renderOrder = 13
 
@@ -340,17 +347,17 @@ export function track() {
             beamOp=Math.max(beamOp,fb.hit*(heavy||flick?.9:.7))
           }
           pads[i].color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff), fb.hit * 0.55)
-          pads[i].opacity = fb.hit * 0.54
-          beamOp = Math.max(beamOp, fb.hit * 0.62)
+          pads[i].opacity = fb.hit * 0.36
+          beamOp = Math.max(beamOp, fb.hit * 0.68)
         } else if (fb.press > 0 || held) {
-          pads[i].color.setHex(LANE_COLORS[i]); pads[i].opacity = Math.max(fb.press * 0.28, held ? 0.24 : 0)
-          beamOp = Math.max(beamOp, fb.press * 0.42)
+          pads[i].color.setHex(LANE_COLORS[i]); pads[i].opacity = Math.max(fb.press * 0.18, held ? 0.16 : 0)
+          beamOp = Math.max(beamOp, fb.press * 0.72, held ? 0.64 : 0)
         } else {
           pads[i].opacity = 0
         }
       }
       beamMats[i].color.setHex(beamHex)
-      beamMats[i].opacity = beamOp*.68
+      beamMats[i].opacity = beamOp * 0.78
       beamMats[i].visible = beamOp>.001
       pads[i].visible = pads[i].opacity>.001
       guides[i].visible = false
@@ -413,8 +420,8 @@ export function track() {
               _tmpColor.copy(SLIDE_PURPLE).lerp(SLIDE_PINK, f0)
               _tmpColorB.copy(SLIDE_PURPLE).lerp(SLIDE_PINK, f1)
             }
-            segCount = pushQuad(segCount, x0, z0, x1, z1, 0.25, 0.088, _tmpColor, _tmpColorB)
-            segCount = pushQuad(segCount, x0, z0, x1, z1, 0.052, 0.102, _tmpColor.setHex(0xffe8ff), _tmpColorB.setHex(0xffe8ff))
+            segCount = pushQuad(segCount, x0, z0, x1, z1, 0.33, 0.088, _tmpColor, _tmpColorB)
+            segCount = pushQuad(segCount, x0, z0, x1, z1, 0.082, 0.102, _tmpColor.setHex(0xffe8ff), _tmpColorB.setHex(0xffe8ff))
           }
         }
 

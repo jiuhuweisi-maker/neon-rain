@@ -7,7 +7,7 @@ try {
   const p=await browser.newPage({hasTouch:true,viewport:{width:390,height:844}})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  await p.goto('http://127.0.0.1:5188/?inspect=1')
+  await p.goto((process.env.GAME_URL||'http://127.0.0.1:5188/')+'?inspect=1')
   await p.waitForSelector('#play:enabled',{timeout:60000})
   const results=await p.evaluate(async()=>{
     const api=window.__THREE_GAME_TEST_HOOKS__, rows=[]

@@ -195,7 +195,7 @@ export function mountCast(parent,penguin,blade,grip){
      const heavy=kind==='chord', air=kind==='flick'
      const span=miss?.34:heavy?.27:air?.28:.19
      const t=Math.min(1,age/span)
-     state=mode==='end'?'result':!playing?'select':miss&&t<1?'miss':elapsed<.63?'intro':hot?'chorus':'idle'
+     state=mode==='end'?'result':!playing?'select':miss&&t<1?'miss':elapsed<.63&&beat<3?'intro':hot?'chorus':'idle'
      const [x,y,z,h,s]=pose(current,state,playing?beat:elapsed,score>=800000,quiet,elapsed)
      const k=quiet?.12:1
      // Brief impact hold on the actor only. Never touch song, input or track time.

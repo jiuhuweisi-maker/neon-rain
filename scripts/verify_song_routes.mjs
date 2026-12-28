@@ -9,7 +9,7 @@ try {
     const page=await browser.newPage({viewport:{width:390,height:844}})
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    await page.goto('http://127.0.0.1:5188/'+path)
+    await page.goto((process.env.GAME_URL||'http://127.0.0.1:5188/')+path)
     await page.waitForSelector('#play:enabled',{timeout:60000})
     assert.equal(await page.locator('#upload-song').count(),path?0:1)
     if (!path) {

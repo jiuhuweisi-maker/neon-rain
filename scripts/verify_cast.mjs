@@ -14,7 +14,8 @@ for(const c of cast){
  }
  assert.notDeepEqual(pose(c,'result',.31,true,false),pose(c,'result',.31,false,false))
 }
-const server=await preview({preview:{port:5188,host:'127.0.0.1',strictPort:true}})
+const port=Number(process.env.PORT||5188)
+const server=await preview({preview:{port,host:'127.0.0.1',strictPort:true}})
 let browser
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
@@ -23,7 +24,7 @@ try{
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,180))})
  p.setDefaultTimeout(90000)
- await p.goto('http://127.0.0.1:5188/?inspect=1')
+ await p.goto('http://127.0.0.1:'+port+'/?inspect=1')
  await p.click('#play')
  await p.waitForSelector('#actor:enabled')
  assert.equal(await p.getAttribute('#actor','data-current'),cast[0].id)

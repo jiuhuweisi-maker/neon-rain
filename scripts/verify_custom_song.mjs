@@ -12,7 +12,7 @@ try {
   const errors=[]
   page.on('pageerror', e=>{console.log(e);errors.push(e.message)})
   page.on('console', m=>{ if(m.type()==='error'){console.log(m.text());errors.push(m.text())} })
-  await page.goto('http://127.0.0.1:5188/?inspect=1')
+  await page.goto((process.env.GAME_URL||'http://127.0.0.1:5188/')+'?inspect=1')
   await page.waitForSelector('#play:enabled')
   assert.equal(await page.getAttribute('#catalog [aria-pressed=true]','data-song'),'aizo')
   assert.equal(await page.locator('#catalog button').count(),catalog.filter(e=>e.directory).length)

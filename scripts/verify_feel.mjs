@@ -14,7 +14,7 @@ try {
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     const press=s=>mobile?page.tap(s):page.click(s)
-    await page.goto('http://127.0.0.1:5188/?inspect=1')
+    await page.goto((process.env.GAME_URL||'http://127.0.0.1:5188/')+'?inspect=1')
     await page.waitForSelector('#play:enabled',{timeout:60000})
     await press('#tune-home')
     await page.getByRole('dialog',{name:'游戏设置'}).waitFor()

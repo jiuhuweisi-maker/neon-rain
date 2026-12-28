@@ -117,7 +117,7 @@
     "hard": {
       "file": "hard.json",
       "counts": {
-        "short": 299
+        "short": 347
       },
       "maxSimultaneousNotes": 2
     }

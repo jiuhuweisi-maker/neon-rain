@@ -219,10 +219,16 @@ dialog p{line-height:1.75;white-space:pre-line;font-size:13px}
 }
 @media(max-height:520px){
  #lanes{width:var(--lanes-width,60vw);gap:8px;bottom:max(4px,env(safe-area-inset-bottom))}
- #lanes button{height:46px;border-radius:11px;background:linear-gradient(180deg,rgba(10,16,42,.42),rgba(5,8,24,.64))}
+ #lanes button{height:46px;border-radius:11px}
+ #lanes button:not(.pressed):not(.guide){background:linear-gradient(180deg,rgba(10,16,42,.42),rgba(5,8,24,.64))}
  #lanes button b{font-size:21px}
  #lanes button i{bottom:5px;height:3px}
 }
+body.mobile-land #lanes{width:var(--lanes-width,60vw);gap:8px;bottom:max(4px,env(safe-area-inset-bottom))}
+body.mobile-land #lanes button{height:46px;border-radius:11px}
+body.mobile-land #lanes button:not(.pressed):not(.guide){background:linear-gradient(180deg,rgba(10,16,42,.42),rgba(5,8,24,.64))}
+body.mobile-land #lanes button b{font-size:21px}
+body.mobile-land #lanes button i{bottom:5px;height:3px}
 
 #upload-song{color:#43faff;border-color:#43faff88}
 
