@@ -44,10 +44,25 @@ async function run(mobile) {
     // 桌面验证暂停 + 3-2-1 恢复 + R 键重开 + Space Flick 键
     await p.keyboard.press('Escape')
     await p.waitForSelector('#pause-modal', { state: 'visible', timeout: 3000 })
+    await p.evaluate(()=>{
+      const el=document.querySelector('#countdown-num')
+      window.countdownTrace=[]
+      const observer=new MutationObserver(()=>{
+        const mode=document.body.dataset.mode
+        countdownTrace.push({val:mode==='fight'?'GO':el.textContent,at:performance.now()})
+        if(mode==='fight') observer.disconnect()
+      })
+      observer.observe(el,{childList:true})
+      observer.observe(document.body,{attributes:true,attributeFilter:['data-mode']})
+    })
     await p.click('#btn-resume')
     await p.waitForSelector('#countdown-overlay', { state: 'visible', timeout: 3000 })
-    await p.waitForTimeout(2200)
+    await p.waitForFunction(()=>document.body.dataset.mode==='fight',null,{timeout:6500})
     assert.equal(await p.evaluate(() => document.body.dataset.mode), 'fight')
+    const trace=await p.evaluate(()=>window.countdownTrace)
+    assert.deepEqual(trace.map(e=>e.val),['3','2','1','GO'])
+    assert.ok(trace[3].at-trace[0].at>=2980)
+    console.log('COUNTDOWN_MS',Math.round(trace[3].at-trace[0].at))
     await p.keyboard.press('KeyR')
     await p.waitForTimeout(300)
     await p.keyboard.press('KeyD')

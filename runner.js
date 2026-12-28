@@ -1,11 +1,19 @@
+import {stageCue} from './stage-cue.js'
+import {createRainStage,palettes} from './rain-stage.js'
+import {atmosphere} from './world.js'
+import {mountCast,cast} from './cast.js'
+let actors
+import { hitTiming } from './hit-timing.js'
+import { catalog, openSong } from './song-catalog.js'
+import { prepareSong } from './custom-chart.js'
 import { spawnDepth } from './approach.js'
 import { tuningPanel } from './tuning.js'
 import {bladeTrail} from './blade-trail.js'
 import './run.css'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Vector3, AnimationMixer, HemisphereLight, DirectionalLight } from 'three'
-import { makeLoop, camera, scene, renderer, ronin, oni, blade, load, weather, setFxState, setTheme, animateParts, grip } from './world.js'
-import { setMix, sound, strike, feedbackSound, keyClick, hitDetail, countdownBeep, isKeySoundEnabled, setKeySoundEnabled } from './audio.js'
+import { rainBudget, makeLoop, camera, scene, renderer, ronin, oni, blade, load, weather, setFxState, setTheme, animateParts, grip } from './world.js'
+import { audioBus, setMix, sound, strike, feedbackSound, keyClick, hitDetail, countdownBeep, isKeySoundEnabled, setKeySoundEnabled } from './audio.js'
 import {
   KEYS, WINDOWS_BY_DIFF, gradeInput, loadCharts, getChart, preloadAizoBuffer, aizoClock, clock as fallbackClock,
   defaults, getSettings, setSettings, getBestRecord, saveBestRecord, slideLaneAt, approachTimeMs
@@ -23,10 +31,13 @@ const query = new URLSearchParams(location.search)
 const minimal = matchMedia('(prefers-reduced-motion: reduce)')
 
 let settings = getSettings()
+const reducedMotion = () => minimal.matches || settings.reduceShake
+const reducedFlash = () => minimal.matches || settings.reduceFlash
 let chartsMeta = { title: 'AIZO', bpm: 197.4, beatSec: 60 / 197.4, firstBeatSec: 0.2886, durationSec: 227.23, shortEndSec: 95 }
 let aizoBuffer = null
 
 let portrait, ratio, mouseX = 0, mouseY = 0, driftX = 0, driftY = 0
+const drawStage=createRainStage(scene,ronin)
 const trail=bladeTrail(scene,blade,grip)
 let replaying=false, drive=0, milestone=0, chorus=0, breath=0
 let mode = 'home', zoom = 0, time = 0, last = performance.now()
@@ -34,8 +45,11 @@ let combo = 0, maxCombo = 0, scorePoints = 0, muted = false, hue = '#38f2ff', si
 let burst = 0, impactType = '', lastGrade = '', lastHitMs = 0
 let events = [], totalJudgements = 1, judgedCount = 0
 const counts = {PERFECT:0, GREAT:0, GOOD:0, BAD:0, MISS:0}
-let cntFast = 0, cntLate = 0, extraBad = 0
+let extraBad = 0
 const lastPress = new Float64Array(5) // four lanes + Space, in song milliseconds
+// Event timestamp recovery is bounded independently from scoring windows.
+const MAX_INPUT_QUEUE_MS = 300
+let inputEpoch = 0, previousScanBeat = 0
 let lane = 1, rail = 1, lastRail = 1, b = 0, clockSource = null
 let jump = 0, wasAir = false, landSquash = 0, slashT = 0, hitTime = 0, lastHitNote = null
 let scroll, drawTrack, elapsed = 0, frames = 0, loading = false, held = false
@@ -61,6 +75,10 @@ document.body.insertAdjacentHTML('beforeend',
   '<div id="combo-side"><strong id="combo-num">0</strong><small>COMBO</small></div>' +
   '<div id="judge-line-box"><div id="hit-fl"></div></div>' +
   '<div id="song-panel" role="region" aria-label="曲目与设置">' +
+    '<div class="sp-row"><select class="sp-toggle" aria-label="正式曲库" id="catalog" disabled></select><button class="sp-toggle" id="upload-song" disabled>上传歌曲</button>' +
+      '<input hidden id="local-song" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg">' +
+      '<small role="status" id="song-status">仅在本机分析</small><button class="sp-toggle" id="restore-song" hidden>切回 AIZO</button></div>' +
+    '<div class="sp-row"><select id="actor" aria-label="角色" class="sp-toggle" disabled></select><a href="/models/credits.txt" target="_blank" rel="noopener">模型署名 · 仅非商业试玩</a><button class="sp-toggle" id="quality"></button><small role="status" id="actor-status"></small></div>' +
     '<div class="sp-head"><strong>AIZO</strong><small id="sp-bpm">197.4 BPM</small><span class="sp-best" id="sp-best"></span></div>' +
     '<div class="sp-row">' +
       '<div class="sp-seg" role="group" aria-label="难度"><button type="button" data-diff="simple">简单</button><button type="button" data-diff="hard">高难</button></div>' +
@@ -76,7 +94,7 @@ document.body.insertAdjacentHTML('beforeend',
   '<div id="lanes" role="group" aria-label="轨道按键">' +
     KEYS.map((k, i) => `<button type="button" data-key="${k}" data-lane="${i}" style="--lc:${KEY_HEX[i]}"><span class="lfx hit"></span><span class="lfx bad"></span><b>${k}</b><i></i></button>`).join('') +
   '</div>' +
-  '<div id="countdown-overlay"><div id="countdown-num">3</div></div>' +
+  '<div id="countdown-overlay"><div id="countdown-num" role="status" aria-live="polite">3</div></div>' +
   '<div id="pause-modal"><div class="pause-card"><h2>PAUSED</h2>' +
     '<button type="button" class="primary" id="btn-resume">继续 (3-2-1)</button>' +
     '<button type="button" id="btn-restart">重新开始 (R)</button>' +
@@ -111,12 +129,22 @@ const laneButtons = [...document.querySelectorAll('#lanes button')]
 const heyBubble = $('#hey-bubble')
 
 // 渲染预算控制：合理限制桌面与手机 pixelRatio 上限，避免高密度段发烫掉帧
+const mobile=matchMedia('(pointer:coarse)')
+let lowQuality=localStorage.getItem('nr-quality')?localStorage.getItem('nr-quality')==='low':mobile.matches
+$('#quality').onclick=()=>{
+  lowQuality=!lowQuality
+  localStorage.setItem('nr-quality',lowQuality?'low':'high')
+  resize()
+}
 function resize() {
+  rainBudget(lowQuality)
+  $('#quality').textContent=lowQuality?'画质 · 低':'画质 · 高'
+  $('#quality').setAttribute('aria-pressed',String(lowQuality))
   const w = (fx.width = innerWidth)
   const h = (fx.height = innerHeight)
   portrait = w / h < 0.8
-  const maxDpr = portrait ? 1.35 : 1.5
-  const maxPixels = portrait ? 900000 : 1600000
+  const maxDpr = lowQuality ? 1 : portrait || mobile.matches ? 1.35 : 1.5
+  const maxPixels = lowQuality ? 480000 : portrait || mobile.matches ? 900000 : 1600000
   ratio = Math.min(devicePixelRatio, maxDpr, Math.sqrt(maxPixels / Math.max(1, w * h)))
   renderer.setPixelRatio(ratio)
   renderer.setSize(w, h)
@@ -152,7 +180,7 @@ function popHey(ms = 1100) {
 const tuning = tuningPanel(patch => {
   if (patch === 'reset') {
     const { curve, offsetMs, distance, bgm, sfx } = defaults
-    patch = { curve, offsetMs, distance, bgm, sfx, scrollSpeed: defaults[settings.difficulty] }
+    patch = { curve, offsetMs, distance, bgm, sfx, reduceShake:false, reduceFlash:false, scrollSpeed: defaults[settings.difficulty] }
     setKeySoundEnabled(true)
   }
   if (patch.sfx > 0) setKeySoundEnabled(true)
@@ -163,6 +191,60 @@ const tuning = tuningPanel(patch => {
   }
   updateSettingsUI()
 })
+let selectedPack, defaultMeta
+const upload = $('#upload-song'), restore = $('#restore-song'), fileInput = $('#local-song')
+const songStatus = $('#song-status')
+const picker = $('#catalog')
+const localOption = new Option('本地', '')
+localOption.disabled = localOption.hidden = true
+picker.add(localOption)
+for (const entry of catalog) {
+  const option = new Option(entry.title + (entry.author ? ' · '+entry.author : '') +
+    (entry.directory ? (entry.id==='aizo'?'':' · 私有试听') : ' · 未就绪'),entry.id)
+  option.disabled = !entry.directory
+  picker.add(option)
+}
+picker.value = 'aizo'
+function selectSong(song) {
+  selectedPack = song
+  chartsMeta = song?.meta ?? defaultMeta
+  const seconds = Math.floor(chartsMeta.shortEndSec)
+  picker.value = song?.entry?.id ?? (song ? '' : 'aizo')
+  $('.sp-head strong').textContent = chartsMeta.title
+  $('.sp-duration').textContent = song
+    ? Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0') : 'SHORT · 1:35'
+  restore.hidden = !song
+  songStatus.textContent = song?.entry ? '试听 · 副歌待核' : song ? '本地谱面就绪' : '仅在本机分析'
+  songStatus.title=song?.entry?.author||''
+  if(song?.entry && chartsMeta.gridStartBeat){
+    const start=chartsMeta.firstBeatSec+chartsMeta.beatSec*chartsMeta.gridStartBeat
+    songStatus.textContent+=' · 约'+Math.round(start)+'秒起谱'
+  }
+  updateSettingsUI()
+}
+upload.onclick = () => fileInput.click()
+restore.onclick = () => selectSong()
+fileInput.onchange = async () => {
+  const file = fileInput.files[0]
+  if (!file || mode !== 'home' || upload.disabled) return
+  fileInput.value = ''
+  await switchSong(() => prepareSong(file), '分析中…')
+}
+picker.onchange = () => switchSong(() => openSong(catalog.find(e=>e.id===picker.value)), '载入中…')
+async function switchSong(load, message) {
+  picker.disabled = upload.disabled = restore.disabled = $('#play').disabled = true
+  songStatus.textContent = message
+  try {
+    selectSong(await load())
+  } catch (error) {
+    selectSong(selectedPack)
+    songStatus.textContent = error.message
+  } finally {
+    picker.disabled = upload.disabled = restore.disabled = $('#play').disabled = false
+  }
+}
+
+minimal.addEventListener('change',updateSettingsUI)
 function updateSettingsUI() {
   document.querySelectorAll('#song-panel [data-diff]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.diff === settings.difficulty))
@@ -170,13 +252,15 @@ function updateSettingsUI() {
   $('#flick-tip').hidden = settings.difficulty !== 'hard'
   $('#spd-val').textContent = `${settings.scrollSpeed.toFixed(1)} (${approachTimeMs(settings.scrollSpeed)}ms)`
   setMix(settings)
-  tuning.sync(settings, isKeySoundEnabled())
+  tuning.sync(settings, isKeySoundEnabled(),minimal.matches)
+  document.body.classList.toggle('reduce-motion',reducedMotion())
+  document.body.classList.toggle('reduce-flash',reducedFlash())
   const ks = isKeySoundEnabled()
   $('#ks-toggle').setAttribute('aria-pressed', String(ks))
   $('#ks-toggle').textContent = '打击音: ' + (ks ? '开' : '关')
   $('#btn-pause-ks').textContent = '打击音效: ' + (ks ? '开' : '关')
   $('#sp-bpm').textContent = `${chartsMeta.bpm.toFixed(1)} BPM`
-  const best = getBestRecord(settings.difficulty, settings.lengthMode)
+  const best = getBestRecord(settings.difficulty, settings.lengthMode, selectedPack?.id)
   $('#sp-best').textContent = best ? `BEST ${best.score.toLocaleString()} (${best.rank})` : ''
 }
 
@@ -212,7 +296,7 @@ const rays = Array.from({ length: 56 }, () => [Math.random() * Math.PI * 2, Math
 function effects() {
   const w = fx.width, h = fx.height
   ctx.clearRect(0, 0, w, h)
-  if (mode !== 'fight' || minimal.matches) return
+  if (mode !== 'fight' || reducedMotion() || reducedFlash()) return
 
   // 轻量鼓点速度线
   const beatFlash = Math.exp(-6 * (Math.max(0, b) % 1))
@@ -220,7 +304,7 @@ function effects() {
   ctx.lineWidth = 1.2
   ctx.beginPath()
   const cx = w * 0.5, cy = h * 0.34
-  for (let i = 0; i < rays.length; i++) {
+  for (let i = 0; i < (lowQuality?20:rays.length); i++) {
     const r0 = rays[i]
     const radius = 0.28 + ((time * 1.85 + r0[1]) % 1) * 0.52
     const dx = w * Math.cos(r0[0]), dy = h * Math.sin(r0[0])
@@ -250,6 +334,7 @@ const accuracy = () => judgedCount ? Math.round(earned()*10/judgedCount)/10 : 10
 function recordGrade(grade, brokenHead=null) {
   if (brokenHead) counts[brokenHead]--
   else judgedCount++
+  actors?.react(grade)
   counts[grade]++
   scorePoints = Math.round(10000*earned() / (totalJudgements+extraBad))
   combo = grade==='PERFECT' || grade==='GREAT' ? combo+1 : 0
@@ -272,7 +357,7 @@ function status() {
     lastScoreShown = scorePoints
     scoreValEl.textContent = scorePoints.toLocaleString()
   }
-  const tag = (settings.difficulty === 'hard' ? 'HARD' : 'SIMPLE') + ' · SHORT'
+  const tag = (settings.difficulty === 'hard' ? 'HARD' : 'SIMPLE') + (selectedPack && !selectedPack.entry ? ' · LOCAL' : ' · SHORT')
   if (tag !== lastModeTag) {
     lastModeTag = tag
     modeTagEl.textContent = tag
@@ -302,15 +387,20 @@ const hitFlashes = laneButtons.map(btn => {
 const comboPop = comboNumEl.animate([{transform:'scale(1.26)'},{transform:'scale(1)'}],
   {duration:160,easing:'cubic-bezier(.22,1.5,.36,1)'})
 comboPop.cancel()
-function flashLane(l, hit) {
+function flashLane(l, grade) {
   if (replaying) return
   const {flash, miss, missGlow} = hitFlashes[l]
-  if (hit) {
+  laneButtons[l].dataset.grade=grade
+  if (reducedFlash()) {
+    flash.cancel(); missGlow.cancel(); miss.cancel()
+    return
+  }
+  if (grade!=='MISS' && grade!=='BAD') {
     miss.cancel(); missGlow.cancel()
     flash.currentTime = 0; flash.play()
   } else {
     flash.cancel()
-    miss.currentTime = 0; miss.play()
+    if (!reducedMotion()) { miss.currentTime = 0; miss.play() }
     missGlow.currentTime = 0; missGlow.play()
   }
 }
@@ -323,20 +413,24 @@ function showJudge(label, colorHex, flTag = '', dur = 0.42) {
   hitTime = dur
 }
 
+let runId=0
 async function start(source = null) {
   if (loading) return
+  const run=++runId
   clearInterval(countdownTimer)
   clockSource?.stop()
 
+  inputEpoch = performance.now()
+  previousScanBeat = 0
   activePointers.clear()
   laneHoldCount.fill(0)
   syncLaneButtons()
   screen('fight')
   audio(!muted)
-  events = getChart(settings.difficulty, settings.lengthMode)
+  events = getChart(settings.difficulty, settings.lengthMode, selectedPack)
   totalJudgements = Math.max(1, events.length)
   for (const grade in counts) counts[grade] = 0
-  judgedCount = cntFast = cntLate = extraBad = 0
+  judgedCount = extraBad = 0
   lastPress.fill(-Infinity)
   combo = maxCombo = scorePoints = 0
   lastScoreShown = lastComboShown = -1; lastModeTag = ''; lastAccShown = ''
@@ -355,13 +449,17 @@ async function start(source = null) {
     clockSource = source
   } else {
     try {
-      if (!aizoBuffer) aizoBuffer = await preloadAizoBuffer()
-      clockSource = aizoClock(aizoBuffer, chartsMeta, settings.lengthMode, settings.offsetMs)
+      if (!selectedPack && !aizoBuffer) aizoBuffer = await preloadAizoBuffer()
+      if(run!==runId) return
+      clockSource = aizoClock(selectedPack?.buffer ?? aizoBuffer, chartsMeta, settings.lengthMode, settings.offsetMs)
     } catch (err) {
+      if(run!==runId) return
       console.warn('AIZO 音频解码失败，回退合成鼓点:', err)
       clockSource = fallbackClock()
     }
   }
+  if(document.hidden && mode==='fight') pauseGame()
+  else if(mode==='paused'||mode==='countdown') clockSource?.pause?.()
   status()
 }
 
@@ -377,15 +475,18 @@ function finish() {
 
   const { isNewBest, best } = saveBestRecord(settings.difficulty, settings.lengthMode, {
     score: scorePoints, rank, accuracy: acc, maxCombo, badge
-  })
+  }, selectedPack?.id)
   $('#rank').textContent = rank
   $('#res-badge').textContent = badge || (isNewBest ? 'NEW BEST' : '')
+  const timing = hitTiming(events)
+  const mean = timing.mean===null ? '—' : (timing.mean>0?'+':'')+timing.mean.toFixed(1)+' ms'
   $('dialog p').textContent =
     `总分 ${scorePoints.toLocaleString()}${isNewBest ? '  ★ NEW BEST' : ''}\n` +
     `历史最高 ${best.score.toLocaleString()} (${best.rank})\n` +
     `准确率 ${acc.toFixed(1)}%　Max Combo ${maxCombo}\n` +
     `PERFECT ${counts.PERFECT}　GREAT ${counts.GREAT}　GOOD ${counts.GOOD}　BAD ${counts.BAD}　MISS ${counts.MISS}\n` +
-    `FAST ${cntFast}　LATE ${cntLate}`
+    `命中分布　FAST ${timing.fast}　正中 ${timing.exact}　LATE ${timing.late}\n` +
+    `平均偏移 ${mean}　（负早 / 正晚）`
   updateSettingsUI()
   $('dialog').showModal()
 }
@@ -399,6 +500,7 @@ function pauseGame() {
 
 function resumeGame() {
   if (mode !== 'paused') return
+  audioBus().context?.resume().catch(()=>{})
   screen('countdown')
   countdownVal = 3
   const numEl = $('#countdown-num')
@@ -416,9 +518,10 @@ function resumeGame() {
       clearInterval(countdownTimer)
       countdownBeep(0)
       screen('fight')
+      inputEpoch = performance.now()
       clockSource?.resume()
     }
-  }, 650)
+  }, 1000)
 }
 
 $('#play').onclick = () => start()
@@ -429,6 +532,7 @@ $('#btn-resume').onclick = resumeGame
 $('#home').onclick = $('#btn-pause-home').onclick = () => {
   clearInterval(countdownTimer)
   clockSource?.stop()
+  runId++
   screen('home')
   setPenguinAction('idle')
   zoom = 0; lane = rail = lastRail = 1
@@ -459,7 +563,6 @@ function resolveHit(grade, n, ms) {
   let flTag = ''
   if (grade !== 'PERFECT') {
     flTag = ms < 0 ? 'FAST' : 'LATE'
-    if (ms < 0) cntFast++; else cntLate++
   }
 
   if (combo === 25 || combo === 50 || combo === 100) popHey(900)
@@ -471,7 +574,7 @@ function resolveHit(grade, n, ms) {
   if (isFlick) jump = 1
 
   laneFeedback[n.lane].hit = 1
-  flashLane(n.lane,true)
+  flashLane(n.lane,grade)
   hudDirty = true
   comboPending = combo >= 2
   const col = isFlick ? '#ffae34' : grade === 'PERFECT' ? '#38f2ff' : grade === 'GREAT' ? '#ffe066' : '#8ef7c8'
@@ -491,21 +594,15 @@ function resolveMiss(n, ms=0, early=false, laneIndex=n?.lane, broken=false) {
     n.success = n.holding = false
     n.done = true
     n.holdBroken = broken
-    if (broken && n.headGrade !== 'PERFECT') {
-      if (n.headMs<0) cntFast--
-      else cntLate--
-    }
   } else extraBad++
   recordGrade(grade, broken ? n.headGrade : null)
   if (laneIndex>=0 && laneIndex<4) {
     laneFeedback[laneIndex].wrong = .9
-    flashLane(laneIndex,false)
+    flashLane(laneIndex,grade)
   }
   lastGrade = grade
   lastHitMs = Math.round(ms)
-  if (n && early) cntFast++
-  else if (n && !broken) cntLate++
-  showJudge(grade, '#ff3562', !n ? '' : early || broken ? 'FAST' : 'LATE', .34)
+  showJudge(grade, early ? '#ff9952' : '#ff3562', !n ? '' : early || broken ? 'FAST' : 'LATE', .34)
   if (!replaying) feedbackSound('late')
   impactType = 'damage'
   burst = .32
@@ -532,7 +629,9 @@ function emptyPress(l, beatNow) {
 function inputBeat(event) {
   const now = clockSource.now()
   const age = performance.now() - event.timeStamp
-  if (!(event.timeStamp > 0 && age > 0 && age <= 120)) return now
+  if (!(event.timeStamp > 0 && age > 0)) return now
+  // Do not reinterpret stale input as a new hit on a later beat.
+  if (event.timeStamp < inputEpoch || age > MAX_INPUT_QUEUE_MS) return null
   return now - age / (1000 * chartsMeta.beatSec)
 }
 
@@ -541,6 +640,7 @@ function pressLane(l, event) {
   laneFeedback[l].press = 1
 
   const curBeat = inputBeat(event)
+  if (curBeat===null) return
   const beatSec = chartsMeta.beatSec || (60 / chartsMeta.bpm)
 
   // Re-gripping a live hold is not a second tap.
@@ -557,7 +657,11 @@ function pressLane(l, event) {
   // A finger may follow a slide or re-grip a hold without creating a stray tap.
   if (events.some(n=>n.holding && curBeat<n.at+n.duration && Math.abs(l-slideLaneAt(n,curBeat))<=.72)) return
   const candidate = nearestInput(curBeat,l,false)
-  if (event.pointerType==='touch' && candidate?.type==='flick') return
+  if (event.pointerType==='touch' && candidate?.type==='flick') {
+    const pointer=activePointers.get(event.pointerId)
+    if(pointer) pointer.flickTarget=candidate
+    return
+  }
   if (bounced(l,curBeat*beatSec*1000)) return
   if (!candidate) {
     if (event.type!=='pointermove') emptyPress(l,curBeat)
@@ -596,6 +700,7 @@ function judgeCandidate(n, curBeat) {
 function triggerFlickAny(event, preferredLane = -1) {
   if (mode !== 'fight' || document.hidden || !clockSource) return false
   const curBeat = inputBeat(event)
+  if (curBeat===null) return false
   const n = nearestInput(curBeat,preferredLane,true)
   if (preferredLane<0 && bounced(4,curBeat*chartsMeta.beatSec*1000)) return true
   if (!n) {
@@ -681,6 +786,11 @@ function swipeUp(st, e) {
 lanesEl.addEventListener('pointermove', e => {
   const st = activePointers.get(e.pointerId)
   if (!st || st.flicked || swipeUp(st,e)) return
+  // Keep a pending flick on its original lane through small lateral drift.
+  // The stroke itself still has to meet the normal direction and time windows.
+  if(st.flickTarget && !st.flickTarget.done &&
+      Math.abs(e.clientX-st.startX)<st.rect.width/4) return
+  st.flickTarget=null
   const next = laneFromClientX(e.clientX, st.rect)
   if (next !== st.lane) {
     // Ignore small finger drift around a divider, without delaying a real slide.
@@ -705,9 +815,15 @@ lanesEl.addEventListener('pointerup', endPointer)
 lanesEl.addEventListener('pointercancel', endPointer)
 lanesEl.addEventListener('lostpointercapture', endPointer)
 
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && mode === 'fight') pauseGame()
-})
+function suspendPlay(){
+  if(mode==='fight') pauseGame()
+  else if(mode==='countdown'){
+    clearInterval(countdownTimer)
+    screen('paused')
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendPlay()})
+window.addEventListener('pagehide',suspendPlay)
 
 function isLaneNearHeld(targetLaneFloat) {
   for (let i = 0; i < 4; i++) {
@@ -720,6 +836,8 @@ function updateJudgementsAndHolds() {
   const win = getWindows()
   const beatSec = chartsMeta.beatSec || (60 / chartsMeta.bpm)
   const durBeats = clockSource?.totalBeats || 150
+  const scanGapMs = (b-previousScanBeat)*beatSec*1000
+  previousScanBeat = b
 
   const elapsedSec = clockSource?.elapsedSec?.() ?? 0
   if (!introHeyDone && elapsedSec >= 0.9 && elapsedSec <= 4.6) {
@@ -760,7 +878,13 @@ function updateJudgementsAndHolds() {
       }
     } else {
       const lateMs = (b - n.at) * beatSec * 1000
-      if (lateMs > win.good*(n.type==='flick' ? 1.15 : 1)) {
+      const deadline = win.good*(n.type==='flick' ? 1.15 : 1)
+      if (lateMs > deadline) {
+        // A long frame can run before already queued input. Defer the first
+        // expiry crossing for one scan; gradeInput still uses the original
+        // timestamp and unchanged windows. Never defer at the song end.
+        if (scanGapMs>40 && lateMs-scanGapMs<=deadline &&
+            lateMs<=deadline+MAX_INPUT_QUEUE_MS && !clockSource?.isEnded?.()) continue
         resolveMiss(n, lateMs, false)
       }
     }
@@ -768,7 +892,7 @@ function updateJudgementsAndHolds() {
   if (hudDirty) status()
   if (comboPending) {
     comboPending = false
-    if (combo >= 2 && !minimal.matches) {
+    if (combo >= 2 && !reducedMotion()) {
       comboPop.currentTime = 0
       comboPop.play()
     }
@@ -832,20 +956,21 @@ function frame(now) {
   if (hitTime <= 0 && hitEl.textContent !== '') { hitEl.textContent = ''; hitFlEl.textContent = '' }
 
   const songSec = clockSource?.elapsedSec?.() ?? 0
-  const energy = chartsMeta.energy1Hz || []
-  const sec = Math.floor(songSec)
-  const rms = mix(energy[sec] || 0, energy[sec+1] || 0, songSec-sec)
-  const section = chartsMeta.sections?.find(s=>songSec>=s.startSec && songSec<s.endSec)?.id || ''
-  const hot = /^(chorus|drop)/.test(section)
-  const goal = hot && showTrack ? .62+.38*clamp(rms) : 0
-  chorus += (goal-chorus)*(1-Math.exp(-dt*(hot?5:2.8)))
+  const cue=stageCue(chartsMeta,songSec,showTrack,chartsMeta===defaultMeta)
+  const section=chartsMeta.sections?.find(s=>songSec>=s.startSec && songSec<s.endSec)?.id || ''
+  const hot=cue.hot
+  chorus=cue.level
+  const palette=palettes[actors?.info().id]||palettes['minato-penguin']
+  const phase=cue.beat*2*Math.PI/palette[2]
   drive = Math.max(0,drive-dt*1.7)
   milestone = Math.max(0,milestone-dt*2.1)
-  const fever = minimal.matches || !showTrack ? 0 : chorus
+  const fever = reducedFlash() || !showTrack ? 0 : chorus
   const strikePower = impactType === 'damage' ? 0 : burst
   const intensity = fever*(.54+.56*pulse+.36*strikePower+.14*milestone)
-  breath = minimal.matches ? 0 : chorus*.009*(.5-.5*Math.cos(b*Math.PI*.5))
-  const kick = minimal.matches ? 0 : (.12*chorus + .15*milestone)
+  breath = reducedMotion() ? 0 : fever*.009*(.5-.5*Math.cos(phase))
+  atmosphere(palette,fever)
+  const stage=drawStage(palette,phase,fever,lowQuality,reducedMotion(),showTrack)
+  const kick = reducedMotion() ? 0 : (.12*chorus + .15*milestone)
   // Finish the dolly before the earliest spawn (5s intro minus 2.05s
   // approach and 150ms calibration). Keep the camera independent of speed.
   if (showTrack) zoom = .14 * clamp(songSec / .55) + .86 * clamp((songSec - 1.35) / 1.35)
@@ -861,7 +986,7 @@ function frame(now) {
   const bank = Math.max(-1, Math.min(1, -railVel * 0.15))
 
   // Ballistic jump and cut share a timer, so a following tap cannot cancel the landing.
-  const leap = 4*jump*(1-jump) * (minimal.matches ? .24 : 1)
+  const leap = 4*jump*(1-jump) * (reducedMotion() ? .24 : 1)
   const cutPhase = 1-jump
   const windup = clamp(cutPhase/.35)
   const downstroke = clamp((cutPhase-.35)/.43)
@@ -913,6 +1038,7 @@ function frame(now) {
     blade.position.copy(grip).applyQuaternion(blade.quaternion).negate().add(grip)
   }
 
+  actors?.draw(delta,mode,cue.beat,hot,scorePoints,reducedMotion(),reducedFlash())
   if (heyBubble.classList.contains('show') && z > .65) {
     heyBubble.style.left = '50%'
     heyBubble.style.top = portrait ? '22%' : '17%'
@@ -924,14 +1050,14 @@ function frame(now) {
 
   animateParts(time, z, 0, 0, 1)
   const distance = Math.max(0, b) * 4
-  trail(dt, active && !minimal.matches && (jump>0 || (impactType!=='damage' && slashT>0)),
+  trail(dt, active && !reducedFlash() && !reducedMotion() && (jump>0 || (impactType!=='damage' && slashT>0)),
     Math.min(1,burst*(.53+.36*drive+.35*chorus+.23*milestone)+.9*chop),
     jump>0 || milestone>.5 ? 0xffae34 : LANE_COLORS[side])
   // 抬高追尾机位，确保远近音符间距均匀且 D/F/J/K 四圈上方零遮挡
   const homeZ = portrait ? Math.max(5.8, 2.55 / a) : Math.max(4.05, 3.65 / a)
   const runZ = portrait ? Math.max(8.6, 5.2 / a) : 6.65
   const camZ = mix(homeZ, runZ, z)
-  setFxState(Math.min(1, 0.25 * pulse + 0.56 * burst), impactType === 'flick' ? 0xffae34 : showTrack && combo >= 20 ? 0xffde6a : burst > 0.1 ? LANE_COLORS[side] : 0x38f2ff)
+  setFxState(reducedFlash() ? 0 : Math.min(1, 0.25 * pulse + 0.56 * burst), impactType === 'flick' ? 0xffae34 : showTrack && combo >= 20 ? 0xffde6a : burst > 0.1 ? LANE_COLORS[side] : 0x38f2ff)
   weather(dt, time, intensity)
 
   camera.position.set(
@@ -947,26 +1073,26 @@ function frame(now) {
   camera.fov = mix(40, portrait ? 62 : 58, z)
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
-  scroll(distance, pulse, showTrack, intensity, breath)
-  drawTrack(events, b, pulse, showTrack, combo, laneFeedback, settings.scrollSpeed, heldLanes, lastHitNote, chartsMeta.beatSec, camera.matrixWorldInverse.elements, settings, fever)
+  scroll(distance, reducedFlash()?0:pulse, showTrack, intensity, breath)
+  drawTrack(events, b, reducedFlash()?0:pulse, showTrack, combo, reducedFlash()?null:laneFeedback, settings.scrollSpeed, heldLanes, lastHitNote, chartsMeta.beatSec, camera.matrixWorldInverse.elements, settings, fever,palette,reducedMotion()?0:phase)
 
   renderer.info.reset()
   renderer.render(scene, camera)
   const { calls, triangles } = renderer.info.render
   window.__THREE_GAME_DIAGNOSTICS__ = {
-    renderer: { calls, triangles, ...renderer.info.memory, dpr: renderer.getPixelRatio(), programs: renderer.info.programs.length },
-    beat: b, section, chorus, fever, intensity, breath, mode, combo, maxCombo, score: scorePoints, accuracy: accuracy(),
+    stage, palette, songSec, lowQuality, renderer: { calls, triangles, ...renderer.info.memory, dpr: renderer.getPixelRatio(), programs: renderer.info.programs.length },
+    beat: b, section, chorus, fever, intensity, breath, reduceShake:reducedMotion(), reduceFlash:reducedFlash(), mode, combo, maxCombo, score: scorePoints, accuracy: accuracy(),
     judged: judgedCount, perfect: counts.PERFECT, great: counts.GREAT, good: counts.GOOD, bad: counts.BAD, miss: counts.MISS,
     difficulty: settings.difficulty, lengthMode: settings.lengthMode, scrollSpeed: settings.scrollSpeed,
     approachMs: approachTimeMs(settings.scrollSpeed), lastHitMs,
-    rail, lane, jump, chop, slashT, actor: penguinRoot?.visible ? 'minato-penguin' : null, sync: clockSource?.sync?.() ?? null
+    rail, lane, jump, chop, slashT, actor: actors?.info().id, character: actors?.info(), sync: clockSource?.sync?.() ?? null
   }
   effects()
   requestAnimationFrame(frame)
 }
 
 async function loadMinatoPenguin() {
-  const gltf = await new GLTFLoader().loadAsync('/characters/minato-penguin.glb')
+  const gltf = await new GLTFLoader().loadAsync(cast[0].path)
   const model = gltf.scene
   if (!model.getObjectByName('SOCKET_Katana') || !model.getObjectByName('Head') ||
       !['idle','waddle'].every(name => gltf.animations.some(clip => clip.name === name))) {
@@ -975,7 +1101,7 @@ async function loadMinatoPenguin() {
   for (const child of ronin.children) child.visible = child === blade
   penguinRoot = model
   penguinRoot.scale.setScalar(1.02)
-  ronin.add(penguinRoot)
+  actors=mountCast(ronin,penguinRoot,blade)
   // The alley uses unlit shaders. Give only the PBR character a cool sky
   // and a pink rim so the dark plumage separates from the wet pavement.
   const rim = new DirectionalLight(0xff77ac, 1.65)
@@ -1087,7 +1213,7 @@ async function boot() {
     loadCharts(),
     loadMinatoPenguin()
   ])
-  if (chartData?.meta) chartsMeta = chartData.meta
+  defaultMeta = chartsMeta = chartData.meta
   updateSettingsUI()
   if (!query.has('inspect')) {
     preloadAizoBuffer().then(buf => { aizoBuffer = buf }).catch(() => {})
@@ -1095,6 +1221,7 @@ async function boot() {
   warmHitEffects()
   await warmCombatDom()
   loading = false
+  picker.disabled = upload.disabled = false
   $('#play').disabled = false
   requestAnimationFrame(frame)
 }
@@ -1109,6 +1236,7 @@ ready.catch(error => {
 
 if (query.has('inspect')) {
   window.__THREE_GAME_TEST_HOOKS__ = {
+    finishInputTest: finish,
     setPausedForScreenshot(v) { held = v },
     setSpeed(v) { settings = setSettings({ scrollSpeed: v }); updateSettingsUI() },
     getEvents() { return events.map(n => ({ at: n.at, lane: n.lane, key: n.key, type: n.type, duration: n.duration, nodes: n.nodes })) },
@@ -1135,6 +1263,7 @@ if (query.has('inspect')) {
         (1 - tmpWorldPos.set(x, .052, -1.56 + .46).project(camera).y) * innerHeight / 2))
       return { gap: top - edge, action: penguinActive?.getClip().name, time: penguinActive?.time }
     },
+    mobileSnapshot(){return {held:[...heldLanes],pointers:activePointers.size,audio:audioBus().context?.state}},
     hitSnapshot() {
       return { judged:judgedCount, perfect:counts.PERFECT, great:counts.GREAT, good:counts.GOOD, bad:counts.BAD, miss:counts.MISS, lastHitMs, combo, maxCombo, score:scorePoints, accuracy:accuracy(), extraBad }
     },
@@ -1144,10 +1273,14 @@ if (query.has('inspect')) {
     async startInputTest(difficulty) {
       await ready
       settings = {...settings,difficulty,offsetMs:0}
-      let position = 0
-      await start({now:()=>position, elapsedSec:()=>chartsMeta.firstBeatSec+position*chartsMeta.beatSec,
+      let position = 0, advancingSince = null
+      const now = () => position + (advancingSince===null ? 0 :
+        (performance.now()-advancingSince)/(1000*chartsMeta.beatSec))
+      await start({now, elapsedSec:()=>chartsMeta.firstBeatSec+now()*chartsMeta.beatSec,
         totalBeats:chartsMeta.totalBeatsShort, isEnded:()=>false, stop(){}})
-      return ms => {
+      return (ms, live=false) => {
+        // During a queue test audio keeps playing through the handler itself.
+        advancingSince = live ? performance.now() : null
         b = position = ms/(chartsMeta.beatSec*1000)
         updateJudgementsAndHolds()
       }
@@ -1156,7 +1289,7 @@ if (query.has('inspect')) {
       await ready
       settings = setSettings({ difficulty: 'simple', lengthMode: 'short', offsetMs: 0 })
       updateSettingsUI()
-      if (!aizoBuffer) aizoBuffer = await preloadAizoBuffer()
+      if (!selectedPack && !aizoBuffer) aizoBuffer = await preloadAizoBuffer()
       await start(null)
     },
     async setState(state) {
@@ -1212,7 +1345,7 @@ if (query.has('inspect')) {
         status()
         clearTimeout(heyTimer); heyBubble.classList.remove("show")
         position = beatAt
-        if (state==="chorus") chorus=.89
+
         zoom = 1; rail = lane; lastRail = lane
         if (state === 'flick-impact') {
           impactType = 'flick'

@@ -256,3 +256,88 @@ dialog p{line-height:1.75;white-space:pre-line;font-size:13px}
  #lanes button{height:56px}
  #lanes button b{font-size:26px}
 }
+
+#song-status{color:#9eeaff;font:11px/1.3 system-ui;overflow-wrap:anywhere}
+#upload-song{color:#43faff;border-color:#43faff88}
+#song-panel .sp-head strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30vw;min-width:0}
+.sp-head small,.sp-best,#song-panel button{flex-shrink:0}
+#catalog{max-width:110px;color:#92faff;background:#09172c}
+#catalog option:disabled{color:#9da6b8}
+#song-status{flex:1;min-width:54px}
+
+/* Grade tint is static during the existing opacity animation. */
+#lanes button[data-grade=PERFECT] .lfx.hit{background:radial-gradient(#fff,#60edff)}
+#lanes button[data-grade=GREAT] .lfx.hit{background:radial-gradient(#fff6cd,#f7af37bb)}
+#lanes button[data-grade=GOOD] .lfx.hit{background:radial-gradient(#89efbfcc,#27ad9077)}
+#lanes button[data-grade=BAD] .lfx.bad{background:radial-gradient(#ffad60aa,#dd570899)}
+.reduce-motion #countdown-num,.reduce-motion #combo-num{animation:none}
+.reduce-flash #lanes button .lfx{visibility:hidden}
+.reduce-flash #hit,.reduce-flash #combo-num,.reduce-flash #countdown-num{text-shadow:0 2px 4px #030819}
+body.four-lane dialog:not(#tuning) p{letter-spacing:.04em;line-height:1.65}
+@media(max-width:440px){
+ body.four-lane dialog:not(#tuning){padding:16px 12px;max-width:96vw}
+ body.four-lane dialog:not(#tuning) p{font-size:12px}
+}
+body.reduce-flash #lanes button:is(.pressed,.guide){background:#112039;box-shadow:none;border-color:var(--lc)}
+body.reduce-flash #lanes button.pressed b{color:var(--lc)}
+#song-panel a{font:12px system-ui;color:#94eaff} #song-panel{max-height:72dvh;overflow:auto}
+
+/* Touch layout: allow for the notch on either landscape edge. */
+@media(pointer:coarse),(max-width:700px),(max-height:520px){
+ body.four-lane{height:100dvh;overscroll-behavior:none}
+ header{left:max(4vw,env(safe-area-inset-left) + 8px);right:max(4vw,env(safe-area-inset-right) + 8px);gap:6px}
+ .tools{gap:4px}
+ .tools button{width:44px;height:44px}
+ .place{letter-spacing:1px}
+ #song-panel{gap:5px}
+ #song-panel .sp-row{gap:4px}
+ #song-panel :is(button,select){min-height:40px;min-width:40px}
+ #song-panel .sp-chip{padding:0;gap:2px}
+ #song-panel .sp-chip span{min-width:26px}
+ #song-panel #spd-val{min-width:65px}
+ #song-panel .sp-toggle{padding-inline:7px}
+ #song-panel a{display:inline-flex;align-items:center;min-height:40px}
+ #lanes{touch-action:none;overscroll-behavior:contain}
+ #lanes button{touch-action:none}
+ .pause-card button{min-height:44px}
+ #home{min-height:44px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.four-lane main{position:static;transform:none}
+ body.four-lane h1{position:fixed;left:max(4vw,env(safe-area-inset-left) + 10px);top:15dvh;font-size:11dvh;display:flex;gap:.22em}
+ body.four-lane h1 span+span{font-size:1em}
+ body.four-lane .cn{display:none}
+ body.four-lane #play{position:fixed;right:max(5vw,env(safe-area-inset-right) + 10px);bottom:max(4dvh,env(safe-area-inset-bottom) + 8px);width:28vw;height:48px;margin:0;font-size:16px;left:auto;top:auto;transform:none}
+ #song-panel{width:52vw;left:max(4vw,env(safe-area-inset-left) + 8px);bottom:max(3dvh,env(safe-area-inset-bottom) + 6px);max-height:66dvh}
+ #lanes{bottom:max(2dvh,env(safe-area-inset-bottom) + 6px)}
+ #hud{left:max(4vw,env(safe-area-inset-left) + 8px)}
+ .pause-card{display:grid;grid-template-columns:1fr 1fr;width:410px;gap:8px;padding:16px}
+ .pause-card h2,.pause-card button.primary{grid-column:1/-1}
+ body.four-lane dialog:not(#tuning)[open]{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 24px;padding:12px}
+ body.four-lane dialog:not(#tuning) p{grid-column:2;grid-row:1/3;line-height:1.5;margin:0;font-size:12px}
+ #retry,#home{margin:0 auto}
+ #rank{font-size:56px}
+}
+@media(pointer:coarse){body.four-lane #play{transition:none}}
+
+/* The settings panel grows with translated labels and the selected song.
+   Share a column with START so neither can cover the other. */
+@media(min-width:821px) and (min-height:521px) and (min-aspect-ratio:4/5){
+ body.four-lane[data-mode=home]{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  padding:calc(6dvh + 46px) 0 3dvh 8.8vw;gap:clamp(12px,2.6dvh,32px)
+ }
+ body.four-lane main,body.four-lane #song-panel{position:relative;inset:auto;transform:none;flex:none}
+ body.four-lane main{font-size:min(11vw,13dvh,calc((88dvh - 360px)/2.85))}
+ body.four-lane #play{margin:0}
+ body.four-lane #song-panel{width:min(46vw,460px)}
+}
+/* WebKit's native white select button can override the dark theme. */
+#song-panel select.sp-toggle{
+ appearance:none;-webkit-appearance:none;color-scheme:dark;
+ color:#b9f5ff;background-color:#071328;
+ padding-right:23px;text-overflow:ellipsis;
+ background-image:linear-gradient(45deg,transparent 50%,#83ebff 50%),linear-gradient(135deg,#83ebff 50%,transparent 50%);
+ background-position:calc(100% - 13px) 51%,calc(100% - 8px) 51%;
+ background-size:5px 5px;background-repeat:no-repeat
+}

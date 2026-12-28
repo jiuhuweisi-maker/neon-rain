@@ -605,6 +605,9 @@ const shader = {
     uTime: fxUniforms.uTime,
     uScroll: {value:0},
     uChorus: {value:0},
+    uPolish: {value:0},
+    uCool: {value:new T.Color()},
+    uWarm: {value:new T.Color()},
     uFogColor: { value: FOG_VEC }
   },
   vertexShader: Reflector.ReflectorShader.vertexShader
@@ -614,7 +617,7 @@ const shader = {
       'vUv = textureMatrix * vec4( position, 1.0 );\n\t\t\tvWorldPos = ( modelMatrix * vec4( position, 1.0 ) ).xyz;'
     ),
   fragmentShader: Reflector.ReflectorShader.fragmentShader
-    .replace('varying vec4 vUv;', 'varying vec4 vUv;\nvarying vec3 vWorldPos;\nuniform float uTime;\nuniform float uScroll;\nuniform float uChorus;\nuniform vec3 uFogColor;')
+    .replace('varying vec4 vUv;', 'varying vec4 vUv;\nvarying vec3 vWorldPos;\nuniform float uTime;\nuniform float uScroll;\nuniform float uChorus; uniform float uPolish; uniform vec3 uCool,uWarm;\nuniform vec3 uFogColor;')
     .replace(
       'void main()',
       `
@@ -651,6 +654,20 @@ const shader = {
       vec2 distort = vec2(rough * 0.011, rough * 0.022) * (1.0 - 0.72 * puddle) + vec2(microWave, microWave * 0.7);
       vec3 ref = texture2D(tDiffuse, clamp(projUv + distort, 0.002, 0.998)).rgb;
 
+      // High preset: elongated local bloom in the mirror only. Smooth
+      // rough pavement more than still water. Never sample chart pixels.
+      if(uPolish>.5){
+        vec2 p=projUv+distort;
+        vec2 blur=vec2(.0017,.012)*(1.-.64*puddle);
+        vec3 spread=(texture2D(tDiffuse,clamp(p+blur,.002,.998)).rgb+
+                     texture2D(tDiffuse,clamp(p-blur,.002,.998)).rgb+
+                     texture2D(tDiffuse,clamp(p+vec2(-blur.x,blur.y)*2.,.002,.998)).rgb+
+                     texture2D(tDiffuse,clamp(p-vec2(-blur.x,blur.y)*2.,.002,.998)).rgb)*.25;
+        ref=mix(ref,spread,.44-.34*puddle)+max(spread-.18,vec3(0.))*.36;
+        float shore=abs(macro+.16*detail-.5);
+        float aa=max(.007,fwidth(shore));
+        ref+=vec3(.02,.055,.07)*(1.-smoothstep(.0,aa+.022,shore));
+      }
       // 菲涅尔反射权重 + 柏油路微粒质感
       vec3 viewDir = normalize(cameraPosition - vWorldPos);
       float fresnel = pow(1.0 - clamp(viewDir.y, 0.0, 1.0), 3.0);
@@ -659,7 +676,7 @@ const shader = {
 
       float reflectMix = clamp(0.24 + 0.52 * puddle + 0.28 * fresnel, 0.18, 0.88);
       vec3 col = asphalt + ref * reflectMix;
-      vec3 tint = mix(vec3(.012,.36,.46),vec3(.52,.045,.18),step(0.,vWorldPos.x));
+      vec3 tint = .55*mix(uCool,uWarm,step(0.,vWorldPos.x));
       // Keep the animated reflections outside the playable strip.
       float rim = smoothstep(2.08,2.28,abs(vWorldPos.x));
       float streak = max(0.,1.-abs(fract((vWorldPos.z-uScroll)*.125)-.5)*5.);
@@ -726,7 +743,7 @@ function buildRainLayer(count, zMin, zMax, xSpread, lenMin, lenMax, opacity, mag
   })
   const lines = new T.LineSegments(geo, mat)
   scene.add(lines)
-  return { geo, pos }
+  return { geo, pos, mat }
 }
 
 const rainNear = buildRainLayer(900, -7.5, 4.2, 4.6, 0.14, 0.32, 0.42, 0.24)
@@ -775,9 +792,28 @@ scene.add(rings)
 const dummy = new T.Object3D()
 dummy.rotation.x = -Math.PI / 2
 
+const haze=new T.Color()
+export function atmosphere(palette,level){
+  const u=road.material.uniforms
+  u.uCool.value.setHex(palette[0])
+  u.uWarm.value.setHex(palette[1])
+  haze.copy(u.uCool.value).lerp(u.uWarm.value,.5)
+  FOG_VEC.set(.025+.16*haze.r*level,.082+.14*haze.g*level,.18+.14*haze.b*level)
+  u.uFogColor.value.copy(FOG_VEC)
+  scene.fog.color.setHex(FOG_HEX).lerp(haze,.075*level)
+  rainNear.mat.color.setHex(0xffffff).lerp(u.uCool.value,.42*level)
+  rainFar.mat.color.setHex(0xffffff).lerp(u.uWarm.value,.52*level)
+}
+export function rainBudget(low){
+  road.material.uniforms.uPolish.value=low?0:1
+  rainNear.geo.setDrawRange(0,low?600:1800)
+  rainFar.geo.setDrawRange(0,low?800:2200)
+  rings.count=low?30:ringCount
+  road.getRenderTarget().setSize(low?320:innerWidth<700?448:768,low?256:innerWidth<700?384:512)
+}
 function updateRainLayer(layer, dt, speed) {
   const arr = layer.pos
-  for (let j = 0; j < arr.length; j += 6) {
+  for (let j = 0; j < Math.min(arr.length,layer.geo.drawRange.count*3); j += 6) {
     const dy = arr[j + 1] < -0.1 ? 8.9 : -dt * speed
     arr[j + 1] += dy
     arr[j + 4] += dy
@@ -791,7 +827,7 @@ export function weather(dt, t, intensity=0) {
   fxUniforms.uTime.value = t
   updateRainLayer(rainNear, dt, 11.8*(1+.27*intensity))
   updateRainLayer(rainFar, dt, 8.2*(1+.18*intensity))
-  for (let i = 0; i < ringCount; i++) {
+  for (let i = 0; i < rings.count; i++) {
     const cycle = t * 1.65 + ringSeeds[i]
     const age = cycle % 1
     const stepIdx = Math.floor(cycle)

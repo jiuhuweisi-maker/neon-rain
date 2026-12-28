@@ -165,7 +165,7 @@ function fourLaneDeckMaterial(){
 
    void main(){
     float x=vLocalPos.x;
-    float z=vLocalPos.z;
+    float z=vLocalPos.y; // PlaneGeometry lies in local XY before rotation.
     float z4=fract(z*0.25)*4.0;
 
     float dist=distance(cameraPosition,vWorldPos);

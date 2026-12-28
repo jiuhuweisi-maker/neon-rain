@@ -24,6 +24,13 @@ export function tuningPanel(change) {
       ${slider('bgm','背景音乐',0,100)}
       ${slider('sfx','打击音效',0,100)}
     </section>
+    <section><h3>视觉舒适度</h3>
+      <div role="group" aria-label="视觉舒适度">
+        <button data-comfort="reduceShake">减弱震动</button>
+        <button data-comfort="reduceFlash">减弱强闪</button>
+      </div>
+      <div class="hint" id="motion-hint" hidden>系统已开启减少动态效果，两项均已启用</div>
+    </section>
     <div class="t-actions"><button id="t-reset">恢复默认</button><button id="t-done">完成</button></div>`
   document.body.append(panel)
   const find = selector => panel.querySelector(selector)
@@ -35,11 +42,18 @@ export function tuningPanel(change) {
   find('#t-reset').onclick = () => change('reset')
   const curves = panel.querySelectorAll('[data-curve]')
   for (const btn of curves) btn.onclick = () => change({curve:btn.dataset.curve})
+  const comfort = panel.querySelectorAll('[data-comfort]')
+  for (const btn of comfort) btn.onclick=()=>change({[btn.dataset.comfort]:btn.getAttribute('aria-pressed')!=='true'})
   const inputs = panel.querySelectorAll('input')
   for (const input of inputs) input.oninput = () => change({[input.name]: input.valueAsNumber})
   return {
     get open() { return panel.open },
-    sync(s, enabled) {
+    sync(s, enabled, reduced) {
+      find('#motion-hint').hidden=!reduced
+      for (const btn of comfort) {
+        btn.disabled=reduced
+        btn.setAttribute('aria-pressed',String(reduced || s[btn.dataset.comfort]))
+      }
       find('h3 span').textContent = s.difficulty === 'hard' ? 'HARD' : 'EASY'
       for (const btn of curves) btn.setAttribute('aria-pressed', String(btn.dataset.curve === s.curve))
       for (const el of inputs) {

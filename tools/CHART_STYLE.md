@@ -13,7 +13,7 @@
 | 量化维度 | 实测值（《KiLLKiSS》Lv.28） | `hard` 生成目标区间 |
 |---|---|---|
 | 总物量 / 4K 等效起音 | `903`（含中继/尾判）/ **`811`** | 随曲长缩放 |
-| **平均密度（NPS）** | 起音 **`8.92 NPS`** / 总判 `9.93 NPS` | **`5.5 – 8.9 NPS`** |
+| **平均密度（NPS）** | 起音 **`8.92 NPS`** / 总判 `9.93 NPS` | **`7.0 – 9.0 NPS`** |
 | **峰值密度（NPS）** | 2s **`14.00 NPS`** / 4s **`13.25 NPS`** | `<= 14.0 NPS` |
 | **双押比例** | 时刻占比 **`27.9%`**（`177/634`）/ 音符占比 **`43.6%`**（`354/811`） | 时刻 **`18% – 32%`** |
 | **长条（Hold）占比** | 占起音 **`9.2%`**（`75/811`），均长 **`1.13 拍`** | **`6% – 12%`** |
@@ -131,3 +131,40 @@
 - **Python 脚本**：`scripts/stem_chart.py`、`tools/make_chart.py`、`tools/chart_segment.py`、`scripts/verify_stems.py` 均直接读取 `tools/chart_rules.json`。
 - **JS/MJS 脚本**：`scripts/verify_chart.mjs` 读取 `tools/chart_rules.json` 执行硬约束与风格统计校验。
 - **未来上传新歌曲自动转谱**：必须同样读取 `tools/chart_rules.json`，生成后自动跑硬约束检查，并在控制台/报告中对照 `referenceChart` 展示 NPS、双押比、长条/陪打率、Flick 比与过门数量。
+
+### 新曲与浏览器上传的增量规则
+
+- 参数见 `patterns4k.adaptive`。只有相邻两个强鼓单点允许同轨短纵连，按拍数冷却。普通混音的起音强度不等同于分轨鼓点，缺少鼓点证据时关闭短纵连。
+- 先判断每拍起音密度。稀疏段保留主拍和清晰反拍，密集段以交替散打承接短爆发。旋律有可信的半音变化时才选择升降楼梯或折返。三连音按三等分独立吸附。
+- 高潮入口前按 trill16 铺垫及交互，空白、静音和人体工学限制优先。禁止为满足密度目标向无声段补音。记录各难度的密度、左右手与配置统计，比例为审阅指标。
+- 正式曲目使用经测量的音频和人工核对的段落。浏览器混音分析的能量段、首拍和速度均属估算，不能作为正式剪辑与响度验收。
+
+### 新曲 HARD 短版密度
+
+按实际短版秒数计算起音 NPS，含前奏及尾奏。双押计两键，长条/滑条只计头，尾判与 tick 不计。90–100 秒取 700–900 键与 7–9 NPS 的交集，其他长度按 7–9 NPS 缩放。偏短或慢歌倾向下界，快歌且有连续强鼓证据时标准短版倾向 800–900 键。速度及鼓点阈值是可调启发式，详见 `shortDensity`。
+
+只有实测重音、旋律与过门支持时才增加散打、交互、楼梯、异手双押或另手陪打。安全硬约束优先，密度是软目标。报告给出实际数量、实际 NPS、目标及上下偏差。既有 AIZO 只统计，不套用新曲要求重写。
+
+## 六、跨曲目公开聚合对照（仅设计参考）
+
+根据 Bestdori 曲目信息核对 ID，以日文攻略 Wiki 的 EXPERT 总判定数除以页面列出的歌曲秒数。该口径与上文的实际游玩跨度、4K 起音均不同。数据保存在 `publicExpertAggregates`，不得将参考判定率直接写作生成目标。
+
+| Bestdori 曲名 | EXPERT | 总判定 | 标称秒数 | 判定/秒 |
+|---|---:|---:|---:|---:|
+| [KiLLKiSS 659](https://bestdori.com/info/songs/659/KiLLKiSS) | [28](https://wikiwiki.jp/gbp_database/KiLLKiSS%20楽曲データ) | 903 | 96 | 9.41 |
+| [FIRE BIRD 187](https://bestdori.com/info/songs/187/FIRE-BIRD) | [27](https://wikiwiki.jp/gbp_database/FIRE%20BIRD%20楽曲データ) | 935 | 130 | 7.19 |
+| [Ringing Bloom 175](https://bestdori.com/info/songs/175/Ringing-Bloom) | [29](https://wikiwiki.jp/gbp_database/Ringing%20Bloom%20楽曲データ) | 1094 | 121 | 9.04 |
+| [SAVIOR OF SONG 306](https://bestdori.com/info/songs/306/SAVIOR-OF-SONG) | [28](https://wikiwiki.jp/gbp_database/SAVIOR%20OF%20SONG%20楽曲データ) | 772 | 90 | 8.58 |
+
+Ringing Bloom 的 [Haneoka](https://haneoka.com/ja/community/gbp/songs/175/) 也列 29，[另一份汇总](https://players-network.jp/garpa/music_data.php?dataid=127) 列 28，未独立确认服务器或版本差异。六个 7 秒技能窗口中，[FIRE BIRD](https://players-network.jp/garpa/music_data.php?dataid=128) 为 58–88 判，Ringing Bloom 为 63–83 判。窗口只覆盖局部，不能用极差推断哪个段落是副歌。前者平均密度更低但窗口差异更大，说明需要分别评估耐力和局部爆发。
+
+设计上将连续段落的左右手分配、配置类别数、按键类型比例、局部密度分开统计。稳定段交替换轨，强鼓短爆发前后留恢复空间，长条只开放另一手陪打。沿用现有双手、三押、纵连及 SHORT 目标；没有鼓点证据时不补数量。KiLLKiSS 的 90.90 秒跨度和手部/类型比例仅引用本仓库既有统计。其余三首缺少同口径的手部与类型明细，不外推。
+
+[bestdori-api](https://github.com/WindowsSov8forUs/bestdori-api) 的 MIT 许可仅适用于包装器代码。元数据 API 本轮返回 403，未取游戏谱面序列、音乐、乐谱或封面。上述公开表不能证明鼓点或人声同步。
+
+### 混音细分
+候选起音取拍格中心前后 25 ms 内正向分频能量变化峰值。内层细分门槛由 patterns4k.adaptive.subdivisionOnsetRatio 控制（全曲均值的 2.85 倍）。同手冷却时先检查另一手可用轨，保留所有手部和轨道间隔。混音瞬态不能证明强鼓或旋律走向。
+
+### 跨双押的纵连
+
+按起音时刻分组，双押的两条轨都进入下一组的避让集合。只有两组连续的强鼓单键可同轨，禁止第三组延续。对局部拍速漂移，在原始拍格写谱后投影到音频时间，重新验算同手间隔、释放余量和并发。前奏拍格可信度不足可以保留音频并延后出键，密度照完整 SHORT 秒数报告。

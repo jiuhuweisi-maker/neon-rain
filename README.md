@@ -84,3 +84,13 @@ node scripts/smoke_fever.mjs
 
 如需完整视觉报告可继续跑 `node scripts/capture_game.mjs`、`npm.cmd run inspect:canvas` 和 `npm.cmd run verify:visual`。经典版及 VRM 检查另用 5173 开发服务器执行 `node check-classic.mjs` 与 `node verify-rig.mjs`。
 
+
+### 曲库与浏览器本地上传
+
+在 localhost 或 HTTPS 打开首页，选择「上传歌曲」，选取有权使用的本地音频，等候 BPM 和时长显示，再选简单或高难并点击 START。可在标题页切回 AIZO。音频和谱面只驻留本页内存，刷新后需重选文件。浏览器需能解码该格式，限制 48 MiB、8 秒至 10 分钟。当前采用固定 BPM 和能量分段估计，变速曲可能漂移。
+
+正式曲目在 `song-catalog.js` 注册。缺少已验收文件的条目不可选。新曲目录放置 manifest.json、两档谱面和短版音频，audioUrl 使用该目录下的站内绝对路径。录入实际测量的 BPM、首拍、shortEndSec 和 mastering.sourceDurationSec、mastering.measuredLUFS 后，核验文件再配置 directory。AIZO 沿用历史成绩，正式新曲按稳定 ID、本地上传按文件内容哈希分开保存，均按难度区分。
+
+`node scripts/catalog_report.mjs` 输出曲库与密度统计。运行 `node scripts/test_catalog.mjs`、`node scripts/test_chart_engine.mjs`、`node scripts/test_density.mjs` 做离线检查。启动 5188 生产预览后，运行 `node scripts/verify_custom_song.mjs` 与 `node scripts/verify_song_routes.mjs`。这两个脚本默认使用 Edge，也可用 CHROMIUM_PATH 指定 Chromium 可执行文件。测试 WAV 只在内存中生成。
+
+本地批量导入见 [tools/INGEST.md](tools/INGEST.md)。先运行 `node tools/ingest.mjs ../jobs.json` 查看候选值。人工核实后使用 `--install` 安装，成功条目由 catalog-ready.json 启用，不需要再编辑 JS。

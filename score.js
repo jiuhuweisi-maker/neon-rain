@@ -1,3 +1,4 @@
+import {grid} from './beat-grid.js'
 import { audioBus } from './audio.js'
 import { drum } from './drums.js'
 
@@ -57,7 +58,7 @@ export function setOffsetMs(ms) {
   return v
 }
 
-export const defaults = { simple: 9, hard: 10, offsetMs: 0, curve: 'linear', distance: 100, bgm: 50, sfx: 100 }
+export const defaults = { simple: 9, hard: 10, offsetMs: 0, reduceShake: false, reduceFlash: false, curve: 'linear', distance: 100, bgm: 50, sfx: 100 }
 function normalize(p) {
   const difficulty = p.difficulty === 'hard' ? 'hard' : 'simple'
   const range = (key, min) => Number.isFinite(p[key])
@@ -69,6 +70,7 @@ function normalize(p) {
   }
   return { difficulty, lengthMode: 'short',
     speeds, scrollSpeed: speeds[difficulty], offsetMs: clampOffset(p.offsetMs),
+    reduceShake: p.reduceShake===true, reduceFlash: p.reduceFlash===true,
     curve: p.curve === 'natural' ? 'natural' : 'linear',
     distance: range('distance',55), bgm: range('bgm',0), sfx: range('sfx',0) }
 }
@@ -89,23 +91,33 @@ export function setSettings(patch, cur = getSettings()) {
   return next
 }
 
-function readBestMap() {
+function bestStorage(id) {
+  if (id?.startsWith('song_')) return 'neon_rain_catalog_v1'
+  return id ? 'neon_rain_custom_v1' : BEST_KEY
+}
+
+function bestKey(id, diff, lengthMode) {
+  const prefix = id?.startsWith('song_') ? id+'_' : id ? 'custom_'+id+'_' : ''
+  return prefix+diff+'_'+lengthMode
+}
+
+function readBestMap(id) {
   try {
-    const raw = localStorage.getItem(BEST_KEY)
+    const raw = localStorage.getItem(bestStorage(id))
     return raw ? JSON.parse(raw) : {}
   } catch {
     return {}
   }
 }
 
-export function getBestRecord(diff, lengthMode) {
-  const map = readBestMap()
-  return map[`${diff}_${lengthMode}`] || null
+export function getBestRecord(diff, lengthMode, id) {
+  const map = readBestMap(id)
+  return map[bestKey(id, diff, lengthMode)] || null
 }
 
-export function saveBestRecord(diff, lengthMode, record) {
-  const key = `${diff}_${lengthMode}`
-  const map = readBestMap()
+export function saveBestRecord(diff, lengthMode, record, id) {
+  const key = bestKey(id, diff, lengthMode)
+  const map = readBestMap(id)
   const prev = map[key]
   const isNewBest = !prev || record.score > prev.score
   if (isNewBest) {
@@ -116,7 +128,7 @@ export function saveBestRecord(diff, lengthMode, record) {
       maxCombo: record.maxCombo,
       badge: record.badge || ''
     }
-    try { localStorage.setItem(BEST_KEY, JSON.stringify(map)) } catch {}
+    try { localStorage.setItem(bestStorage(id), JSON.stringify(map)) } catch {}
   }
   return { isNewBest, best: map[key] }
 }
@@ -143,9 +155,9 @@ export function validateNotes(notes, beatSec) {
   return peak
 }
 
-async function loadPack() {
+export async function loadPack(directory = '/audio/charts/') {
   const read = async file => {
-    const r = await fetch('/audio/charts/' + file)
+    const r = await fetch(directory + file)
     if (!r.ok) throw Error('Chart unavailable: ' + file)
     return r.json()
   }
@@ -159,8 +171,11 @@ async function loadPack() {
     const peak = validateNotes(pack.short, meta.beatSec)
     if (peak > spec.maxSimultaneousNotes || pack.short.length !== spec.counts.short)
       throw Error('Chart does not match manifest: ' + name)
-    return { short: pack.short }
+    const short=grid(meta).project(pack.short)
+    validateNotes(short,meta.beatSec)
+    return { short }
   }))
+  if (directory !== '/audio/charts/') return { meta, charts: { simple, hard } }
   BPM = meta.bpm
   beat = meta.beatSec
   chartsCache = { meta, charts: { simple, hard } }
@@ -189,8 +204,8 @@ export function slideLaneAt(note, atBeat) {
   return last.lane
 }
 
-export function getChart(diff = 'simple', lengthMode = 'short') {
-  const list = chartsCache?.charts?.[diff]?.[lengthMode]
+export function getChart(diff = 'simple', lengthMode = 'short', pack = chartsCache) {
+  const list = pack?.charts?.[diff]?.[lengthMode]
   if (!list) return chart()
   return list.map(n => ({
     at: n.at,
@@ -287,7 +302,7 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     // 短版末尾 1.8s 平滑淡出
     out.gain.cancelScheduledValues(nowCtx)
     out.gain.setValueAtTime(1, nowCtx)
-    if (lengthMode === 'short' && playLen > 1.8) {
+    if (meta?.audioUrl === '/audio/aizo.mp3' && lengthMode === 'short' && playLen > 1.8) {
       const fadeStart = nowCtx + lead + playLen - 1.8
       out.gain.setValueAtTime(1, fadeStart)
       out.gain.linearRampToValueAtTime(0.001, fadeStart + 1.8)

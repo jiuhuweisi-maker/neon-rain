@@ -274,11 +274,11 @@ export function track() {
     return LANE_X[0] + (LANE_X[3] - LANE_X[0]) * (cl / 3)
   }
 
-  const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve}={}, fever=0) => {
+  const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve}={}, fever=0,palette=[0x15edff,0xff226b],phase=0) => {
     root.visible = active
     if (!active) return
     const Z_SPAWN = spawnDepth(view, distance, judgeZ)
-    floor.position.z = (b % 1) * 4 - judgeZ
+    floor.position.z = (b % 1) * 4 + judgeZ
     shadow.position.set(ronin.position.x, 0.048, ronin.position.z)
     shadow.material.opacity = Math.max(0.14, 0.9 - ronin.position.y * 0.5)
 
@@ -561,7 +561,7 @@ export function track() {
           _tmpObj.scale.set(.022+.035*lift,.59*height,.078+.045*lift)
           _tmpObj.updateMatrix()
           shards.setMatrixAt(count,_tmpObj.matrix)
-          _tmpColor.setHex(bank ? 0xff226b : 0x15edff)
+          _tmpColor.setHex(palette[bank]).lerp(_tmpColorB.setHex(palette[1-bank]),.25+.24*Math.sin(phase+j*.4))
           _tmpColor.lerp(_tmpColorB.setHex(0xffcd64),hit*wave*.8).multiplyScalar(.4+lift)
           shards.setColorAt(count++,_tmpColor)
         }

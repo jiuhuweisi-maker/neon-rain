@@ -105,7 +105,7 @@ for (const diff of ['simple', 'hard']) {
     assert.equal(validateNotes(list,beatSec),maxSimul)
     assert.equal(list.length,spec.counts[len])
     const cl = spec.cleaned[len]
-    const spanSec = (len === 'short' ? charts.meta.shortEndSec : charts.meta.durationSec) - hc.introSilenceSec
+    const spanSec = len === 'short' ? charts.meta.shortEndSec : charts.meta.durationSec
     const avgNps = Number((list.length / spanSec).toFixed(2))
     const byAt = new Map()
     for (const n of list) {

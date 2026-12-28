@@ -1,5 +1,62 @@
 {
   "version": 2,
+  "publicExpertAggregates": {
+    "scope": "Context only. Total judgements per listed song second, not 4K onset targets.",
+    "songs": [
+      {
+        "bestdoriSongId": 659,
+        "title": "KiLLKiSS",
+        "expertLevel": 28,
+        "totalJudgements": 903,
+        "listedSeconds": 96,
+        "judgementsPerListedSecond": 9.41,
+        "titleSource": "https://bestdori.com/info/songs/659/KiLLKiSS",
+        "aggregateSource": "https://wikiwiki.jp/gbp_database/KiLLKiSS%20%E6%A5%BD%E6%9B%B2%E3%83%87%E3%83%BC%E3%82%BF"
+      },
+      {
+        "bestdoriSongId": 187,
+        "title": "FIRE BIRD",
+        "expertLevel": 27,
+        "totalJudgements": 935,
+        "listedSeconds": 130,
+        "judgementsPerListedSecond": 7.19,
+        "titleSource": "https://bestdori.com/info/songs/187/FIRE-BIRD",
+        "aggregateSource": "https://wikiwiki.jp/gbp_database/FIRE%20BIRD%20%E6%A5%BD%E6%9B%B2%E3%83%87%E3%83%BC%E3%82%BF",
+        "skillWindowSource": "https://players-network.jp/garpa/music_data.php?dataid=128",
+        "sixSkillWindows7sMinMax": [
+          58,
+          88
+        ]
+      },
+      {
+        "bestdoriSongId": 175,
+        "title": "Ringing Bloom",
+        "expertLevel": 29,
+        "totalJudgements": 1094,
+        "listedSeconds": 121,
+        "judgementsPerListedSecond": 9.04,
+        "titleSource": "https://bestdori.com/info/songs/175/Ringing-Bloom",
+        "aggregateSource": "https://wikiwiki.jp/gbp_database/Ringing%20Bloom%20%E6%A5%BD%E6%9B%B2%E3%83%87%E3%83%BC%E3%82%BF",
+        "skillWindowSource": "https://players-network.jp/garpa/music_data.php?dataid=127",
+        "sixSkillWindows7sMinMax": [
+          63,
+          83
+        ],
+        "alternateListedLevel": 28,
+        "levelCrossCheck": "https://haneoka.com/ja/community/gbp/songs/175/"
+      },
+      {
+        "bestdoriSongId": 306,
+        "title": "SAVIOR OF SONG",
+        "expertLevel": 28,
+        "totalJudgements": 772,
+        "listedSeconds": 90,
+        "judgementsPerListedSecond": 8.58,
+        "titleSource": "https://bestdori.com/info/songs/306/SAVIOR-OF-SONG",
+        "aggregateSource": "https://wikiwiki.jp/gbp_database/SAVIOR%20OF%20SONG%20%E6%A5%BD%E6%9B%B2%E3%83%87%E3%83%BC%E3%82%BF"
+      }
+    ]
+  },
   "referenceChart": {
     "videoUrl": "https://www.bilibili.com/video/BV1U46nYjEBu/",
     "bvid": "BV1U46nYjEBu",
@@ -275,6 +332,16 @@
     "snapHoldsToGrid": true
   },
   "patterns4k": {
+    "adaptive": {
+      "strongDrum": 0.86,
+      "repeatMaxGapBeats": 1,
+      "repeatCooldownBeats": 8,
+      "onsetRatio": 2,
+      "subdivisionOnsetRatio": 2.85,
+      "denseOnsetsPerBeat": 2.5,
+      "quietEnergy": 0.04,
+      "hotEnergy": 0.75
+    },
     "hands": {
       "left": [0, 1],
       "right": [2, 3],
@@ -374,8 +441,16 @@
       "gridSubdivision": "eighth_and_accented_sixteenth",
       "minGapSec": 0.128,
       "laneReleaseBeats": 0.65,
+      "shortDensity": {
+        "standardSeconds": [90, 100],
+        "standardOnsets": [700, 900],
+        "fastDrumMinOnsets": 800,
+        "slowBpm": 115,
+        "fastBpm": 155,
+        "strongDrumsPerSecond": 1.5
+      },
       "targetRatios": {
-        "avgNpsRange": [5.5, 8.9],
+        "avgNpsRange": [7.0, 9.0],
         "chordMomentRatioPctRange": [18.0, 32.0],
         "holdOnsetRatioPctRange": [6.0, 12.0],
         "holdsWithCounterTapPctMin": 15.0,

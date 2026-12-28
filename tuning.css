@@ -32,3 +32,6 @@
 #t-reset{color:#becbe3;border:1px solid #839dc25c}
 #t-done{flex:1}
 @media(max-width:500px),(max-height:710px){#tuning{padding:16px 20px}#tuning section{margin-top:8px}#tuning h3{margin:9px 0}}
+#tuning [data-comfort]{flex:1;font-size:14px}
+#tuning [data-comfort][aria-pressed=false]{color:#c9d9ee}
+#tuning [data-comfort]:disabled{opacity:.78}

@@ -1,0 +1,6456 @@
+{
+  "short": [
+    {
+      "at": 11,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 1,
+      "chordCount": 2
+    },
+    {
+      "at": 11,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 1,
+      "chordCount": 2
+    },
+    {
+      "at": 12,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 13,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 14,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 15,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 2,
+      "chordCount": 2
+    },
+    {
+      "at": 15,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 2,
+      "chordCount": 2
+    },
+    {
+      "at": 15.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 16,
+      "lane": 3,
+      "type": "hold",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 16.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "counter",
+      "strong": false
+    },
+    {
+      "at": 17,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 3,
+      "chordCount": 2
+    },
+    {
+      "at": 17,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 3,
+      "chordCount": 2
+    },
+    {
+      "at": 17.5,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 18,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 18.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 18.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 19,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 4,
+      "chordCount": 2
+    },
+    {
+      "at": 19,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 4,
+      "chordCount": 2
+    },
+    {
+      "at": 19.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 19.75,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 20,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 20.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 5,
+      "chordCount": 2
+    },
+    {
+      "at": 20.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 5,
+      "chordCount": 2
+    },
+    {
+      "at": 21,
+      "lane": 1,
+      "type": "slide",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false,
+      "nodes": [
+        {
+          "at": 21,
+          "lane": 1
+        },
+        {
+          "at": 22,
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "at": 21.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "counter",
+      "strong": false
+    },
+    {
+      "at": 22,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 22.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 6,
+      "chordCount": 2
+    },
+    {
+      "at": 22.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 6,
+      "chordCount": 2
+    },
+    {
+      "at": 23,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 23.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 24,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 7,
+      "chordCount": 2
+    },
+    {
+      "at": 24,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 7,
+      "chordCount": 2
+    },
+    {
+      "at": 24.333333333333332,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 24.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 25.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 25.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 25.666666666666668,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 26,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 8,
+      "chordCount": 2
+    },
+    {
+      "at": 26,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 8,
+      "chordCount": 2
+    },
+    {
+      "at": 26.333333333333332,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 26.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 27,
+      "lane": 0,
+      "type": "hold",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 28,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 29,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 9,
+      "chordCount": 2
+    },
+    {
+      "at": 29,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 9,
+      "chordCount": 2
+    },
+    {
+      "at": 29.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 30,
+      "lane": 1,
+      "type": "hold",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 30.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "counter",
+      "strong": false
+    },
+    {
+      "at": 31,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 10,
+      "chordCount": 2
+    },
+    {
+      "at": 31,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 10,
+      "chordCount": 2
+    },
+    {
+      "at": 32,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 11,
+      "chordCount": 2
+    },
+    {
+      "at": 32,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 11,
+      "chordCount": 2
+    },
+    {
+      "at": 32.5,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 33,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 33.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 12,
+      "chordCount": 2
+    },
+    {
+      "at": 33.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 12,
+      "chordCount": 2
+    },
+    {
+      "at": 34,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 35,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 35.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 35.5,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 35.666666666666664,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 36,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 13,
+      "chordCount": 2
+    },
+    {
+      "at": 36,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 13,
+      "chordCount": 2
+    },
+    {
+      "at": 36.666666666666664,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 37,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 14,
+      "chordCount": 2
+    },
+    {
+      "at": 37,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 14,
+      "chordCount": 2
+    },
+    {
+      "at": 37.75,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 38,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 38.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 38.5,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 38.75,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 39,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 39.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 39.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 40,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 15,
+      "chordCount": 2
+    },
+    {
+      "at": 40,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 15,
+      "chordCount": 2
+    },
+    {
+      "at": 40.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 41,
+      "lane": 3,
+      "type": "slide",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false,
+      "nodes": [
+        {
+          "at": 41,
+          "lane": 3
+        },
+        {
+          "at": 42,
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "at": 41.5,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "counter",
+      "strong": false
+    },
+    {
+      "at": 42,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 42.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 16,
+      "chordCount": 2
+    },
+    {
+      "at": 42.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 16,
+      "chordCount": 2
+    },
+    {
+      "at": 43,
+      "lane": 2,
+      "type": "hold",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 44,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 17,
+      "chordCount": 2
+    },
+    {
+      "at": 44,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 17,
+      "chordCount": 2
+    },
+    {
+      "at": 45,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 18,
+      "chordCount": 2
+    },
+    {
+      "at": 45,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 18,
+      "chordCount": 2
+    },
+    {
+      "at": 46,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 47,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 47.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 19,
+      "chordCount": 2
+    },
+    {
+      "at": 47.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 19,
+      "chordCount": 2
+    },
+    {
+      "at": 48,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 48.333333333333336,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 48.666666666666664,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 49,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 20,
+      "chordCount": 2
+    },
+    {
+      "at": 49,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 20,
+      "chordCount": 2
+    },
+    {
+      "at": 49.333333333333336,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 49.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 49.666666666666664,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 50,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 21,
+      "chordCount": 2
+    },
+    {
+      "at": 50,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 21,
+      "chordCount": 2
+    },
+    {
+      "at": 50.333333333333336,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 50.666666666666664,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 51,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 51.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 51.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 51.75,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 52,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 52.25,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 52.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 52.666666666666664,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 53,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 22,
+      "chordCount": 2
+    },
+    {
+      "at": 53,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 22,
+      "chordCount": 2
+    },
+    {
+      "at": 53.333333333333336,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 53.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 53.666666666666664,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 54,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 23,
+      "chordCount": 2
+    },
+    {
+      "at": 54,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 23,
+      "chordCount": 2
+    },
+    {
+      "at": 54.333333333333336,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 54.75,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 55,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 55.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 56,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 24,
+      "chordCount": 2
+    },
+    {
+      "at": 56,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 24,
+      "chordCount": 2
+    },
+    {
+      "at": 56.333333333333336,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 56.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 56.666666666666664,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 57,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 25,
+      "chordCount": 2
+    },
+    {
+      "at": 57,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 25,
+      "chordCount": 2
+    },
+    {
+      "at": 57.333333333333336,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 57.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 57.666666666666664,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 58,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 26,
+      "chordCount": 2
+    },
+    {
+      "at": 58,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 26,
+      "chordCount": 2
+    },
+    {
+      "at": 58.333333333333336,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 58.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 58.666666666666664,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 59,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 27,
+      "chordCount": 2
+    },
+    {
+      "at": 59,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 27,
+      "chordCount": 2
+    },
+    {
+      "at": 59.333333333333336,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 59.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 59.666666666666664,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 60,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 28,
+      "chordCount": 2
+    },
+    {
+      "at": 60,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 28,
+      "chordCount": 2
+    },
+    {
+      "at": 60.333333333333336,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 60.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 60.666666666666664,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 61,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 29,
+      "chordCount": 2
+    },
+    {
+      "at": 61,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 29,
+      "chordCount": 2
+    },
+    {
+      "at": 61.333333333333336,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 61.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 61.75,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 62,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 62.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 62.666666666666664,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 30,
+      "chordCount": 2
+    },
+    {
+      "at": 62.666666666666664,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 30,
+      "chordCount": 2
+    },
+    {
+      "at": 63,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 63.25,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 63.666666666666664,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 31,
+      "chordCount": 2
+    },
+    {
+      "at": 63.666666666666664,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 31,
+      "chordCount": 2
+    },
+    {
+      "at": 64,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 64.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 64.66666666666667,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 32,
+      "chordCount": 2
+    },
+    {
+      "at": 64.66666666666667,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 32,
+      "chordCount": 2
+    },
+    {
+      "at": 65,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 65.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 65.66666666666667,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 33,
+      "chordCount": 2
+    },
+    {
+      "at": 65.66666666666667,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 33,
+      "chordCount": 2
+    },
+    {
+      "at": 66,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 66.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 66.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 67,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 34,
+      "chordCount": 2
+    },
+    {
+      "at": 67,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 34,
+      "chordCount": 2
+    },
+    {
+      "at": 67.33333333333333,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 67.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 68,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 35,
+      "chordCount": 2
+    },
+    {
+      "at": 68,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 35,
+      "chordCount": 2
+    },
+    {
+      "at": 68.33333333333333,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 68.5,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 69,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 36,
+      "chordCount": 2
+    },
+    {
+      "at": 69,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 36,
+      "chordCount": 2
+    },
+    {
+      "at": 69.33333333333333,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 69.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 69.66666666666667,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 70,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 37,
+      "chordCount": 2
+    },
+    {
+      "at": 70,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 37,
+      "chordCount": 2
+    },
+    {
+      "at": 70.33333333333333,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 70.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 70.66666666666667,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 71,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 38,
+      "chordCount": 2
+    },
+    {
+      "at": 71,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 38,
+      "chordCount": 2
+    },
+    {
+      "at": 71.33333333333333,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 71.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 72,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 39,
+      "chordCount": 2
+    },
+    {
+      "at": 72,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 39,
+      "chordCount": 2
+    },
+    {
+      "at": 72.33333333333333,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 72.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 73,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 40,
+      "chordCount": 2
+    },
+    {
+      "at": 73,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 40,
+      "chordCount": 2
+    },
+    {
+      "at": 73.33333333333333,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 74,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 41,
+      "chordCount": 2
+    },
+    {
+      "at": 74,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 41,
+      "chordCount": 2
+    },
+    {
+      "at": 74.33333333333333,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 74.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 74.75,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 75,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 75.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 75.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 75.66666666666667,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 76,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 42,
+      "chordCount": 2
+    },
+    {
+      "at": 76,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 42,
+      "chordCount": 2
+    },
+    {
+      "at": 76.33333333333333,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 76.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 76.66666666666667,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 77,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 43,
+      "chordCount": 2
+    },
+    {
+      "at": 77,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 43,
+      "chordCount": 2
+    },
+    {
+      "at": 77.33333333333333,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 77.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 77.75,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 78,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 78.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 44,
+      "chordCount": 2
+    },
+    {
+      "at": 78.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 44,
+      "chordCount": 2
+    },
+    {
+      "at": 79,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 79.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 79.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 80,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 45,
+      "chordCount": 2
+    },
+    {
+      "at": 80,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 45,
+      "chordCount": 2
+    },
+    {
+      "at": 80.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 80.75,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 81,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 81.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 81.66666666666667,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 46,
+      "chordCount": 2
+    },
+    {
+      "at": 81.66666666666667,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 46,
+      "chordCount": 2
+    },
+    {
+      "at": 82,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 82.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 82.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 82.66666666666667,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 83,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 47,
+      "chordCount": 2
+    },
+    {
+      "at": 83,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 47,
+      "chordCount": 2
+    },
+    {
+      "at": 83.33333333333333,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 83.66666666666667,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 84,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 48,
+      "chordCount": 2
+    },
+    {
+      "at": 84,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 48,
+      "chordCount": 2
+    },
+    {
+      "at": 84.33333333333333,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 85,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 49,
+      "chordCount": 2
+    },
+    {
+      "at": 85,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 49,
+      "chordCount": 2
+    },
+    {
+      "at": 85.33333333333333,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 85.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 85.75,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 86,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 86.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 86.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 86.66666666666667,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 87,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 50,
+      "chordCount": 2
+    },
+    {
+      "at": 87,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 50,
+      "chordCount": 2
+    },
+    {
+      "at": 87.33333333333333,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 87.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 87.66666666666667,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 88,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 51,
+      "chordCount": 2
+    },
+    {
+      "at": 88,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 51,
+      "chordCount": 2
+    },
+    {
+      "at": 88.33333333333333,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 88.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 88.75,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 89,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 89.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 89.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 89.66666666666667,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 90,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 52,
+      "chordCount": 2
+    },
+    {
+      "at": 90,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 52,
+      "chordCount": 2
+    },
+    {
+      "at": 90.33333333333333,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 90.66666666666667,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 91,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 53,
+      "chordCount": 2
+    },
+    {
+      "at": 91,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 53,
+      "chordCount": 2
+    },
+    {
+      "at": 91.33333333333333,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 91.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 91.75,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 92,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 92.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 92.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 92.75,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 93,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 93.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 93.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 93.66666666666667,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 94,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 54,
+      "chordCount": 2
+    },
+    {
+      "at": 94,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 54,
+      "chordCount": 2
+    },
+    {
+      "at": 94.33333333333333,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 94.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 94.66666666666667,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 95,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 55,
+      "chordCount": 2
+    },
+    {
+      "at": 95,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 55,
+      "chordCount": 2
+    },
+    {
+      "at": 95.33333333333333,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 95.75,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 96,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 96.25,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 96.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 97,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 56,
+      "chordCount": 2
+    },
+    {
+      "at": 97,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 56,
+      "chordCount": 2
+    },
+    {
+      "at": 97.33333333333333,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 97.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 98,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 57,
+      "chordCount": 2
+    },
+    {
+      "at": 98,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 57,
+      "chordCount": 2
+    },
+    {
+      "at": 98.33333333333333,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 98.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 99,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 58,
+      "chordCount": 2
+    },
+    {
+      "at": 99,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 58,
+      "chordCount": 2
+    },
+    {
+      "at": 99.33333333333333,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 100,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 59,
+      "chordCount": 2
+    },
+    {
+      "at": 100,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 59,
+      "chordCount": 2
+    },
+    {
+      "at": 100.33333333333333,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 100.75,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 101,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 101.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 101.66666666666667,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 60,
+      "chordCount": 2
+    },
+    {
+      "at": 101.66666666666667,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 60,
+      "chordCount": 2
+    },
+    {
+      "at": 102,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 102.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 102.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 102.75,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 103,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 103.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 103.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 104,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 61,
+      "chordCount": 2
+    },
+    {
+      "at": 104,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 61,
+      "chordCount": 2
+    },
+    {
+      "at": 104.33333333333333,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 104.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 105,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 62,
+      "chordCount": 2
+    },
+    {
+      "at": 105,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 62,
+      "chordCount": 2
+    },
+    {
+      "at": 105.33333333333333,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 106,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 63,
+      "chordCount": 2
+    },
+    {
+      "at": 106,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 63,
+      "chordCount": 2
+    },
+    {
+      "at": 106.33333333333333,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 106.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 106.66666666666667,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 107,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 64,
+      "chordCount": 2
+    },
+    {
+      "at": 107,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 64,
+      "chordCount": 2
+    },
+    {
+      "at": 107.33333333333333,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 107.66666666666667,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 108,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 65,
+      "chordCount": 2
+    },
+    {
+      "at": 108,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 65,
+      "chordCount": 2
+    },
+    {
+      "at": 108.33333333333333,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 108.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 109,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 66,
+      "chordCount": 2
+    },
+    {
+      "at": 109,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 66,
+      "chordCount": 2
+    },
+    {
+      "at": 109.33333333333333,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 109.66666666666667,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 110,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 67,
+      "chordCount": 2
+    },
+    {
+      "at": 110,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 67,
+      "chordCount": 2
+    },
+    {
+      "at": 110.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 110.66666666666667,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 111,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 68,
+      "chordCount": 2
+    },
+    {
+      "at": 111,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 68,
+      "chordCount": 2
+    },
+    {
+      "at": 111.66666666666667,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 112,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 69,
+      "chordCount": 2
+    },
+    {
+      "at": 112,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 69,
+      "chordCount": 2
+    },
+    {
+      "at": 112.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 112.66666666666667,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 113,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 70,
+      "chordCount": 2
+    },
+    {
+      "at": 113,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 70,
+      "chordCount": 2
+    },
+    {
+      "at": 113.33333333333333,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 113.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 113.66666666666667,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 114,
+      "lane": 2,
+      "type": "hold",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 115,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 71,
+      "chordCount": 2
+    },
+    {
+      "at": 115,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 71,
+      "chordCount": 2
+    },
+    {
+      "at": 116,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 72,
+      "chordCount": 2
+    },
+    {
+      "at": 116,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 72,
+      "chordCount": 2
+    },
+    {
+      "at": 117,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 73,
+      "chordCount": 2
+    },
+    {
+      "at": 117,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 73,
+      "chordCount": 2
+    },
+    {
+      "at": 117.33333333333333,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 117.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 118,
+      "lane": 1,
+      "type": "slide",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false,
+      "nodes": [
+        {
+          "at": 118,
+          "lane": 1
+        },
+        {
+          "at": 119,
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "at": 118.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "counter",
+      "strong": false
+    },
+    {
+      "at": 119,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 119.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 74,
+      "chordCount": 2
+    },
+    {
+      "at": 119.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 74,
+      "chordCount": 2
+    },
+    {
+      "at": 120,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 120.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 75,
+      "chordCount": 2
+    },
+    {
+      "at": 120.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 75,
+      "chordCount": 2
+    },
+    {
+      "at": 121,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 121.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 121.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 122,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 76,
+      "chordCount": 2
+    },
+    {
+      "at": 122,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 76,
+      "chordCount": 2
+    },
+    {
+      "at": 122.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 123,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 77,
+      "chordCount": 2
+    },
+    {
+      "at": 123,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 77,
+      "chordCount": 2
+    },
+    {
+      "at": 124,
+      "lane": 1,
+      "type": "hold",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 125,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 78,
+      "chordCount": 2
+    },
+    {
+      "at": 125,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 78,
+      "chordCount": 2
+    },
+    {
+      "at": 125.33333333333333,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 125.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 126,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 79,
+      "chordCount": 2
+    },
+    {
+      "at": 126,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 79,
+      "chordCount": 2
+    },
+    {
+      "at": 127,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 80,
+      "chordCount": 2
+    },
+    {
+      "at": 127,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 80,
+      "chordCount": 2
+    },
+    {
+      "at": 127.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 127.75,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 128,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 128.25,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 128.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 129,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 81,
+      "chordCount": 2
+    },
+    {
+      "at": 129,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 81,
+      "chordCount": 2
+    },
+    {
+      "at": 129.33333333333334,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 129.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 130,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 82,
+      "chordCount": 2
+    },
+    {
+      "at": 130,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 82,
+      "chordCount": 2
+    },
+    {
+      "at": 130.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 131,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 131.25,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 131.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 132,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 83,
+      "chordCount": 2
+    },
+    {
+      "at": 132,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 83,
+      "chordCount": 2
+    },
+    {
+      "at": 132.33333333333334,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 132.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 133,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 84,
+      "chordCount": 2
+    },
+    {
+      "at": 133,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 84,
+      "chordCount": 2
+    },
+    {
+      "at": 133.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 133.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 134,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 85,
+      "chordCount": 2
+    },
+    {
+      "at": 134,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 85,
+      "chordCount": 2
+    },
+    {
+      "at": 134.33333333333334,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 135,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 135.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 136,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 86,
+      "chordCount": 2
+    },
+    {
+      "at": 136,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 86,
+      "chordCount": 2
+    },
+    {
+      "at": 136.33333333333334,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 136.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 137,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 137.25,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 137.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 138,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 87,
+      "chordCount": 2
+    },
+    {
+      "at": 138,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 87,
+      "chordCount": 2
+    },
+    {
+      "at": 138.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 139,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 88,
+      "chordCount": 2
+    },
+    {
+      "at": 139,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 88,
+      "chordCount": 2
+    },
+    {
+      "at": 139.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 139.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 140,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 140.25,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 140.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 140.75,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 141,
+      "lane": 3,
+      "type": "hold",
+      "duration": 1,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 141.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "counter",
+      "strong": false
+    },
+    {
+      "at": 142,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 89,
+      "chordCount": 2
+    },
+    {
+      "at": 142,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 89,
+      "chordCount": 2
+    },
+    {
+      "at": 142.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 143,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 90,
+      "chordCount": 2
+    },
+    {
+      "at": 143,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 90,
+      "chordCount": 2
+    },
+    {
+      "at": 143.5,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 144,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 91,
+      "chordCount": 2
+    },
+    {
+      "at": 144,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 91,
+      "chordCount": 2
+    },
+    {
+      "at": 144.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "pulse",
+      "strong": false
+    },
+    {
+      "at": 145,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 145.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 92,
+      "chordCount": 2
+    },
+    {
+      "at": 145.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 92,
+      "chordCount": 2
+    },
+    {
+      "at": 146,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 146.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 146.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 146.75,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 147,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 147.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 147.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 147.75,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 148,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 148.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 149,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 149.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 150,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 150.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 150.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 150.75,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 151,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 151.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 151.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 151.75,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "fill",
+      "strong": false
+    },
+    {
+      "at": 152,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 152.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 152.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 152.75,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 153,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 153.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 153.5,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 153.66666666666666,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 154,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 93,
+      "chordCount": 2
+    },
+    {
+      "at": 154,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 93,
+      "chordCount": 2
+    },
+    {
+      "at": 154.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 154.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 155,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 94,
+      "chordCount": 2
+    },
+    {
+      "at": 155,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 94,
+      "chordCount": 2
+    },
+    {
+      "at": 155.33333333333334,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 155.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 155.75,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 156,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 156.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 156.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 156.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 157,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 95,
+      "chordCount": 2
+    },
+    {
+      "at": 157,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 95,
+      "chordCount": 2
+    },
+    {
+      "at": 157.33333333333334,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 157.75,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 158,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 158.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 158.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 158.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 159,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 96,
+      "chordCount": 2
+    },
+    {
+      "at": 159,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 96,
+      "chordCount": 2
+    },
+    {
+      "at": 159.33333333333334,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 159.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 159.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 160,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 97,
+      "chordCount": 2
+    },
+    {
+      "at": 160,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 97,
+      "chordCount": 2
+    },
+    {
+      "at": 160.33333333333334,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 160.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 161,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 98,
+      "chordCount": 2
+    },
+    {
+      "at": 161,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 98,
+      "chordCount": 2
+    },
+    {
+      "at": 161.33333333333334,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 161.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 161.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 162,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 99,
+      "chordCount": 2
+    },
+    {
+      "at": 162,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 99,
+      "chordCount": 2
+    },
+    {
+      "at": 162.33333333333334,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 162.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 162.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 163,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 100,
+      "chordCount": 2
+    },
+    {
+      "at": 163,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 100,
+      "chordCount": 2
+    },
+    {
+      "at": 163.33333333333334,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 163.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 163.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 164,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 101,
+      "chordCount": 2
+    },
+    {
+      "at": 164,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 101,
+      "chordCount": 2
+    },
+    {
+      "at": 164.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 164.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 164.66666666666666,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 165,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 102,
+      "chordCount": 2
+    },
+    {
+      "at": 165,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 102,
+      "chordCount": 2
+    },
+    {
+      "at": 165.33333333333334,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 165.66666666666666,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 166,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 103,
+      "chordCount": 2
+    },
+    {
+      "at": 166,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 103,
+      "chordCount": 2
+    },
+    {
+      "at": 166.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 166.75,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 167,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 167.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 167.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 167.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 168,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 104,
+      "chordCount": 2
+    },
+    {
+      "at": 168,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 104,
+      "chordCount": 2
+    },
+    {
+      "at": 168.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 168.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 168.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 169,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 105,
+      "chordCount": 2
+    },
+    {
+      "at": 169,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 105,
+      "chordCount": 2
+    },
+    {
+      "at": 169.33333333333334,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 169.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 169.66666666666666,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 170,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 106,
+      "chordCount": 2
+    },
+    {
+      "at": 170,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 106,
+      "chordCount": 2
+    },
+    {
+      "at": 170.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 170.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 170.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 171,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 107,
+      "chordCount": 2
+    },
+    {
+      "at": 171,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 107,
+      "chordCount": 2
+    },
+    {
+      "at": 171.33333333333334,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 171.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 171.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 172,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 108,
+      "chordCount": 2
+    },
+    {
+      "at": 172,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 108,
+      "chordCount": 2
+    },
+    {
+      "at": 172.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 172.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 172.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 173,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 109,
+      "chordCount": 2
+    },
+    {
+      "at": 173,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 109,
+      "chordCount": 2
+    },
+    {
+      "at": 173.33333333333334,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 173.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 173.75,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 174,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 174.25,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 174.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 175,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 110,
+      "chordCount": 2
+    },
+    {
+      "at": 175,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 110,
+      "chordCount": 2
+    },
+    {
+      "at": 175.33333333333334,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 175.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 175.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 176,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 111,
+      "chordCount": 2
+    },
+    {
+      "at": 176,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 111,
+      "chordCount": 2
+    },
+    {
+      "at": 176.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 176.75,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 177,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 177.25,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 177.5,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 177.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 178,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 112,
+      "chordCount": 2
+    },
+    {
+      "at": 178,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 112,
+      "chordCount": 2
+    },
+    {
+      "at": 178.33333333333334,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 178.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 178.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 179,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 113,
+      "chordCount": 2
+    },
+    {
+      "at": 179,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 113,
+      "chordCount": 2
+    },
+    {
+      "at": 179.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 179.66666666666666,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 180,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 114,
+      "chordCount": 2
+    },
+    {
+      "at": 180,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 114,
+      "chordCount": 2
+    },
+    {
+      "at": 180.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 180.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 181,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 115,
+      "chordCount": 2
+    },
+    {
+      "at": 181,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 115,
+      "chordCount": 2
+    },
+    {
+      "at": 181.33333333333334,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 181.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 181.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 182,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 116,
+      "chordCount": 2
+    },
+    {
+      "at": 182,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 116,
+      "chordCount": 2
+    },
+    {
+      "at": 182.33333333333334,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 182.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 182.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 183,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 117,
+      "chordCount": 2
+    },
+    {
+      "at": 183,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 117,
+      "chordCount": 2
+    },
+    {
+      "at": 183.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 183.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 183.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 184,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 118,
+      "chordCount": 2
+    },
+    {
+      "at": 184,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 118,
+      "chordCount": 2
+    },
+    {
+      "at": 184.33333333333334,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 184.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 184.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 185,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 119,
+      "chordCount": 2
+    },
+    {
+      "at": 185,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 119,
+      "chordCount": 2
+    },
+    {
+      "at": 185.33333333333334,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 185.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 185.75,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 186,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 186.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 186.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 186.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 187,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 120,
+      "chordCount": 2
+    },
+    {
+      "at": 187,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 120,
+      "chordCount": 2
+    },
+    {
+      "at": 187.33333333333334,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 187.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 187.75,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 188,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 188.33333333333334,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 121,
+      "chordCount": 2
+    },
+    {
+      "at": 188.33333333333334,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 121,
+      "chordCount": 2
+    },
+    {
+      "at": 188.66666666666666,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 189,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 189.25,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 189.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 189.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 190,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 122,
+      "chordCount": 2
+    },
+    {
+      "at": 190,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 122,
+      "chordCount": 2
+    },
+    {
+      "at": 190.33333333333334,
+      "lane": 1,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 190.5,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 190.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 191,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 123,
+      "chordCount": 2
+    },
+    {
+      "at": 191,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 123,
+      "chordCount": 2
+    },
+    {
+      "at": 191.33333333333334,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 191.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 191.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 192,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 124,
+      "chordCount": 2
+    },
+    {
+      "at": 192,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 124,
+      "chordCount": 2
+    },
+    {
+      "at": 192.33333333333334,
+      "lane": 2,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 192.5,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 192.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 193,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 125,
+      "chordCount": 2
+    },
+    {
+      "at": 193,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 125,
+      "chordCount": 2
+    },
+    {
+      "at": 193.33333333333334,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 193.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 194,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 126,
+      "chordCount": 2
+    },
+    {
+      "at": 194,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 126,
+      "chordCount": 2
+    },
+    {
+      "at": 194.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 194.5,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 194.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 195,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 127,
+      "chordCount": 2
+    },
+    {
+      "at": 195,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 127,
+      "chordCount": 2
+    },
+    {
+      "at": 195.33333333333334,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 195.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 195.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 196,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 128,
+      "chordCount": 2
+    },
+    {
+      "at": 196,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 128,
+      "chordCount": 2
+    },
+    {
+      "at": 196.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 196.5,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 196.66666666666666,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 197,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 129,
+      "chordCount": 2
+    },
+    {
+      "at": 197,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 129,
+      "chordCount": 2
+    },
+    {
+      "at": 197.33333333333334,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 197.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 197.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 198,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 130,
+      "chordCount": 2
+    },
+    {
+      "at": 198,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 130,
+      "chordCount": 2
+    },
+    {
+      "at": 198.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 198.66666666666666,
+      "lane": 3,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 199,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 131,
+      "chordCount": 2
+    },
+    {
+      "at": 199,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 131,
+      "chordCount": 2
+    },
+    {
+      "at": 199.33333333333334,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 199.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 199.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 200,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 132,
+      "chordCount": 2
+    },
+    {
+      "at": 200,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 132,
+      "chordCount": 2
+    },
+    {
+      "at": 200.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 200.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 200.66666666666666,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 201,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 133,
+      "chordCount": 2
+    },
+    {
+      "at": 201,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 133,
+      "chordCount": 2
+    },
+    {
+      "at": 201.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 201.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 201.75,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 202,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 202.25,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 202.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 202.66666666666666,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 203,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 134,
+      "chordCount": 2
+    },
+    {
+      "at": 203,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 134,
+      "chordCount": 2
+    },
+    {
+      "at": 203.33333333333334,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 203.5,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 203.66666666666666,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 204,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 135,
+      "chordCount": 2
+    },
+    {
+      "at": 204,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 135,
+      "chordCount": 2
+    },
+    {
+      "at": 204.33333333333334,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 204.5,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 204.66666666666666,
+      "lane": 0,
+      "type": "flick",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 205,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 136,
+      "chordCount": 2
+    },
+    {
+      "at": 205,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 136,
+      "chordCount": 2
+    },
+    {
+      "at": 205.33333333333334,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 205.66666666666666,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "stream",
+      "strong": false
+    },
+    {
+      "at": 206,
+      "lane": 1,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 137,
+      "chordCount": 2
+    },
+    {
+      "at": 206,
+      "lane": 2,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 137,
+      "chordCount": 2
+    },
+    {
+      "at": 207,
+      "lane": 0,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 138,
+      "chordCount": 2
+    },
+    {
+      "at": 207,
+      "lane": 3,
+      "type": "tap",
+      "duration": 0,
+      "pattern": "chord",
+      "strong": false,
+      "chordId": 138,
+      "chordCount": 2
+    }
+  ],
+  "report": {
+    "avgNpsRange": {
+      "value": 7.5724225770691325,
+      "inRange": true
+    },
+    "chordMomentRatioPctRange": {
+      "value": 23.389830508474578,
+      "inRange": true
+    },
+    "holdOnsetRatioPctRange": {
+      "value": 1.3736263736263736,
+      "inRange": false
+    },
+    "holdsWithCounterTapPctMin": {
+      "value": 60,
+      "inRange": true
+    },
+    "flickOnsetRatioPctRange": {
+      "value": 10.164835164835164,
+      "inRange": true
+    },
+    "density": {
+      "seconds": 96.13832199546485,
+      "min": 700,
+      "max": 865,
+      "preferredMin": 700,
+      "preferred": 783,
+      "count": 728,
+      "nps": 7.5724225770691325,
+      "shortfall": 0,
+      "excess": 0,
+      "preferredShortfall": 0,
+      "inRange": true
+    }
+  },
+  "load": [
+    364,
+    364
+  ],
+  "patterns": {
+    "chord": 276,
+    "pulse": 24,
+    "counter": 6,
+    "stream": 410,
+    "fill": 12
+  }
+}

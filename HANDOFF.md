@@ -687,3 +687,38 @@
   - `hard/short`：`520` 音符、`5.78 NPS`、`91` 双押（`21.2%`）、`32` 长条（`6.2%`，另手陪打 `18/32` 共 `19` 单点）、`57` Flick（`11.0%`）、`fills=52`、`offGrid=0`、`sameHandJacks=0`、`sameHandChords=0`、`sameHandHoldConflicts=0`、`maxSameLaneStreak=2`、`trill16Steps=28`、`L/R=47.7%/52.3%`。
   - 全部通过：`npm.cmd run build`（`346 ms`）、`verify_chart.mjs`（`CHART_ASSERT_OK`）、`verify_stems.py`、`verify_overrides.py`（`OVERRIDES_OK`）、`verify_judgement.mjs`（18/18 `JUDGEMENT_OK`）、`verify_flick.mjs`（双端 `5/5 Perfect`）、`verify_hit_bank.mjs`（`flickRms=0.0639 > perfectRms=0.0284`）、`verify_mix.mjs`（`clipped=0, relativeDifferenceDb=-2.10 dB`）、`verify_tuning.mjs`（`bgm: 50, sfx: 100`）、`verify_sync.mjs`（`median=2ms`）、`check.mjs`（`CHECK_OK`）。
   - 企鹅模型 SHA256 未改：`FCFFA851E721DC998CE23D7E8192D1B85CD7791A0598819B664BA4274F0B6EA2`。
+
+## 2026-12-27 云端接力 · 11 首配置和本地转谱
+
+基于 origin/main 0ef1e4a，工作分支 dot/catalog-v1。原 dot/overnight-20261227 的三个提交保留于原分支并备份到仓库外 m1-safe，已择取至 882cb23、fc08492、94ef8cb。f3a1155、46971b7 引入曲库和独立成绩，c11b4ee、1eca667 加入拍格、人体工学与实际秒数密度统计。未改 public/、默认谱、主角、判定窗或混音。
+
+| 曲目 | 二创作者 | 本轮实况 |
+|---|---|---|
+| AIZO | 未另填 | 仓库原版可玩，清单 227.23 s → SHORT 95 s，197.4 BPM，首拍 0.2886 s，263 / 520 键，HARD 5.47 NPS，低于新曲下界 180 键，保留原谱 |
+| 520AM | xaio123hu | 未就绪 |
+| 酒鬼女神的酒诡 | 死颅A | 未就绪 |
+| That Girl | 星辰梦奈酱Neko | 未就绪 |
+| 如果可以 | 葬原雪莲 | 未就绪 |
+| 雨爱 | 梓月-ZiYue | 未就绪 |
+| All My People | Common_Cause_Failure | 未就绪 |
+| 东南苦行山 | Common_Cause_Failure | 未就绪 |
+| 心似烟火 | Common_Cause_Failure | 未就绪 |
+| 朋友的酒 | Common_Cause_Failure | 未就绪 |
+| ライトダンス (Light Dance) 司凤版 | skeleton7382 | 未就绪，预留 light-dance.mp3 |
+
+十首新增曲目未收到可读取的用户原件，均未剪辑、测响度、分轨或制谱，无替代音频。AIZO 未重测响度。下一轮先选一首已核实来源的文件，实测首拍与速度，核对满一分钟后首段副歌结束的自然收拍，淡出并测量约 -14 LUFS，记前后时长，再检查可用的本地分轨环境。Light Dance 重点保留律动及副歌爆发。
+
+- 浏览器 Worker 采用 22050 Hz 单声道三频段能量变化、自相关和固定拍格。可信鼓强度与音高可经 arrange 的 features 输入，目前浏览器混音不提供分轨鼓强度或音高，楼梯与短纵连只在合成特征测试中验证。能量段不用于决定正式剪辑。
+- HARD 以实际时长计，90–100 s 取 700–900 与 7–9 NPS 交集。慢速 ≤115、快速 ≥155 BPM 及每秒 1.5 次强鼓为本轮选定的可调启发式。95 s 合成稀疏 / 密集分别为 223 / 774 键，前者差 477 键不补齐。160 / 180 / 210 BPM 强鼓输入为 853 / 853 / 852 键。五种合成配置、90 次随机稀疏瞬态和四档点击节拍通过。测试未使用缺失歌曲。
+- npm run build、verify_chart、test_catalog、test_chart_engine、test_density 通过。GLB 源和构建 SHA-256 均为 FCFFA851E721DC998CE23D7E8192D1B85CD7791A0598819B664BA4274F0B6EA2。构建仍提示 GLTFLoader 大块。曲库报告用 node scripts/catalog_report.mjs 重建。
+- Linux Chromium 158 / SwiftShader，临时 Playwright 启动配置 deviceScaleFactor=0.25，生产预览 127.0.0.1:5188。最终构建 verify_custom_song、verify_song_routes 均退出 0。20 秒 120 BPM 点击 WAV，简单 30 键、高难 48 键，受控时钟调用原判定准打各 100 万、随机 34177 / 65680。错误文件、上传、暂停回首页、成绩隔离、切回 AIZO 验证通过。普通首页真实文件选择器、classic=1 和 classic=1&vrm=1 均进入 fight，未见 pageerror。密度修改前的同一分支另跑 verify_judgement，18 组通过。
+- 尚未验证 Windows Edge、真机触控或实时帧率。上轮旧基线 check、verify_response、verify_flick、verify_sync 在软件渲染中有失败，未在本轮排除；visibility 和 fever 未完成。缺少 soundfile、librosa、torch、demucs 与 artifacts/demucs-short，未跑 verify_stems 和 verify_overrides。没有下载外部歌曲或模型。因素材和验证不完整且上轮 GitHub HTTPS 无写凭据，没有推送、合并或部署。
+
+## 2026-12-27 第三轮 · 本地导入、对照回归与聚合研究
+
+- dot/catalog-v1；5b10a54 增加 FFmpeg 本地扫描及响度处理，7a29633 增加批量导入及注册，cf7f782 补充参考资料和自身 4K 统计。操作见 tools/INGEST.md。未改 public/，正式 catalog-ready.json 为空，11 首中仍只有原版 AIZO 可用，十首新增原件未收到。未推送、合并或部署。
+- 实际验收使用临时目录中的 120 BPM 非音乐噪声脉冲。72.00 s / −16.65 LUFS → 65.00 s / −14.27 LUFS / −3.89 dBTP，首拍 0，淡出 1.5 s。原件未变。HARD 262 键、4.03 NPS、左 132 / 右 130，低于目标 193 键，未补音。未确认、覆盖 AIZO、结束过早及缺失原件都被拒绝。另一种宽带脉冲成品 −14.79 LUFS 超出 ±0.6 容差被拒绝。以上数字与实际歌曲无关。
+- MASTER_OK、INGEST_OK、CHART_ENGINE_OK、DENSITY_OK、CATALOG_OK、CHART_ASSERT_OK；npm run build 成功，GLTFLoader 大块提示仍在。企鹅 public 与 dist 哈希一致，fcffa851e721dc998ce23d7e8192d1b85cd7791a0598819b664ba4274f0b6ea2。
+- 主线 0ef1e4a 与本轮开工时 840e312 各自构建，使用相同 Chromium 158 / SwiftShader、DPR 0.25、5188 预览、串行跑原 verify_sync 和 verify_flick。两端同步有效样本均为 0，999 是无样本占位。主线 27 个迟到输入为 61–2689 ms，工作分支 26 个为 56–1236 ms。手机 Flick 两端前五个均未达预期，后续桌面断言未执行。脚本实际派发前就已观察到迟到；无法归因于此次改动，也不能据此排除其他问题。未改判定、输入或音效。云端本地日志位于 artifacts/round3/。需要硬件加速 Edge 重新测量。
+- 公开参考仅使用标题、难度及汇总表，详见 tools/CHART_STYLE.md 第六节。元数据 API 返回 403。没有获取第三方游戏时轨序列或音频，没有断言实际鼓点与人声对齐。未做 Demucs 分轨。下一步等首份可访问原件，先核对段落及固定拍速，再入库试听。
+- INGEST_UI_OK：隔离生产预览中选曲、简单 120 / 高难 262 键、实际音频时钟启动及恢复 AIZO 均通过。
