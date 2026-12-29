@@ -161,7 +161,7 @@ export function mountCast(parent,penguin,blade,grip,penguinMixer=null){
    btn.dataset.actor=c.id
    btn.setAttribute('aria-label',c.label)
    btn.style.setProperty('--tone','#'+c.color.toString(16).padStart(6,'0'))
-   btn.innerHTML='<img alt="" src="/portraits/'+c.id+'.webp">'
+   btn.innerHTML='<img alt="" src="'+(import.meta.env.BASE_URL||'./')+'portraits/'+c.id+'.webp">'
    btn.onclick=()=>choose(c)
    picker.append(btn)
  }
