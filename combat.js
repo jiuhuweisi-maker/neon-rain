@@ -535,26 +535,26 @@ export function bindRig(model, mixer, rigid = false, actorId = '', animations = 
       // --- ROCKET (70 bones, 0 clips): FULL PROCEDURAL SKELETAL RIGGING + FINGER SWORD GRIP ---
       if (actorId === 'rocket') {
         restoreRest()
-        const breath = Math.sin(phase) * k
+        const breath = (playing ? Math.sin(phase) : .09*Math.sin(elapsed*1.6)) * k
         const runCycle = playing ? Math.sin(phase * 2.0) * k : 0
         const runCos = playing ? Math.cos(phase * 2.0) * k : 0
 
         // Spine & breathing & combat lean/bank
         turnBoneActor(bones.spine, modelInvQuat, AXIS_X, (playing ? 0.14 : 0.04) + 0.04 * breath + 0.16 * energy * k)
         turnBoneActor(bones.spine, modelInvQuat, AXIS_Z, bank * 0.22 * k)
-        turnBoneActor(bones.spine1, modelInvQuat, AXIS_Y, (side * 0.24 * energy + 0.06 * Math.sin(phase * 0.5)) * k)
+        turnBoneActor(bones.spine1, modelInvQuat, AXIS_Y, (side * 0.24 * energy + (playing ? 0.06 * Math.sin(phase * 0.5) : 0)) * k)
         turnBoneActor(bones.spine1, modelInvQuat, AXIS_X, (miss ? 0.22 * missFade : 0.04 * breath - 0.14 * lift * k + 0.18 * chop * k))
 
         // Head & mouth: chill/laid-back nod & occasional expression
         turnBoneActor(bones.neck, modelInvQuat, AXIS_X, 0.06 * breath)
         turnBoneActor(bones.head, modelInvQuat, AXIS_X, (miss ? 0.34 * missFade : 0.11 * breath - 0.08 * energy) * k)
-        turnBoneActor(bones.head, modelInvQuat, AXIS_Y, (state === 'select' ? 0.14 * Math.sin(elapsed * 1.1) : -side * 0.12 * energy) * k)
+        turnBoneActor(bones.head, modelInvQuat, AXIS_Y, (state === 'select' ? 0 : -side * 0.12 * energy) * k)
         turnBoneActor(bones.head, modelInvQuat, AXIS_Z, (state === 'select' ? 0.07 * Math.cos(elapsed * 0.9) : -bank * 0.14) * k)
         if (bones.mouth) bones.mouth.rotateX(Math.max(0, (state === 'chorus' ? 0.18 : 0.10) * energy * k))
 
         // 3-segment cascading tail wag!
         bones.tails.forEach((tb, i) => {
-          const wave = Math.sin(phase * 1.4 - i * 0.65) * (playing ? 0.36 : 0.24) * k
+          const wave = Math.sin(phase * 1.4 - i * 0.65) * (playing ? 0.36 : 0.08) * k
           turnBoneActor(tb, modelInvQuat, AXIS_Y, wave + bank * 0.18 * k)
           turnBoneActor(tb, modelInvQuat, AXIS_X, (0.14 + 0.08 * Math.cos(phase - i * 0.5)) * k)
         })
@@ -819,7 +819,7 @@ export function bindRig(model, mixer, rigid = false, actorId = '', animations = 
   }
 }
 
-// Katana geometry calibration: rain.glb's katana was modeled along diagonal axis
+// Katana geometry calibration: katana.glb was modeled along diagonal axis
 // (-0.9163, -0.3519, +0.1912) with grip at (-0.405, 0.82, 0.27). Precompute Q_align
 // once to normalize it to standard weapon space (+Y = blade tip, +Z = cutting edge).
 function computeBladeAlignQuat(grip, tip) {

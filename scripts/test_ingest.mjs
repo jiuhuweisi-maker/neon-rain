@@ -10,7 +10,7 @@ const repo=resolve(import.meta.dirname,'..')
 mkdirSync(join(root,'tools'))
 // Copy only the CLI and its code dependencies to a throwaway catalog.
 for(const path of ['package.json','song-catalog.js','score.js','audio.js','drums.js','hit-bank.js',
-    'beat-grid.js','chart-engine.js','density.js','tools/ingest.mjs','tools/chart-summary.mjs','tools/local-audio.mjs','tools/chart_rules.json'])
+    'beat-grid.js','chart-engine.js','upload-chart.js','music-track.js','attack-weights.json','density.js','tools/ingest.mjs','tools/chart-summary.mjs','tools/local-audio.mjs','tools/chart_rules.json'])
   cpSync(join(repo,path),join(root,path))
 const read=path=>JSON.parse(readFileSync(join(root,path)))
 const write=(path,data)=>writeFileSync(join(root,path),JSON.stringify(data))

@@ -9,7 +9,7 @@ from scipy.signal import butter, sosfiltfilt
 
 ROOT = Path(__file__).resolve().parents[1]
 WAV_PATH = ROOT / "artifacts" / "tmp" / "aizo_mono.wav"
-OUT_CHARTS = ROOT / "public" / "audio" / "aizo-charts.json"
+OUT_CHARTS = ROOT / "artifacts" / "aizo-charts.json"
 OUT_REPORT = ROOT / "artifacts" / "aizo-chart-report.json"
 
 KEYS = ["D", "F", "J", "K"]

@@ -1,8 +1,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { noteZ, spawnDepth } from './approach.js'
 import * as T from 'three'
-import { scene, ronin, blade, grip } from './world.js'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { scene, ronin } from './world.js'
 import { floorKit, LANE_X, LANE_COLORS } from './line-kit.js'
 import { slideLaneAt, approachTimeMs, beat as defaultBeatSec } from './score.js'
 
@@ -275,12 +274,12 @@ export function track() {
   const stripGeo = new T.PlaneGeometry(0.92, 24)
   // Refined slim luminous judge rings so the protagonist standing on JUDGE_Z
   // remains clearly visible instead of being buried under thick opaque rings.
-  const ringGeo = new T.RingGeometry(.415,.468,36).rotateX(-Math.PI/2)
+  const ringGeo = new T.RingGeometry(.422,.452,48).rotateX(-Math.PI/2)
   const stride = ringGeo.attributes.position.count
   const rings = mergeGeometries(LANE_X.map(x=>ringGeo.clone().translate(x,0,0)))
   const rgba = new T.BufferAttribute(new Float32Array(4*stride*4),4).setUsage(T.DynamicDrawUsage)
   rings.setAttribute('color',rgba)
-  const ringMat = new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending})
+  const ringMat = new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:true,blending:T.AdditiveBlending})
   mesh(root,rings,ringMat,0,.052,judgeZ).renderOrder=14
   const approachGeo = new T.RingGeometry(0.425, 0.468, 32)
   const beamGeo = new T.PlaneGeometry(0.86, 13.5)
@@ -289,8 +288,8 @@ export function track() {
   const judgeBarMat = new T.MeshBasicMaterial({
     map: judgeLineTex,
     transparent: true,
-    opacity: 0.88,
-    depthTest: false,
+    opacity: 0.82,
+    depthTest: true,
     depthWrite: false,
     blending: T.AdditiveBlending
   })
@@ -299,9 +298,9 @@ export function track() {
   judgeBar.renderOrder = 14
   const judgeHaloMat = new T.MeshBasicMaterial({
     color: 0x38bdf8, transparent: true, opacity: 0.22,
-    depthTest: false, depthWrite: false, blending: T.AdditiveBlending
+    depthTest: true, depthWrite: false, blending: T.AdditiveBlending
   })
-  const judgeHalo = mesh(root, new T.PlaneGeometry(4.48, 0.22), judgeHaloMat, 0, 0.049, judgeZ)
+  const judgeHalo = mesh(root, new T.PlaneGeometry(4.48, 0.12), judgeHaloMat, 0, 0.049, judgeZ)
   judgeHalo.rotation.x = -Math.PI / 2
   judgeHalo.renderOrder = 13
 
@@ -311,6 +310,7 @@ export function track() {
 
     // 按下/命中/错轨地面光板
     const padMat = basic(col, 0)
+    padMat.map=beamTex
     const pad = mesh(root, new T.PlaneGeometry(0.94, 3.6), padMat, x, 0.044, judgeZ - 1.55)
     pad.rotation.x = -Math.PI / 2
     pad.renderOrder = 2
@@ -328,6 +328,8 @@ export function track() {
     })
     const beam = mesh(root, beamGeo, bMat, x, 0.056, judgeZ - 6.75)
     beam.rotation.x = -Math.PI / 2
+    bMat.depthTest = true
+    bMat.forceSinglePass = true
     beam.renderOrder = 13
     beamMats.push(bMat)
 
@@ -338,7 +340,7 @@ export function track() {
     guides.push(guideMat)
 
     const aMat = basic(col, 0)
-    aMat.depthTest = false
+    aMat.depthTest = true
     aMat.depthWrite = false
     const ar = mesh(root, approachGeo, aMat, x, 0.068, judgeZ)
     ar.rotation.x = -Math.PI / 2
@@ -481,7 +483,8 @@ export function track() {
   // 复用实例化受击碎片与 3D 弧光
   const shards = new T.InstancedMesh(new T.OctahedronGeometry(1), noteMat(0xffffff), 88)
   shards.frustumCulled = false
-  shards.renderOrder = 23
+  shards.renderOrder = 15
+  shards.material.blending=T.AdditiveBlending
   root.add(shards)
 
   function pushQuad(segIdx, x0, z0, x1, z1, halfW, y, c0, c1) {
@@ -511,13 +514,22 @@ export function track() {
   }
 
   // Below the targets, expanding towards the player only.
-  const arcGeo=new T.RingGeometry(.88,1,32,1,0,Math.PI)
+  // Tapered blade crescent, shared by all lanes. Keep its tips clear of falling notes.
+  const arcGeo=new T.BufferGeometry(),verts=[],indices=[]
+  for(let j=0;j<=24;j++){
+    const u=j/24,x=2*u-1,y=1-x*x
+    verts.push(x,y,0,x,y-.23*Math.sin(Math.PI*u),0)
+    const k=j*2
+    if(j)indices.push(k-2,k-1,k,k,k-1,k+1)
+  }
+  arcGeo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+  arcGeo.setIndex(indices)
   const impacts=LANE_X.map(x=>{
     const arc=mesh(root,arcGeo,noteMat(0xffffff,.82),x,.085,judgeZ+.04)
-    arc.rotation.x=Math.PI/2
+    arc.rotation.x=.94
     arc.material.side=T.DoubleSide
     arc.material.forceSinglePass=true
-    arc.renderOrder=22
+    arc.renderOrder=15
     return arc
   })
   const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve}={}, fever=0,palette=[0x38bdf8,0xf43f5e],phase=0, trackAlpha=1) => {
@@ -574,13 +586,16 @@ export function track() {
             const t=1-fb.hit
             beamHex=heavy?0xff529d:flick?0xffbb43:LANE_COLORS[i]
             arc.visible=fb.hit>.12
-            arc.scale.set((.24+t*.6)*(heavy?1.44:1),.12+t*(flick?1.05:.58),1)
+            arc.rotation.set(flick ? .22 : .30,0,(i%2?1:-1)*(flick ? 1.04 : heavy ? .12 : .38))
+            arc.position.y=.12+(flick ? .35*t : .05)
+            arc.position.z=judgeZ+.30+.24*t
+            arc.scale.set((.34+t*.46)*(heavy?1.26:1),.27+t*(flick ? .38 : .36),1)
             arc.material.color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff),fb.hit*.7)
             arc.material.opacity=fb.hit*(heavy||flick?.94:.6)
             beamOp=Math.max(beamOp,fb.hit*(heavy||flick?.9:.7))
           }
           pads[i].color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff), fb.hit * 0.55)
-          pads[i].opacity = fb.hit * 0.36
+          pads[i].opacity = fb.hit * 0.10
           beamOp = Math.max(beamOp, fb.hit * 0.68)
         } else if (fb.press > 0 || held) {
           pads[i].color.setHex(LANE_COLORS[i]); pads[i].opacity = Math.max(fb.press * 0.18, held ? 0.16 : 0)
@@ -590,7 +605,7 @@ export function track() {
         }
       }
       beamMats[i].color.setHex(beamHex)
-      beamMats[i].opacity = beamOp * 0.78
+      beamMats[i].opacity = beamOp * 0.51
       beamMats[i].visible = beamOp>.001
       pads[i].visible = pads[i].opacity>.001
       guides[i].visible = false
@@ -608,7 +623,7 @@ export function track() {
     rgba.needsUpdate=true
     // Crisp judge-line energy pulse on PERFECT / Chord / Flick hits
     judgeHaloMat.color.setHex(peakKind === 'flick' ? 0xf5b961 : peakKind === 'chord' ? 0xfb7185 : combo >= 20 ? 0xe0f2fe : 0x38bdf8)
-    judgeHaloMat.opacity = Math.min(0.68, 0.18 + 0.14 * power + 0.38 * peakHit) * fade
+    judgeHaloMat.opacity = Math.min(0.38, 0.06 + 0.08 * power + 0.23 * peakHit) * fade
     judgeHalo.scale.set(1, 1 + 0.65 * peakHit, 1)
 
     const approachSec = approachTimeMs(noteSpeed) / 1000
@@ -800,13 +815,13 @@ export function track() {
       const n = _nearest[i]
       if (!n || n.holding) continue
       const remSec = (n.at - b) * bSec
-      const ringWin = n.tutorial ? approachSec : Math.min(approachSec, 0.52)
+      const ringWin = n.tutorial ? approachSec : Math.min(approachSec, 0.32)
       if (remSec > ringWin || remSec < -0.15) continue
       const p = Math.max(0, Math.min(1, 1 - remSec / ringWin))
       approachRings[i].visible = true
-      approachRings[i].scale.setScalar(Math.max(0.76, 2.1 - 1.15 * p))
+      approachRings[i].scale.setScalar(Math.max(0.76, 1.35 - .4 * p))
       approachMats[i].color.setHex(n.type === 'flick' ? FLICK_AMBER : n.type === 'slide' ? 0xec4899 : n.chordCount >= 2 ? 0xf5b961 : TAP_CYAN)
-      approachMats[i].opacity = Math.min(0.76, 0.16 + 0.56 * p)
+      approachMats[i].opacity = Math.min(0.52, 0.04 + 0.46 * p)
       if (n.tutorial) {
         guides[i].visible=true
         guides[i].color.setHex(LANE_COLORS[i])
@@ -828,10 +843,10 @@ export function track() {
       for (let j=0;j<chips;j++) {
         const dir=j%2===0?1:-1
         const size=(.013+.025*hit)*fill*(1+.25*fever+.08*Math.min(1,combo/80))
-        _tmpObj.position.set(LANE_X[l]+dir*fill*(.09+age*(.22+.078*(j%5))),
-          .08+(kind==='flick'?.48:.28)*Math.sin(age*Math.PI)*(.45+.18*(j%4)),judgeZ+.08+age*(.48+.14*(j%3)))
+        _tmpObj.position.set(LANE_X[l]+dir*fill*(.19+age*(.29+.081*(j%5))),
+          .16+(kind==='flick'?.65:.42)*Math.sin(age*Math.PI)*(.45+.18*(j%4)),judgeZ+.08+age*(.48+.14*(j%3)))
         _tmpObj.rotation.set(age*3,j,dir*(.3+j*.2))
-        _tmpObj.scale.set(size*.55,size*hit*(2.1+1.1*fever),size*.7)
+        _tmpObj.scale.set(size*.35,size*hit*(2.45+1.1*fever),size*.36)
         _tmpObj.updateMatrix()
         shards.setMatrixAt(count,_tmpObj.matrix)
         shards.setColorAt(count++,_tmpColor.setHex(j%3?tint:0xf8fafc))
@@ -845,42 +860,4 @@ export function track() {
     }
   }
   return draw
-}
-
-export async function slot(id) {
-  const { scene: model, animations } = await new GLTFLoader().loadAsync('/characters/' + id + '.glb')
-  const bounds = new T.Box3().setFromObject(model, true)
-  const factor = 2.1 / (bounds.max.y - bounds.min.y)
-  if (!Number.isFinite(factor)) throw Error('Invalid dimensions')
-  const center = bounds.getCenter(new T.Vector3())
-  const group = new T.Group()
-  group.scale.setScalar(factor)
-  group.position.set(-center.x, -bounds.min.y, -center.z).multiplyScalar(factor)
-  group.add(model)
-  let hand
-  const gradient = new T.DataTexture(new Uint8Array([75, 155, 245]), 3, 1, T.RedFormat)
-  gradient.needsUpdate = true
-  model.traverse(m => {
-    if (/right[_ ]?hand|hand[._]r$/i.test(m.name)) hand = m
-    if (!m.isMesh) return
-    function convert(mat) {
-      return new T.MeshToonMaterial({ color: mat.color, map: mat.map, gradientMap: gradient, side: mat.side, transparent: mat.transparent, alphaTest: mat.alphaTest, opacity: mat.opacity })
-    }
-    m.material = Array.isArray(m.material) ? m.material.map(convert) : convert(m.material)
-  })
-  const sun = new T.DirectionalLight(0xffffff, 2.5)
-  sun.position.set(3, 5, -2)
-  scene.add(new T.HemisphereLight(0xffeeff, 0x4764ce, 1.6), sun)
-  for (const child of ronin.children) if (child !== blade) child.visible = false
-  ronin.add(group)
-  const mixer = new T.AnimationMixer(model)
-  const run = animations.find(c => /run|sprint/i.test(c.name))
-  if (run) mixer.clipAction(run).play()
-  const point = new T.Vector3()
-  const update = (dt, running) => {
-    if (running) mixer.update(dt)
-    if (hand) blade.position.add(ronin.worldToLocal(hand.getWorldPosition(point))).sub(grip)
-  }
-  update.group = group
-  return update
 }

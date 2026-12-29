@@ -1,3 +1,4 @@
+import {transcribe} from './upload-chart.js'
 import {grid} from './beat-grid.js'
 import { densityTarget, densityReport } from './density.js'
 import rules from './tools/chart_rules.json' with { type: 'json' }
@@ -276,15 +277,5 @@ function audit(notes, meta, diff) {
 }
 
 export function analyze(pcm, rate) {
-  const {flux, energy1Hz} = envelope(pcm,rate)
-  const durationSec = pcm.length/rate
-  const meta = {version:1, durationSec, shortEndSec:durationSec, energy1Hz, ...tempo(flux),
-    sections:[], maxSimultaneousNotes:limits.maxSimultaneousNotes}
-  meta.totalBeatsShort = (durationSec-meta.firstBeatSec)/meta.beatSec
-  for (let startSec=0; startSec<durationSec; startSec+=4) {
-    const block = energy1Hz.slice(startSec,startSec+4)
-    const hot = startSec >= 8 && block.reduce((a,b)=>a+b,0)/block.length >= rules.patterns4k.adaptive.hotEnergy
-    meta.sections.push({startSec,endSec:Math.min(durationSec,startSec+4),id:hot?'chorus':'verse'})
-  }
-  return {meta, charts:{simple:arrange(meta,flux,'simple'),hard:arrange(meta,flux,'hard')}}
+  return transcribe(pcm,rate,envelope(pcm,rate).energy1Hz)
 }

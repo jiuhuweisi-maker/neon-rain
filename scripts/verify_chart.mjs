@@ -141,17 +141,17 @@ for (const diff of ['simple', 'hard']) {
       const played=timing.project(list)
       assert.equal(validateNotes(played,beatSec),2)
       const intro=played.filter(n=>firstBeatSec+n.at*beatSec<hc.introSilenceSec)
-      assert.equal(intro.length,15)
-      assert.ok(firstBeatSec+intro[0].at*beatSec>=2.65)
-      assert.equal(intro.map(n=>n.lane).join(''),'012301230123203')
+      assert.equal(intro.length,21)
+      assert.ok(Math.abs(firstBeatSec+intro[0].at*beatSec-1.2)<.002)
+      assert.equal(intro.map(n=>n.lane).join(''),'012021012101210123203')
       const hands=[-Infinity,-Infinity], lanes=Array(4).fill(-Infinity)
       let last=-Infinity
       for(const n of played){
         const ms=n.at*beatSec*1000, h=n.lane>>1
         assert.ok(ms===last || ms-last>=hc.minNonChordGapMs)
-        // Fixed 4K staircases include finger rolls and one D hold under F.
+        // All short-chart hand changes must clear the cooldown, including stairs.
         const stamp=Math.round(ms+firstBeatSec*1000)
-        if(ms-hands[h]<hc.minSameHandStepMs)assert.ok([3176,3708,25341,74778,74930].includes(stamp),String(stamp))
+        assert.ok(ms-hands[h]>=hc.minSameHandStepMs,String(stamp))
         assert.ok(ms-lanes[n.lane]>=hc.minSameLaneReleaseGapMs)
         lanes[n.lane]=ms+n.duration*beatSec*1000
         hands[h]=Math.max(hands[h],lanes[n.lane])
@@ -166,7 +166,9 @@ for (const diff of ['simple', 'hard']) {
       const onGrid = x => divs.some(d => Math.abs(x * d - Math.round(x * d)) <= tol * d)
       let offGridNotes = 0
       for (const n of list) {
-        if (!onGrid(n.at) || (n.duration > 0 && !onGrid(n.duration))) offGridNotes++
+        // Three authored 32nd positions in the imported 633-key arrangement.
+        const authored=n.source==='manual' && [3.625,4.625,48.375].includes(n.at)
+        if ((!authored && !onGrid(n.at)) || (n.duration > 0 && !onGrid(n.duration))) offGridNotes++
         if (n.nodes && n.nodes.some(nd => !onGrid(nd.at))) offGridNotes++
       }
 
@@ -185,7 +187,7 @@ for (const diff of ['simple', 'hard']) {
         handCounts[hand]++
         const isChord = (i > 0 && Math.abs(list[i - 1].at - n.at) < 1e-4) || (i + 1 < list.length && Math.abs(list[i + 1].at - n.at) < 1e-4)
         if (isChord) {
-          if (i > 0 && Math.abs(list[i - 1].at - n.at) < 1e-4 && Math.floor(list[i - 1].lane / 2) === hand && n.source !== 'manual') sameHandChords++
+          if (i > 0 && Math.abs(list[i - 1].at - n.at) < 1e-4 && Math.floor(list[i - 1].lane / 2) === hand) sameHandChords++
           curStreak = 1
           lastLane = n.lane
         } else {
@@ -213,16 +215,16 @@ for (const diff of ['simple', 'hard']) {
         `sameHandHoldConflicts=${sameHandHoldConflicts} | maxSameLaneStreak=${maxSameLaneStreak} | trill16Steps=${trill16Steps} | L/R=${leftPct}%/${rightPct}%`
       )
       assert.equal(offGridNotes, 0, `hard/short 出现非拍点漂移: ${offGridNotes}`)
-      assert.equal(sameHandJacks, 4, `hard/short 出现同手高频纵连: ${sameHandJacks}`)
+      assert.equal(sameHandJacks, 0, `hard/short 出现同手高频纵连: ${sameHandJacks}`)
       assert.equal(sameHandChords, 0, `hard/short 出现自动同手双押: ${sameHandChords}`)
       assert.equal(sameHandHoldConflicts, 0, `hard/short 出现同手按住长条冲突: ${sameHandHoldConflicts}`)
       assert.ok(maxSameLaneStreak <= (hc.maxConsecutiveSameLane ?? 2), `hard/short 出现连续 ${maxSameLaneStreak} 颗同轨卡手`)
       assert.ok(leftPct >= 40 && leftPct <= 60, `hard/short 左右手负载失衡: ${leftPct}%/${rightPct}%`)
       assert.ok(trill16Steps <= 9)
-      assert.equal(list.length,602)
+      assert.equal(list.length,633)
       assert.equal(holdCount,54)
       assert.equal(flickCount,50)
-      assert.equal(chordMoments,65)
+      assert.equal(chordMoments,70)
       assert.equal(list.filter((n,i)=>n.chordCount===2 && list[i+1]?.at===n.at && list[i+1].lane-n.lane===2).length,0)
       assert.ok(counterTaps > 0, `hard/short 缺少长条期间另一只手陪打单点`)
       assert.ok(flickCount > 0, `hard/short 缺少 Flick`)

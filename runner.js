@@ -14,7 +14,7 @@ import './run.css'
 import {lobbyMarkup,songList,chartLevel,chartBreakdown} from './lobby.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Vector3, AnimationMixer, HemisphereLight, DirectionalLight } from 'three'
-import { rainBudget, makeLoop, camera, scene, renderer, ronin, oni, blade, load, weather, setFxState, setTheme, animateParts, grip, setMirrorEnabled } from './world.js'
+import { rainBudget, makeLoop, camera, scene, renderer, ronin, blade, load, weather, setFxState, setTheme, grip, setMirrorEnabled } from './world.js'
 import {
   audioBus, startTrackAudition, stopTrackAudition, unlockAudition, getAuditionWave, isAuditionPlaying,
   preloadHeyVoice, playHeyVoice, setMix, sound, strike, feedbackSound, keyClick, hitDetail,
@@ -1530,7 +1530,7 @@ function frame(now) {
   for (let i = 0; i < 4; i++) {
     const fb = laneFeedback[i]
     fb.press = Math.max(0, fb.press - dt * 6.5)
-    fb.hit = Math.max(0, fb.hit - dt * 3.8)
+    fb.hit = Math.max(0, fb.hit - dt * (fb.kind==='tap' ? 6.8 : 5.1))
     fb.wrong = Math.max(0, fb.wrong - dt * 3.2)
   }
 
@@ -1629,11 +1629,11 @@ function frame(now) {
     const scEnd = mix(endShot.fromRoninScale, endRoninScale, ep)
     ronin.scale.set(scEnd, scEnd, scEnd)
   } else {
-    // 角色直接站在统一判定线 JUDGE_Z 上，音符落到角色身边即被斩中；音符与判定环在角色之上清透浮现防遮挡。
+    // Keep feet on the player side. The blade reaches the fixed judge plane.
     ronin.position.set(
       mix(portrait ? .31*(1-menuZoom)+.39*menuZoom : Math.min(1.38, a * 4.35 * 0.18), railWorldX, z),
-      (portrait && mode==="home" ? .06+1.51*menuZoom : mode==='home' ? .53*menuZoom : .004) + z * (0.02 + leap * .24),
-      mix(0, JUDGE_Z + 0.08, z) + z*leap*.22
+      (portrait && mode==="home" ? .06+1.51*menuZoom : mode==='home' ? .53*menuZoom : .004) + z * (0.052 + leap * .24),
+      mix(0, JUDGE_Z + (portrait ? .68 : camSpec.isMobileLand ? .42 : .65), z) + z*leap*.22
     )
     ronin.rotation.set(
       z * (-.10 + movement*(.14*lift - .32*chop)),
@@ -1657,7 +1657,6 @@ function frame(now) {
     heyBubble.style.top = `${(-tmpWorldPos.y * 0.5 + 0.5) * innerHeight}px`
   }
 
-  animateParts(time, z, 0, 0, 1)
   const distance = Math.max(0, b) * 4
   trail(dt, active && !reducedFlash() && !reducedMotion() && (jump>0 || (impactType!=='damage' && slashT>0)),
     Math.min(1,burst*(.53+.36*drive+.35*chorus+.23*milestone)+.9*chop),
@@ -1860,8 +1859,7 @@ async function warmCombatDom() {
 
 async function boot() {
   loading = true
-  await load({ classicActors: false })
-  oni.visible = false
+  await load()
   scroll = makeLoop()
   drawTrack = track()
   setTheme('A')
@@ -1906,6 +1904,9 @@ if (query.has('inspect')) {
     setInspectCamera(cfg) { inspectCam = cfg },
     triggerActorSwing(kind = 'chord') {
       actors?.swing?.(kind)
+      for(const i of kind==='chord'?[0,3]:[2]){
+        Object.assign(laneFeedback[i],{hit:1,wrong:0,kind,perfect:true})
+      }
       slashT = 0.08
       burst = 0.92
       if (kind === 'flick') jump = 0.72
@@ -1929,8 +1930,8 @@ if (query.has('inspect')) {
     mapTouchPoint(x, y) { return mapTouchPoint(x, y) },
     clearance() {
       // Sample the projected character bounds and judge line alignment.
-      // Notes and rings render cleanly above the actor (depthTest: false), so
-      // incoming notes are never occluded while the actor stands on JUDGE_Z.
+      // Notes render above the actor. Decorative floor lighting respects depth, so
+      // the silhouette stays intact on the player side of the judge line.
       let top = Infinity, left = Infinity, right = -Infinity, bottom = -Infinity
       ronin.traverseVisible(mesh => {
         if (!mesh.isMesh) return

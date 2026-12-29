@@ -357,7 +357,7 @@
     "hard": {
       "file": "hard.json",
       "counts": {
-        "short": 551
+        "short": 556
       },
       "maxSimultaneousNotes": 2
     }
@@ -405,35 +405,36 @@
   ],
   "hardStats": {
     "summary": {
-      "onsets": 551,
-      "onsetsPerSecond": 4.83,
+      "onsets": 556,
+      "onsetsPerSecond": 4.88,
       "handPct": [
-        49.91,
-        50.09
+        49.64,
+        50.36
       ],
       "typePct": {
-        "tap": 83.85,
-        "hold": 9.98,
+        "tap": 83.99,
+        "hold": 9.89,
         "slide": 0,
-        "flick": 6.17
+        "flick": 6.12
       },
-      "chordMomentPct": 15.27,
-      "patternCategories": 4,
+      "chordMomentPct": 15.11,
+      "patternCategories": 5,
       "complete7sBlocks": {
         "count": 16,
         "min": 27,
-        "max": 38
+        "max": 39
       }
     },
     "load": [
-      275,
-      276
+      276,
+      280
     ],
     "patterns": {
-      "pulse": 135,
+      "pulse": 133,
       "vocal": 137,
       "chord": 146,
-      "syncopation": 133
+      "syncopation": 129,
+      "fill": 11
     }
   }
 }

@@ -39,8 +39,8 @@ export function pose(c,state,phase,high,quiet,age=phase){
    if(state==='miss'){x=.2;s=.88;z=.08*w}
    break
  case 'rocket':
-   x=.045+.03*u; y=.055*w; s+=.016*w
-   if(state==='select'){y=.24*w;z=-.055}
+   x=.035; y=0
+   if(state==='select'){y=-.08;z=0}
    if(state==='intro'){y=-.34*arrive;h=.05*arrive}
    if(state==='chorus'){y=.17*w;z=.045*w}
    if(state==='miss') z=.14

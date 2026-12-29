@@ -20,9 +20,12 @@ export async function prepareSong(file) {
   source.start()
   const pcm = (await offline.startRendering()).getChannelData(0)
   const worker = new Worker(new URL('./chart-worker.js',import.meta.url), {type:'module'})
+  let timeout
   try {
     const pack = await new Promise((resolve,reject) => {
       worker.onmessage = ({data}) => data.error ? reject(Error(data.error)) : resolve(data)
+      timeout = setTimeout(()=>reject(Error('分析超时，请缩短歌曲后重试')),120000)
+      worker.onmessageerror = () => reject(Error('无法读取谱面，请重试'))
       worker.onerror = () => reject(Error('分析失败，请重试'))
       worker.postMessage(pcm,[pcm.buffer])
     })
@@ -34,6 +37,7 @@ export async function prepareSong(file) {
     pack.meta.title = file.name
     return {...pack,buffer,id}
   } finally {
+    clearTimeout(timeout)
     worker.terminate()
   }
 }

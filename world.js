@@ -16,43 +16,12 @@ document.querySelector('#stage').append(renderer.domElement)
 scene.background = new T.Color(0x090e19)
 scene.fog = new T.FogExp2(FOG_HEX, 0.046)
 
-// 独立角色/武器/敌人层级，确保 three-vrm 替换不破坏原有结构
+// Shared root for cast and weapon socket.
 export const ronin = new T.Group()
-export const oni = new T.Group()
 export const blade = new T.Group()
-scene.add(ronin, oni)
-const scarf = new T.Group()
-scarf.name = 'Scarf'
-const halves = [new T.Group(), new T.Group()]
-halves[0].name = 'OniLeft'
-halves[1].name = 'OniRight'
-oni.add(...halves)
-ronin.add(blade, scarf)
+scene.add(ronin)
+ronin.add(blade)
 export const grip = new T.Vector3(-.405, .82, .27)
-let ribbon, rest
-export function animateParts(time, dash, turn, split, side) {
-  if (ribbon && scarf.visible) {
-    // Anchor at the collar. Bend both the solid and its shared outline geometry.
-    const attr = ribbon.attributes.position
-    for(let j=0;j<attr.count;j++){
-      const x=rest[3*j], weight=Math.max(0,x/1.75)
-      const wave=Math.sin(time*5.6-x*4.7)
-      attr.setY(j,rest[3*j+1]+weight*(.096*wave+.19*dash))
-      attr.setZ(j,rest[3*j+2]+weight*(.08*Math.cos(time*4-x*3)-.23*dash))
-    }
-    attr.needsUpdate=true
-    scarf.rotation.y=turn*2.16
-    scarf.position.set(.14*Math.sin(scarf.rotation.y),0,.14*(Math.cos(scarf.rotation.y)-1))
-  }
-  for(let j=0;j<2;j++){
-    const part=halves[j], sign=j*2-1
-    part.position.set(sign*split*.49,sign*side*split*.23-.8*split**2,split*sign*.18)
-    part.rotation.set(split*.42,sign*split*.6,-sign*split*.95)
-    part.scale.setScalar(1-T.MathUtils.smoothstep(split,.67,1))
-  }
-}
-
-// 共享动态特效 uniform，供战斗瞬间驱动刀光/受击/弹反脉冲
 const fxUniforms = {
   uFlash: { value: 0 },
   uFlashColor: { value: new T.Color(0x40fcff) },
@@ -63,7 +32,6 @@ const actorRimPrimary = { value: new T.Color(0x0ff0ff) }
 const actorRimSecondary = { value: new T.Color(0xff1461) }
 let currentBladeHex = 0xff0d54
 let currentTipHex = 0xffe4ec
-let visorGlow = null
 
 const THEME_CONFIG = {
   default: {
@@ -348,45 +316,6 @@ function createToonMaterial(isActor) {
 }
 
 const actorToon = createToonMaterial(true)
-const alleyToon = createToonMaterial(false)
-
-// 主体自发光（武士面罩/太刀刃/鬼面眼睛），高纯度并支持瞬态增亮
-const actorLit = new T.ShaderMaterial({
-  vertexColors: true,
-  uniforms: {
-    uFogColor: { value: FOG_VEC },
-    uFlash: fxUniforms.uFlash,
-    uFlashColor: fxUniforms.uFlashColor
-  },
-  vertexShader: `
-    varying vec3 vP;
-    varying vec3 vC;
-    void main() {
-      vec4 wp = modelMatrix * vec4(position, 1.0);
-      vP = wp.xyz;
-      vC = color.rgb;
-      gl_Position = projectionMatrix * viewMatrix * wp;
-    }
-  `,
-  fragmentShader: `
-    uniform vec3 uFogColor;
-    uniform float uFlash;
-    uniform vec3 uFlashColor;
-    varying vec3 vP;
-    varying vec3 vC;
-    void main() {
-      vec3 c = vC * (1.16 + uFlash * 0.45);
-      c = mix(c, uFlashColor * 1.35, uFlash * 0.32);
-      float dist = distance(cameraPosition, vP);
-      float fog = smoothstep(10.0, 44.0, dist);
-      c = mix(c, uFogColor, fog * 0.25);
-      gl_FragColor = vec4(c, 1.0);
-      #include <colorspace_fragment>
-    }
-  `
-})
-
-// 太刀刃专属自发光材质（支持按选角主题完整覆盖原顶点色）
 const katanaLit = new T.ShaderMaterial({
   vertexColors: true,
   uniforms: {
@@ -438,44 +367,6 @@ export const worldFx = {
   uFlash: fxUniforms.uFlash,
   uAccentColor: { value: new T.Color(0xff195b) }
 }
-const alleyLit = new T.ShaderMaterial({
-  vertexColors: true,
-  uniforms: {
-    pulse,
-    uFogColor: { value: FOG_VEC }
-  },
-  vertexShader: `
-    varying vec3 vP;
-    varying vec3 vC;
-    void main() {
-      vec4 wp = modelMatrix * vec4(position, 1.0);
-      vP = wp.xyz;
-      vC = color.rgb;
-      gl_Position = projectionMatrix * viewMatrix * wp;
-    }
-  `,
-  fragmentShader: `
-    uniform float pulse;
-    uniform vec3 uFogColor;
-    varying vec3 vP;
-    varying vec3 vC;
-    void main() {
-      // 柔化去艳化街巷原生灯带/贩卖机，收敛成高级雨夜低饱和冰蓝/柔琥珀/玫瑰微光，消除突兀纯红纯青横条
-      float lum = dot(vC, vec3(0.299, 0.587, 0.114));
-      vec3 muted = mix(vec3(lum * 0.72, lum * 0.84, lum * 1.02), vC, 0.42);
-      vec3 c = muted * (0.58 + pulse * 0.20);
-      float fgSide = smoothstep(-5.6, -1.2, vP.z) * smoothstep(1.85, 2.55, abs(vP.x));
-      c *= mix(1.0, 0.34, fgSide);
-      float dist = distance(cameraPosition, vP);
-      float fog = smoothstep(6.0, 40.0, dist);
-      c = mix(c, uFogColor, fog * 0.80);
-      gl_FragColor = vec4(c, 1.0);
-      #include <colorspace_fragment>
-    }
-  `
-})
-
-// 为硬边低模生成按位置合并的平滑描边法线，消除棱角裂口
 function addOutlineNormals(geometry) {
   const pos = geometry.attributes.position
   const norm = geometry.attributes.normal
@@ -538,12 +429,9 @@ function createEdgeMaterial(thickness) {
   })
 }
 
-const edgeRonin = createEdgeMaterial(1.0)
-const edgeOni = createEdgeMaterial(0.95)
 const edgeKatana = createEdgeMaterial(0.62)
 
 // 现代街区动态材质引用（用于音乐节拍微呼吸与副歌柔和联动）
-let modernAlleyMode = false
 const modernAccentIceMats = []
 const modernAccentRoseMats = []
 const modernWarmCoveMats = []
@@ -772,68 +660,43 @@ function buildModernBladeSigns(parent) {
   }
 }
 
-export async function load({ classicActors = true } = {}) {
+export async function load() {
   const loader = new GLTFLoader()
-  const glb = await loader.loadAsync('/rain.glb')
-  for (const mesh of [...glb.scene.children]) {
-    const name = mesh.name
-    const isScarf = name.startsWith('Scarf')
-    const isAlleyOrHorizon = /^(Alley|Horizon)(Solid|Light)$/.test(name)
-    if (!classicActors && (isScarf || name.startsWith('Ronin') || name.startsWith('Oni') || isAlleyOrHorizon)) continue
-    if(isScarf){
-      ribbon=mesh.geometry
-      rest=ribbon.attributes.position.array.slice()
-    }
-    const isRonin = isScarf || name.startsWith('Ronin')
-    const isKatana = name.startsWith('Katana')
-    const isOni = name.startsWith('Oni')
-    const isActor = isRonin || isKatana || isOni
-    const isLight = name.endsWith('Light')
-    const group = isScarf ? scarf : isRonin ? ronin : isKatana ? blade : isOni ? halves[Number(name.startsWith('OniRight'))] : scene
-
-    if (isLight) {
-      mesh.material = isKatana ? katanaLit : isActor ? actorLit : alleyLit
-    } else {
-      mesh.material = isActor ? actorToon : alleyToon
-    }
-
-    if(name.startsWith('Alley'))street.add(mesh)
-    else group.add(mesh)
-
-    if (isActor && !isLight && mesh.geometry) {
+  const [sword, alleyGlb] = await Promise.all([
+    loader.loadAsync('/models/katana.glb'),
+    loader.loadAsync('/models/modern-alley.glb')
+  ])
+  for (const mesh of [...sword.scene.children]) {
+    const light = mesh.name.endsWith('Light')
+    mesh.material = light ? katanaLit : actorToon
+    blade.add(mesh)
+    if (!light) {
       addOutlineNormals(mesh.geometry)
-      const edgeMat = isKatana ? edgeKatana : isOni ? edgeOni : edgeRonin
-      const outline = new T.Mesh(mesh.geometry, edgeMat)
-      outline.name = `${name}Outline`
+      const outline = new T.Mesh(mesh.geometry, edgeKatana)
+      outline.name = mesh.name + 'Outline'
       mesh.add(outline)
     }
   }
-
-  // Modern game mode: clear legacy corrugated-shutter props & load bespoke Blender modern Tokyo street!
-  if (!classicActors) {
-    modernAlleyMode = true
-    for (const obj of legacyDecor) {
-      obj.parent?.remove(obj)
-    }
-    legacyDecor.length = 0
-
-    const alleyGlb = await loader.loadAsync('/models/modern-alley.glb')
-    const alleyRoot = alleyGlb.scene
-    alleyRoot.name = 'ModernAlleyRoot'
-    alleyRoot.traverse(o => {
-      if (!o.isMesh) return
-      o.castShadow = false
-      o.receiveShadow = false
-      o.matrixAutoUpdate = false
-      o.updateMatrix()
-      const mats = Array.isArray(o.material) ? o.material : [o.material]
-      for (const m of mats) {
-        if (m && m.isMeshStandardMaterial) tuneModernAlleyMaterial(o.name, m)
+  const alleyRoot = alleyGlb.scene
+  alleyRoot.name = 'ModernAlleyRoot'
+  alleyRoot.traverse(o => {
+    if (!o.isMesh) return
+    o.castShadow = false
+    o.receiveShadow = false
+    o.matrixAutoUpdate = false
+    o.updateMatrix()
+    const mats = Array.isArray(o.material) ? o.material : [o.material]
+    for (const m of mats) {
+      if (m && m.isMeshStandardMaterial) tuneModernAlleyMaterial(o.name, m)
+      // Keep matte facades in shadow, preserving neon and wet reflections.
+      if (m?.isMeshStandardMaterial && !m.transparent && !m.emissive.getHex()) {
+        m.color.multiplyScalar(.66)
+        m.envMapIntensity *= .72
       }
-    })
-    street.add(alleyRoot)
-    buildModernBladeSigns(street)
-  }
+    }
+  })
+  street.add(alleyRoot)
+  buildModernBladeSigns(street)
 }
 
 function texture(size, draw) {
@@ -871,7 +734,6 @@ function glow(parent, x, y, z, color, w, h, opacity) {
   return s
 }
 
-const cyan = 0x00f6ff
 const magenta = 0xff0d54
 
 // 克制收敛的巷尾冷灰蓝雨雾微光（消除原本刺眼亮青光斑）
@@ -880,82 +742,6 @@ const alleyGlows = [
   glow(scene, 0, 1.6, -17, 0x26486e, 11, 9, 0.12),
   glow(scene, 0, 0.8, -12, 0x2a527a, 8.5, 3.6, 0.08)
 ]
-
-// 旧版街巷装饰引用（仅 classicActors===true 经典模式保留；现代模式在 load() 中彻底移除替换为新街区！）
-const legacyDecor = []
-
-// 贩卖机克制冷光（仅经典模式保留）
-for (const [x, z] of [[2.78, -9.16], [-2.77, -4.08], [2.77, -16.4]]) {
-  legacyDecor.push(glow(street, x, 1.75, z, 0x4ca8d8, 2.6, 2.8, x > 0 && z > -10 ? 0.08 : 0.16))
-}
-
-// 暗夜日式街景竖招（仅经典模式保留）
-for (let j = 1; j < 10; j += 2) {
-  for (const i of [-1, 1]) {
-    const x = i * 2.63
-    const z = 3 - j * 4.25 + 0.19
-    const warm = (j + i) % 4
-    const word = ['歌舞伎町', '電脳都市', '深夜食堂', 'ラーメン', '新宿駅前'][(j + (i < 0 ? 1 : 0)) % 5]
-    const map = texture(512, (c, s) => {
-      c.scale(4, 1)
-      c.fillStyle = warm ? '#1d1019' : '#0c1828'
-      c.fillRect(0, 0, 128, s)
-      c.strokeStyle = warm ? 'rgba(232,102,136,0.72)' : 'rgba(92,196,238,0.72)'
-      c.lineWidth = 3.2
-      c.strokeRect(6, 7, 116, 498)
-      c.strokeStyle = 'rgba(255,255,255,0.22)'
-      c.lineWidth = 1.2
-      c.strokeRect(12, 14, 104, 484)
-      c.font = '800 84px "Yu Gothic","Microsoft YaHei",sans-serif'
-      c.textAlign = 'center'
-      c.textBaseline = 'middle'
-      c.shadowColor = warm ? 'rgba(232,102,136,0.55)' : 'rgba(92,196,238,0.55)'
-      c.shadowBlur = 8
-      c.fillStyle = '#e8f1fb'
-      Array.from(word).forEach((l, k) => c.fillText(l, 64, 88 + 112 * k))
-    })
-    const panel = new T.Mesh(new T.PlaneGeometry(0.883, 3.105), new T.MeshBasicMaterial({ map }))
-    panel.position.set(x, 4.46, z)
-    ;(j<8?street:scene).add(panel)
-    legacyDecor.push(panel, glow(j<8?street:scene, x, 4.5, z + 0.08, warm ? 0xc24872 : 0x3b9cc8, 2.4, 4.2, 0.16))
-  }
-}
-
-// ==================== 旧版临时钢构柱/壁灯（仅经典模式保留；现代模式由 Blender 精工街区彻底取代） ====================
-const cyberPillarGeo = new T.BoxGeometry(0.11, 5.2, 0.14)
-const cyberStripGeo = new T.BoxGeometry(0.022, 4.6, 0.024)
-const cyberBeamGeo = new T.BoxGeometry(5.68, 0.10, 0.12)
-const cyberBeamGlowGeo = new T.BoxGeometry(5.36, 0.018, 0.022)
-const lampBoxGeo = new T.BoxGeometry(0.12, 0.42, 0.12)
-const lampGlowGeo = new T.BoxGeometry(0.04, 0.34, 0.06)
-const cyberDarkMat = new T.MeshBasicMaterial({ color: 0x0c121e })
-const cyberArchCyanMat = new T.MeshBasicMaterial({ color: 0x54a8d4, transparent: true, opacity: 0.42 })
-const cyberArchPinkMat = new T.MeshBasicMaterial({ color: 0xc26c8c, transparent: true, opacity: 0.36 })
-const wallLampMat = new T.MeshBasicMaterial({ color: 0xcbe4ff, transparent: true, opacity: 0.58 })
-
-for (let k = 0; k < 4; k++) {
-  const z = -1.5 - k * 8.5
-  const archGroup = new T.Group()
-  archGroup.position.set(0, 0, z)
-  const beam = new T.Mesh(cyberBeamGeo, cyberDarkMat)
-  beam.position.set(0, 5.28, 0)
-  const beamGlow = new T.Mesh(cyberBeamGlowGeo, k % 2 === 0 ? cyberArchCyanMat : cyberArchPinkMat)
-  beamGlow.position.set(0, 5.21, 0.06)
-  archGroup.add(beam, beamGlow)
-  for (const s of [-1, 1]) {
-    const pil = new T.Mesh(cyberPillarGeo, cyberDarkMat)
-    pil.position.set(s * 2.82, 2.64, 0)
-    const str = new T.Mesh(cyberStripGeo, s < 0 ? cyberArchCyanMat : cyberArchPinkMat)
-    str.position.set(s * 2.75, 2.64, 0.06)
-    const lamp = new T.Mesh(lampBoxGeo, cyberDarkMat)
-    lamp.position.set(s * 2.86, 2.25, -4.25)
-    const lGlow = new T.Mesh(lampGlowGeo, wallLampMat)
-    lGlow.position.set(s * 2.79, 2.25, -4.25)
-    archGroup.add(pil, str, lamp, lGlow)
-  }
-  street.add(archGroup)
-  legacyDecor.push(archGroup)
-}
 
 // 赛道外缘极克制低矮微光律动细灯条（仅贴近路面作为节奏氛围，绝不抢谱面与音符视觉焦点）
 const EQ_PER_SIDE = 16
@@ -987,9 +773,6 @@ eqBars.instanceMatrix.needsUpdate = true
 if (eqBars.instanceColor) eqBars.instanceColor.needsUpdate = true
 scene.add(eqBars)
 
-// 武士面罩微光
-visorGlow = glow(ronin, 0, 1.74, 0.2, magenta, 0.5, 0.24, 0.44)
-
 // 太刀连续刀光（20 节细腻光晕 + 刀尖高亮，消除原先分散圆点串珠感）
 const bladeGlows = []
 for (let j = 0; j < 20; j++) {
@@ -1004,9 +787,6 @@ for (let j = 0; j < 20; j++) {
 const bladeTipGlow = glow(blade, -1.85, 0.27, 0.56, 0xffe4ec, 0.42, 0.26, 0.42)
 bladeGlows.push({ sprite: bladeTipGlow, baseOpacity: 0.42 })
 
-export const alertLight = glow(oni, 0, 0.06, 0.3, 0xff1038, 2.8, 2.8, 0.55)
-
-// 世界坐标驱动的湿润柏油路积水倒影（镜头视差/推进/震屏时水洼稳固钉在地面）
 const shader = {
   ...Reflector.ReflectorShader,
   uniforms: {
@@ -1224,8 +1004,6 @@ export function atmosphere(palette,level){
   rainFar.mat.color.setHex(0xffffff).lerp(u.uWarm.value,.52*level)
   skyMat.uniforms.uFever.value = level
   // Sync subtle arch strips & modern street accent trims softly to character theme palette during chorus
-  cyberArchCyanMat.color.setHex(0x54a8d4).lerp(u.uCool.value, 0.30 * level)
-  cyberArchPinkMat.color.setHex(0xc26c8c).lerp(u.uWarm.value, 0.30 * level)
   for (const m of modernAccentIceMats) m.emissive.setHex(0x3cb2eb).lerp(u.uCool.value, 0.35 * level)
   for (const m of modernAccentRoseMats) m.emissive.setHex(0xd4507a).lerp(u.uWarm.value, 0.35 * level)
 }
@@ -1285,7 +1063,6 @@ export function setTheme(actorId = 'default') {
   katanaLit.uniforms.uBladeOverride.value = actorId === 'default' ? 0.0 : 1.0
   skyMat.uniforms.uThemeTint.value.setHex(cfg.skyGlow)
   alleyGlows.forEach((g, i) => g.material.color.setHex(cfg.alleyGlow[i] ?? cfg.skyGlow))
-  if (visorGlow) visorGlow.material.color.setHex(cfg.visor)
   for (let i = 0; i < bladeGlows.length - 1; i++) {
     bladeGlows[i].sprite.material.color.setHex(i > 16 ? cfg.tip : cfg.blade)
   }
@@ -1319,24 +1096,12 @@ export function setFxState(flashAmount, slashColorHex = 0x40fcff) {
 // Eight 4.25 m blocks per tile. Copies share geometry, textures and shader uniforms.
 export function makeLoop(){
   // The mirror only needs architecture and signs. Do not redraw rain, HUD VFX or distant outlines.
-  for (const panel of [...street.children,...scene.children]) {
-    if (panel.isMesh && panel.material.map && panel.geometry.parameters?.height===3.105) {
-      const sign=Math.sign(panel.position.x)
-      panel.rotation.y=-sign*.49
-      panel.position.x=sign*2.98+.205*Math.sin(panel.rotation.y)
-      panel.position.y=5.46
-      panel.position.z+=.32+.205*Math.cos(panel.rotation.y)-.19
-      panel.scale.set(.80,.76,1)
-    }
-  }
   const tiles=[street,street.clone(),street.clone()]
   road.getReflectionCamera(camera).layers.set(2)
   for (const tile of tiles) tile.traverse(o=>{
     if (o.isMesh && !o.name.includes('FacadeGlass') && !o.name.includes('RailGlass')) o.layers.enable(2)
   })
   sky.layers.enable(2)
-  for(const m of scene.children)if(m.name.startsWith('Horizon'))m.layers.enable(2)
-  const sprites=tiles.flatMap(t=>t.children.filter(o=>o.isSprite||o.material?.map))
   const bladeLights=blade.children.filter(m=>m.isSprite)
   bladeLights.forEach((s,i)=>{if(i%3!==0 && i!==20)s.visible=false;else s.scale.multiplyScalar(1.45)})
   // Optical zoom on scenery in camera space. Never transform the playfield.
@@ -1344,7 +1109,6 @@ export function makeLoop(){
   scenery.matrixAutoUpdate=false
   scenery.add(...tiles)
   scene.add(scenery)
-  const panels=street.children.filter(m=>m.isMesh&&m.material.map)
   return (distance,energy,running,intensity,breath)=>{
     scenery.matrix.copy(camera.matrixWorld).multiply(lens.makeScale(1+breath,1+breath,1)).multiply(camera.matrixWorldInverse)
     scenery.matrixWorldNeedsUpdate=true
@@ -1352,35 +1116,18 @@ export function makeLoop(){
     pulse.value=energy
     street.position.z=distance%34
     for(let i=1;i<3;i++){
-      // In modern alley mode, keep tile[1] permanently visible so the 68m Tokyo street extends seamlessly into mist in Home/Lobby/Result too!
-      tiles[i].visible=modernAlleyMode
-        ? (i===1 || (running && street.position.z>22))
-        : ((running && (i===1||street.position.z>22)) || (i===1 && street.position.z>0.5))
+      // The second tile extends into the lobby mist.
+      tiles[i].visible=i===1 || (running && street.position.z>22)
       tiles[i].position.z=street.position.z-i*34
     }
     // Gentle musical breathing on modern architectural accents (restrained so track notes always pop!)
-    if (modernAlleyMode) {
-      const iceE = 1.22 + energy * 0.32 + intensity * 0.48
-      const roseE = 1.05 + energy * 0.28 + intensity * 0.42
+    {
+      const iceE = 1.38 + energy * 0.37 + intensity * 0.65
+      const roseE = 1.18 + energy * 0.32 + intensity * 0.56
       const coveE = 1.15 + energy * 0.16 + intensity * 0.22
       for (const m of modernAccentIceMats) m.emissiveIntensity = iceE
       for (const m of modernAccentRoseMats) m.emissiveIntensity = roseE
       for (const m of modernWarmCoveMats) m.emissiveIntensity = coveE
-    }
-    for(const p of panels){
-      const glint=0.92+energy*.24+intensity*.44
-      if(p.position.x<0) p.material.color.setRGB(glint,glint+.10*intensity,glint+.18*intensity)
-      else p.material.color.setRGB(glint+.20*intensity,glint+.04*intensity,glint+.08*intensity)
-    }
-    for(const s of sprites){
-      const z=s.position.z+s.parent.position.z
-      s.visible=z<(s.isSprite?3:6)&&z>(s.isSprite?-16:-37)
-      if(!modernAlleyMode && s.isSprite && s.scale.y>5) {
-        s.position.x=Math.sign(s.position.x)*3.02
-        s.position.y=5.46
-        s.scale.x=2.15
-        s.material.opacity=.26+.21*intensity
-      }
     }
     road.material.uniforms.uScroll.value=distance
     road.material.uniforms.uTime.value=fxUniforms.uTime.value
@@ -1403,59 +1150,6 @@ export function makeLoop(){
         eqBars.setMatrixAt(i, _eqDummy.matrix)
       }
       eqBars.instanceMatrix.needsUpdate = true
-    }
-  }
-}
-
-export function makeStride(){
-  // Back-plate insignia is visible from the chase camera, under the scarf.
-  const insignia = texture(256,c=>{
-    c.translate(128,128);c.rotate(Math.PI/4)
-    c.strokeStyle='#43f8ff';c.lineWidth=13;c.strokeRect(-74,-74,148,148)
-    c.rotate(-Math.PI/4);c.fillStyle='#efffff'
-    c.transform(1,0,-.34,1,0,0)
-    for(let i=-1;i<=1;i++)c.fillRect(i*31-9,-48,18,96)
-  })
-  const badge=new T.Mesh(new T.PlaneGeometry(.284,.268),new T.MeshBasicMaterial({map:insignia,transparent:true,depthWrite:false}))
-  badge.rotation.y=Math.PI
-  badge.position.set(0,1.26,-.25)
-  ronin.add(badge)
-  const limbs=[]
-  for(const sign of [-1,1]){
-    const id='Ronin'+(sign<0?'right':'left')
-    const pivot=(parent,x,y,z)=>{
-      const p=new T.Group()
-      p.position.set(x,y,z)
-      parent.add(p)
-      return p
-    }
-    const hip=pivot(ronin,sign*.14,.97,0)
-    const knee=pivot(hip,sign*.12,-.43,-sign*.16+.06)
-    const arm=pivot(ronin,sign*.265,1.425,0)
-    ronin.updateMatrixWorld(true)
-    for(const m of [...ronin.children]){
-      if(!m.name.startsWith(id))continue
-      const target=m.name.includes('UpperLeg')?hip:/Foot|LowerLeg/.test(m.name)?knee:arm
-      target.attach(m)
-    }
-    limbs.push({sign,hip,knee,arm})
-  }
-  return (phase,weight,state=null)=>{
-    const ant=state?.anticipation||0
-    const slash=state?.slashT||0
-    const squash=state?.landSquash||0
-    const swingBurst=slash>0&&slash<=.34?Math.sin((slash/.34)*Math.PI):0
-    const follow=slash>.34?Math.sin((1-Math.min(1,(slash-.34)/.66))*Math.PI*.5)*.45:0
-    for(const {sign,hip,knee,arm} of limbs){
-      const s=sign*Math.sin(phase)
-      hip.rotation.x=(-.32+.85*s)*weight-squash*.42
-      knee.rotation.x=(.34+.95*Math.max(0,-sign*Math.cos(phase)))*weight+squash*.68
-      if(sign>0){
-        arm.rotation.x=-.78*s*weight
-      }else{
-        // 右臂（持刀侧）同步蓄力/挥斩/回弹
-        arm.rotation.x=(-.55*ant+1.15*swingBurst-.35*follow)*weight
-      }
     }
   }
 }

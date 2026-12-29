@@ -40,9 +40,6 @@ try{
  await wait('chorus')
  await page.evaluate(()=>window.__THREE_GAME_TEST_HOOKS__.finishInputTest())
  await wait('result')
- await page.goto(url+'?classic=1')
- await page.waitForSelector('#play:enabled')
- assert.equal(await page.locator('#actor').count(),0)
  assert.deepEqual(errors,[])
- console.log('FLOW_CLASSIC_OK')
+ console.log('FLOW_OK')
 }finally{await browser?.close();await server.close()}

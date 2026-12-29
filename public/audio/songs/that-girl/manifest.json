@@ -527,19 +527,19 @@
   ],
   "hardStats": {
     "summary": {
-      "onsets": 467,
+      "onsets": 463,
       "onsetsPerSecond": 4.34,
       "handPct": [
         49.68,
         50.32
       ],
       "typePct": {
-        "tap": 82.87,
-        "hold": 11.99,
+        "tap": 82.72,
+        "hold": 11.88,
         "slide": 0,
-        "flick": 5.14
+        "flick": 5.4
       },
-      "chordMomentPct": 6.86,
+      "chordMomentPct": 6.93,
       "patternCategories": 4,
       "complete7sBlocks": {
         "count": 15,
@@ -547,15 +547,15 @@
         "max": 39
       }
     },
+    "load": [
+      230,
+      233
+    ],
     "patterns": {
       "vocal": 134,
-      "pulse": 179,
+      "pulse": 176,
       "chord": 60,
-      "syncopation": 94
-    },
-    "load": [
-      232,
-      235
-    ]
+      "syncopation": 93
+    }
   }
 }
