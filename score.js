@@ -1,5 +1,5 @@
 import {grid} from './beat-grid.js'
-import { audioBus, defaultMix } from './audio.js'
+import { audioBus, defaultMix, scheduleHitTrack } from './audio.js'
 import { drum } from './drums.js'
 
 export const KEYS = ['D', 'F', 'J', 'K']
@@ -99,9 +99,15 @@ function bestStorage(id) {
   return id ? 'neon_rain_custom_v1' : BEST_KEY
 }
 
-function bestKey(id, diff, lengthMode) {
+function bestKey(id, diff, lengthMode, chartSig = '') {
   const prefix = id?.startsWith('song_') ? id+'_' : id ? 'custom_'+id+'_' : ''
-  return prefix+diff+'_'+lengthMode
+  const base = prefix+diff+'_'+lengthMode
+  return chartSig ? base+'@'+chartSig : base
+}
+
+export function chartSignature(noteCount, seconds) {
+  if (!(noteCount > 0) || !(seconds > 0)) return ''
+  return `${Math.round(noteCount)}_${Math.round(seconds)}`
 }
 
 function readBestMap(id) {
@@ -113,16 +119,27 @@ function readBestMap(id) {
   }
 }
 
-export function getBestRecord(diff, lengthMode, id) {
+export function getBestRecord(diff, lengthMode, id, chartSig = '') {
   const map = readBestMap(id)
-  return map[bestKey(id, diff, lengthMode)] || null
+  if (chartSig) {
+    const cur = map[bestKey(id, diff, lengthMode, chartSig)]
+    if (cur) return { ...cur, isLegacy: false }
+  }
+  const legacy = map[bestKey(id, diff, lengthMode)]
+  if (legacy) return chartSig ? { ...legacy, isLegacy: true } : legacy
+  return null
 }
 
-export function saveBestRecord(diff, lengthMode, record, id) {
-  const key = bestKey(id, diff, lengthMode)
+const BADGE_RANK = { '': 0, 'FULL COMBO': 1, 'ALL PERFECT': 2 }
+
+export function saveBestRecord(diff, lengthMode, record, id, chartSig = '') {
+  const key = bestKey(id, diff, lengthMode, chartSig)
   const map = readBestMap(id)
   const prev = map[key]
-  const isNewBest = !prev || record.score > prev.score
+  const betterBadge = prev && record.score === prev.score &&
+    ((BADGE_RANK[record.badge || ''] || 0) > (BADGE_RANK[prev.badge || ''] || 0) ||
+     (record.maxCombo || 0) > (prev.maxCombo || 0))
+  const isNewBest = !prev || record.score > prev.score || betterBadge
   if (isNewBest) {
     map[key] = {
       score: record.score,
@@ -133,7 +150,8 @@ export function saveBestRecord(diff, lengthMode, record, id) {
     }
     try { localStorage.setItem(bestStorage(id), JSON.stringify(map)) } catch {}
   }
-  return { isNewBest, best: map[key] }
+  const legacy = chartSig ? map[bestKey(id, diff, lengthMode)] || null : null
+  return { isNewBest, best: map[key], legacy }
 }
 
 // 缓存 AIZO 谱面 JSON 与解码后的 AudioBuffer
@@ -273,7 +291,7 @@ export function chart() {
 }
 
 // AIZO 同源音频时钟：支持精准暂停冻结与零漂移断点续播
-export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffsetMs()) {
+export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffsetMs(), watchNotes = null, preparation = 0) {
   const { context: c, music } = audioBus()
   const out = c.createGain()
   out.gain.value = 1
@@ -286,36 +304,72 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
   const maxDur = lengthMode === 'short' ? Math.min(buffer.duration, meta?.shortEndSec || 95.0) : buffer.duration
   
 
+  let stopScheduledKeys = null
+  function stopKeys() {
+    if (!stopScheduledKeys) return
+    stopScheduledKeys()
+    stopScheduledKeys = null
+  }
   let src = null
+  let srcGain = null
   let paused = false
   let stopped = false
-  let playOffset = 0 // 歌曲已播放秒数
+  let playOffset = -preparation // Negative time shows the approach before audio starts.
   let startedCtxTime = c.currentTime
-  let lastAudioSec = 0
+  let lastAudioSec = playOffset
   let usedTimestamp = false
+
+  function fadeOutCurrentSrc() {
+    if (!src) return
+    const oldSrc = src, oldGain = srcGain
+    src = null; srcGain = null
+    const now = c.currentTime
+    try {
+      if (oldGain) {
+        oldGain.gain.cancelScheduledValues(now)
+        oldGain.gain.setValueAtTime(oldGain.gain.value, now)
+        oldGain.gain.linearRampToValueAtTime(0, now + 0.018)
+      }
+      oldSrc.stop(now + 0.022)
+    } catch {
+      try { oldSrc.stop() } catch {}
+    }
+    setTimeout(() => {
+      try { oldSrc.disconnect() } catch {}
+      try { oldGain?.disconnect() } catch {}
+    }, 45)
+  }
 
   function startNode(fromSec) {
     if (stopped || fromSec >= maxDur) return
     const node = c.createBufferSource()
+    const nodeGain = c.createGain()
     node.buffer = buffer
-    node.connect(out)
+    node.connect(nodeGain).connect(out)
     const nowCtx = c.currentTime
-    const lead = 0.04
-    const playLen = Math.max(0.05, maxDur - fromSec)
-    startedCtxTime = nowCtx + lead - fromSec
-    node.start(nowCtx + lead, Math.max(0, fromSec), playLen)
-    // 短版末尾 1.8s 平滑淡出
-    out.gain.cancelScheduledValues(nowCtx)
-    out.gain.setValueAtTime(1, nowCtx)
-    if (meta?.audioUrl === '/audio/aizo.mp3' && lengthMode === 'short' && playLen > 1.8) {
-      const fadeStart = nowCtx + lead + playLen - 1.8
-      out.gain.setValueAtTime(1, fadeStart)
-      out.gain.linearRampToValueAtTime(0.001, fadeStart + 1.8)
+    const lead = .04 + Math.max(0, -fromSec)
+    const offsetSec = Math.max(0, fromSec)
+    const playLen = maxDur - offsetSec
+    startedCtxTime = nowCtx + lead - offsetSec
+    node.start(nowCtx + lead, offsetSec, playLen)
+    if (watchNotes) {
+      stopScheduledKeys = scheduleHitTrack(meta, watchNotes, nowCtx + lead, offsetSec, playLen)
+    }
+    // AIZO short version: crisp 0.7s fade-out right after the final tail notes (94.3-95.0s)
+    // so the 93.5-94.6s climactic vocal & ending hold barrage keep full punch.
+    nodeGain.gain.cancelScheduledValues(nowCtx)
+    nodeGain.gain.setValueAtTime(1, nowCtx)
+    if (meta?.audioUrl === '/audio/aizo.mp3' && lengthMode === 'short' && playLen > 0.75) {
+      const fadeDur = 0.7
+      const fadeStart = nowCtx + lead + playLen - fadeDur
+      nodeGain.gain.setValueAtTime(1, fadeStart)
+      nodeGain.gain.linearRampToValueAtTime(0.001, fadeStart + fadeDur)
     }
     src = node
+    srcGain = nodeGain
   }
 
-  startNode(0)
+  startNode(playOffset)
 
   // Convert hardware event timestamps to the audible timeline exactly once.
   // Subtract queue time after updating the monotonic playback cursor.
@@ -342,7 +396,7 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
       }
     }
     const songSec = estCtx - startedCtxTime
-    if (songSec >= lastAudioSec) lastAudioSec = Math.max(0, songSec)
+    if (songSec >= lastAudioSec) lastAudioSec = songSec
     return lastAudioSec
   }
 
@@ -358,12 +412,9 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     pause() {
       if (paused || stopped) return
       playOffset = readElapsedSec()
+      stopKeys()
       paused = true
-      if (src) {
-        try { src.stop() } catch {}
-        try { src.disconnect() } catch {}
-        src = null
-      }
+      fadeOutCurrentSrc()
     },
     resume() {
       if (!paused || stopped) return
@@ -375,13 +426,10 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     stop() {
       if (stopped) return
       stopped = true
+      stopKeys()
       paused = true
-      if (src) {
-        try { src.stop() } catch {}
-        try { src.disconnect() } catch {}
-        src = null
-      }
-      try { out.disconnect() } catch {}
+      fadeOutCurrentSrc()
+      setTimeout(() => { try { out.disconnect() } catch {} }, 55)
     },
     sync: () => ({
       offsetMs: clampOffset(offsetMs),

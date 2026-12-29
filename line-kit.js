@@ -5,7 +5,7 @@ import {worldFx} from './world.js'
 const dark=0x0d1230,steel=0x4f5f94,white=0xf4ffff,deep=0x060a1e
 
 export const LANE_X=[-1.56,-.52,.52,1.56]
-export const LANE_COLORS=[0x2df6ff,0xb96eff,0xffca3a,0xff2864]
+export const LANE_COLORS=[0x38bdf8,0x818cf8,0xf5b961,0xf43f5e]
 
 function createKitMaterial({nearFade=false,focusBoost=false}={}){
  return new T.ShaderMaterial({
@@ -144,7 +144,8 @@ function fourLaneDeckMaterial(){
   uniforms:{
    uTime:worldFx.uTime,
    uFogColor:worldFx.uFogColor,
-   uPulse:worldFx.uPulse
+   uPulse:worldFx.uPulse,
+   uAlpha:{value:1.0}
   },
   vertexShader:`
    varying vec3 vLocalPos;
@@ -160,6 +161,7 @@ function fourLaneDeckMaterial(){
    uniform float uTime;
    uniform vec3 uFogColor;
    uniform float uPulse;
+   uniform float uAlpha;
    varying vec3 vLocalPos;
    varying vec3 vWorldPos;
 
@@ -173,25 +175,29 @@ function fourLaneDeckMaterial(){
     float lf=clamp((x+2.08)/1.04,0.0,3.999);
     float u=fract(lf)-0.5; // [-0.5, 0.5]
 
-    // 压暗深黑靛透视底板，确保冷青光刃在亮霓虹反光背景里依然一眼清晰
-    vec3 col=vec3(0.008,0.013,0.030);
-    // 细亮冷青白分轨线（极简干净）
-    float divLine=smoothstep(0.472,0.494,abs(u));
-    vec3 railTint=mix(vec3(0.28,0.84,1.0),vec3(0.92,0.28,0.62),smoothstep(0.0,1.0,(x+2.08)/4.16));
-    col+=railTint*divLine*(0.36+0.12*uPulse);
+    // 克制哑光黑曜石底板（#080c16），与音符拉开极致干净的高级对比度
+    vec3 col=vec3(0.011,0.015,0.028);
+    // 极微弱轨道色氛围提示（克制不花哨）
+    vec3 lCol = lf < 1.0 ? vec3(0.22,0.74,0.97) : lf < 2.0 ? vec3(0.51,0.55,0.97) : lf < 3.0 ? vec3(0.96,0.73,0.38) : vec3(0.96,0.25,0.37);
+    col += lCol * (0.014 + 0.010 * uPulse) * (1.0 - smoothstep(0.18, 0.48, abs(u)));
 
-    // 极轻度 4m 节拍小节横线（不抢音符）
-    float beatLine=1.0-smoothstep(0.010,0.032,min(z4,4.0-z4));
-    col+=vec3(0.14,0.28,0.46)*beatLine*(0.13+0.08*uPulse);
+    // 极细发丝级冷银分轨线（像乐谱五线谱一样利落清爽）
+    float divLine=smoothstep(0.478,0.495,abs(u));
+    col+=vec3(0.56,0.68,0.84)*divLine*(0.24+0.08*uPulse);
 
-    // 外缘左右霓虹边线（左冷青 / 右霓虹粉）
-    float outerEdge=smoothstep(1.94,2.06,abs(x));
-    vec3 sideTint=x<0.0?vec3(0.16,0.92,1.0):vec3(1.0,0.22,0.52);
-    col+=sideTint*outerEdge*(0.46+0.20*uPulse);
+    // 节拍小节横线（含蓄辅助读谱）
+    float beatLine=1.0-smoothstep(0.008,0.028,min(z4,4.0-z4));
+    col+=vec3(0.32,0.44,0.62)*beatLine*(0.14+0.08*uPulse);
 
-    float fog=smoothstep(12.0,46.0,dist);
+    // 外缘精致细长发光边轨（左冰川蓝 / 右玫瑰红，干净利落无廉价荧光溢出）
+    float outerEdge=smoothstep(1.96,2.06,abs(x));
+    float innerRim=smoothstep(1.88,1.95,abs(x))*(1.0-smoothstep(1.95,2.00,abs(x)));
+    vec3 sideTint=x<0.0?vec3(0.24,0.78,0.98):vec3(0.95,0.32,0.48);
+    col+=sideTint*outerEdge*(0.48+0.18*uPulse) + vec3(0.86,0.93,1.0)*innerRim*(0.16+0.08*uPulse);
+
+    float fog=smoothstep(13.0,46.0,dist);
     col=mix(col,uFogColor,fog*0.52);
-    float alpha=mix(0.93,0.80,fog);
+    float alpha=mix(0.94,0.82,fog)*uAlpha;
 
     gl_FragColor=vec4(col,alpha);
     #include <colorspace_fragment>
@@ -205,13 +211,12 @@ export function floorKit(){
  const {bar,build}=kit()
  for(let j=-1;j<12;j++){
   const z=-j*4
-  // 两侧低矮赛博护边
+  // 两侧极简精工金属低护边（去杂乱白斑块，高级暗钢+细光槽）
   for(const s of [-1,1]){
-   const a=s*2.16
-   bar(dark,a,.08,z,.14,.18,3.99)
-   bar(steel,a,.175,z,.1,.02,3.88)
-   bar(s<0?LANE_COLORS[0]:LANE_COLORS[3],a,.188,z,.05,.014,3.76)
-   bar(white,a,.196,z,.08,.02,.28)
+   const a=s*2.15
+   bar(0x0b101d,a,.06,z,.11,.12,3.99)
+   bar(0x27344a,a,.125,z,.07,.014,3.92)
+   bar(s<0?0x38bdf8:0xf43f5e,a,.134,z,.024,.010,3.88)
   }
  }
  group.add(build())

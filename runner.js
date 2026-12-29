@@ -11,14 +11,18 @@ import { spawnDepth } from './approach.js'
 import { tuningPanel } from './tuning.js'
 import {bladeTrail} from './blade-trail.js'
 import './run.css'
-import {lobbyMarkup,songList} from './lobby.js'
+import {lobbyMarkup,songList,chartLevel,chartBreakdown} from './lobby.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Vector3, AnimationMixer, HemisphereLight, DirectionalLight } from 'three'
-import { rainBudget, makeLoop, camera, scene, renderer, ronin, oni, blade, load, weather, setFxState, setTheme, animateParts, grip } from './world.js'
-import { audioBus, setMix, sound, strike, feedbackSound, keyClick, hitDetail, countdownBeep, isKeySoundEnabled, setKeySoundEnabled } from './audio.js'
+import { rainBudget, makeLoop, camera, scene, renderer, ronin, oni, blade, load, weather, setFxState, setTheme, animateParts, grip, setMirrorEnabled } from './world.js'
+import {
+  audioBus, startTrackAudition, stopTrackAudition, unlockAudition, getAuditionWave, isAuditionPlaying,
+  preloadHeyVoice, playHeyVoice, setMix, sound, strike, feedbackSound, keyClick, hitDetail,
+  countdownBeep, isKeySoundEnabled, setKeySoundEnabled
+} from './audio.js'
 import {
   KEYS, WINDOWS_BY_DIFF, gradeInput, loadCharts, getChart, preloadAizoBuffer, aizoClock, clock as fallbackClock,
-  defaults, getSettings, setSettings, getBestRecord, saveBestRecord, slideLaneAt, approachTimeMs
+  defaults, getSettings, setSettings, getBestRecord, saveBestRecord, chartSignature, slideLaneAt, approachTimeMs
 } from './score.js'
 import { track, LANE_X, LANE_COLORS, JUDGE_Z } from './track.js'
 
@@ -28,7 +32,7 @@ const ctx = fx.getContext('2d')
 const mix = (a, b, t) => a + (b - a) * t
 const clamp = x => Math.max(0, Math.min(x, 1))
 const smooth = x => x * x * (3 - 2 * x)
-const KEY_HEX = ['#38f2ff', '#9b5cff', '#ffae34', '#ff2456']
+const KEY_HEX = ['#38bdf8', '#818cf8', '#f5b961', '#f43f5e']
 const query = new URLSearchParams(location.search)
 const minimal = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -41,9 +45,17 @@ const reducedFlash = () => minimal.matches || settings.reduceFlash
 let chartsMeta = { title: 'AIZO', bpm: 197.4, beatSec: 60 / 197.4, firstBeatSec: 0.2886, durationSec: 227.23, shortEndSec: 95 }
 let aizoBuffer = null
 
-let portrait, ratio, mouseX = 0, mouseY = 0, driftX = 0, driftY = 0
+let portrait, ratio, mouseX = 0, mouseY = 0, driftX = 0, driftY = 0, inspectCam = null
+// 结算一镜到底运镜状态 + 实时试听波形复用缓存（主循环零 GC）
+let endShot = null
+const _camCurLook = new Vector3(0, 1.06, 0)
+const _waveRaw = [0, 0, 0, 0]
+const _waveSmooth = [0.22, 0.22, 0.22, 0.22]
 const drawStage=createRainStage(scene,ronin)
 const trail=bladeTrail(scene,blade,grip)
+const PREP_SECONDS = 5
+const ENTRANCE_SECONDS = 3
+let watching=false
 let replaying=false, drive=0, milestone=0, chorus=0, breath=0
 let mode = 'home', zoom = 0, time = 0, last = performance.now()
 let combo = 0, maxCombo = 0, scorePoints = 0, muted = false, hue = '#38f2ff', side = 0
@@ -103,16 +115,23 @@ document.body.insertAdjacentHTML('beforeend',
   '<div id="touch-zone" aria-label="触控判定区"><div id="lanes" role="group" aria-label="轨道按键">' +
     KEYS.map((k, i) => `<button type="button" data-key="${k}" data-lane="${i}" style="--lc:${KEY_HEX[i]}"><span class="lfx hit"></span><span class="lfx bad"></span><b>${k}</b><i></i></button>`).join('') +
   '</div></div>' +
+  '<div id="prepare" hidden></div>' +
+  '<div id="intro-banner" aria-hidden="true"><b id="ib-tag"></b><strong id="ib-title"></strong><span id="ib-meta"></span></div>' +
   '<div id="countdown-overlay"><div id="countdown-num" role="status" aria-live="polite">3</div></div>' +
   '<div id="pause-modal"><div class="pause-card"><h2>PAUSED</h2>' +
     '<button type="button" class="primary" id="btn-resume">继续 (3-2-1)</button>' +
     '<button type="button" id="btn-restart">重新开始 (R)</button>' +
     '<button type="button" id="tune-pause">游戏设置</button>' +
     '<button type="button" id="btn-pause-ks">打击音效: 开</button>' +
-    '<button type="button" id="btn-pause-home">返回标题</button>' +
+    '<button type="button" id="btn-pause-home">返回选歌</button>' +
   '</div></div>'
 )
 
+const readyLabel = $('#prepare')
+const introBanner = $('#intro-banner')
+const ibTag = $('#ib-tag')
+const ibTitle = $('#ib-title')
+const ibMeta = $('#ib-meta')
 const hitEl = $('#hit')
 const hitFlEl = $('#hit-fl')
 $('#judge-line-box').insertBefore(hitEl, hitFlEl)
@@ -128,11 +147,13 @@ const comboNumEl = $('#combo-num')
 const progressEl = $('#progress')
 
 $('.tools').insertAdjacentHTML('afterbegin',
+  '<button id="leave-watch" aria-label="退出观谱，返回选歌" title="返回选歌" hidden>←</button>' +
   '<button id="pause-btn" aria-label="暂停" title="暂停 (Esc)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>'
 )
 $('dialog #rank').insertAdjacentHTML('afterend', '<div id="res-badge"></div>')
 $('.tools').insertAdjacentHTML('beforeend','<button id="tune-home" aria-label="游戏设置"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18M8 4v4m8 2v4M9 16v4"/></svg></button>')
 $('dialog small').textContent = 'RESULT'
+$('#home').textContent = '返回选歌'
 
 const lanesEl = $('#lanes')
 const laneButtons = [...document.querySelectorAll('#lanes button')]
@@ -220,19 +241,18 @@ function updateTouchLayout() {
 
   const toolsRect = document.querySelector('header')?.getBoundingClientRect()
   const headerBottom = toolsRect && toolsRect.height > 0 ? toolsRect.bottom : 56
-  // 覆盖整个下半屏直到判定线上方安全余量，避免拇指偏上漏判
-  const topPad = isMobileLand ? Math.max(115, h * 0.34) : Math.max(96, h * 0.18)
-  const top = Math.max(Math.ceil(headerBottom + 6), Math.min(Math.round(judgeY - topPad), Math.round(h * 0.52)))
+  // 扩大下半屏触控热区：向上覆盖判定线上方宽裕高度，向下直达屏幕最底端
+  const topPad = isMobileLand ? Math.max(132, h * 0.36) : Math.max(145, h * 0.25)
+  const top = Math.max(Math.ceil(headerBottom + 6), Math.min(Math.round(judgeY - topPad), Math.round(h * 0.44)))
 
-  // 底部视觉键槽精准贴合 3D 赛道底部投影：横屏贴底宽大通透，竖屏宽大紧接判定线下方
-  const lanesHeight = (isPortrait && h > 520) ? 84 : (isMobileLand ? 46 : 64)
-  const safeBottom = isMobileLand ? 4 : Math.max(h * 0.018, 12)
-  const lanesTop = Math.max(top + 24, Math.round(h - safeBottom - lanesHeight))
-  const lanesMidY = lanesTop + lanesHeight * 0.5
+  // 透明 4 轨触控槽从判定圆圈上方直延至屏幕底边，与 3D 赛道投影精确对齐
+  const lanesTop = Math.max(top + 12, Math.min(Math.round(judgeY - (isMobileLand ? 28 : 44)), h - 96))
+  const lanesHeight = Math.max(96, Math.round(h - lanesTop))
+  const lanesMidY = Math.min(h - 4, Math.max(judgeY, lanesTop + lanesHeight * 0.45))
   const targetSpan = projectDeckSpanAtY(Math.min(lanesMidY, fullSpanY), w, h) || { left: judgeLeft, width: judgeWidth }
-  const maxLanesW = Math.max(160, w - 8)
-  const lanesWidth = Math.max(200, Math.min(maxLanesW, Math.round(targetSpan.width)))
-  const lanesLeft = Math.max(4, Math.min(w - lanesWidth - 4, Math.round((w - lanesWidth) * 0.5)))
+  const maxLanesW = Math.max(180, w - 4)
+  const lanesWidth = Math.max(220, Math.min(maxLanesW, Math.round(targetSpan.width)))
+  const lanesLeft = Math.max(2, Math.min(w - lanesWidth - 2, Math.round((w - lanesWidth) * 0.5)))
 
   // 判定文字（PERFECT / FAST / LATE）悬于判定线上方清爽区，不挡角色也不盖住判定环
   const judgeBoxTop = Math.max(Math.ceil(headerBottom + 14), Math.round(judgeY - (isMobileLand ? 96 : 126)))
@@ -254,6 +274,7 @@ function updateTouchLayout() {
   rootStyle.setProperty('--touch-top', top + 'px')
   rootStyle.setProperty('--lanes-left', lanesLeft + 'px')
   rootStyle.setProperty('--lanes-width', lanesWidth + 'px')
+  rootStyle.setProperty('--lanes-height', lanesHeight + 'px')
   rootStyle.setProperty('--lanes-tx', 'none')
   rootStyle.setProperty('--judge-box-top', judgeBoxTop + 'px')
 }
@@ -263,34 +284,78 @@ function mapTouchPoint(clientX, clientY) {
     updateTouchLayout()
   }
   const rect = lanesEl.getBoundingClientRect()
-  // 落在底部视觉键槽垂直范围内时，与 4 个按钮边框像素级对齐（按键本身已对齐 3D 底部投影）
+  // 落在底部透明触控槽垂直范围内时，与 4 轨水平投影像素级对齐
   if (rect.width > 0 && rect.height > 0 && clientY >= rect.top - 4) {
-    const laneW = rect.width / 4
-    const lane = Math.max(0, Math.min(3, Math.floor((clientX - rect.left) / Math.max(1, laneW))))
-    return { lane, left: rect.left, width: rect.width, laneW }
+    const laneW = Math.max(1, rect.width / 4)
+    const raw = (clientX - rect.left) / laneW
+    const lane = Math.max(0, Math.min(3, Math.floor(raw)))
+    const relInLane = Math.max(0, Math.min(1, raw - lane))
+    return { lane, left: rect.left, width: rect.width, laneW, relInLane }
   }
-  // 判定线及整个中下屏赛道区：直接由 3D 赛道平面射线交点映射 4 轨（所见即所点）
+  // 判定线上方中下屏热区：直接由 3D 赛道平面射线交点映射 4 轨（所见即所点）
   const sy = Math.min(Math.max(clientY, touchLayout.top), touchLayout.fullSpanY)
   const span = projectDeckSpanAtY(sy, innerWidth, innerHeight)
   const left = span ? span.left : touchLayout.judgeLeft
   const width = span ? span.width : touchLayout.judgeWidth
   const laneW = Math.max(1, width / 4)
-  const lane = Math.max(0, Math.min(3, Math.floor((clientX - left) / laneW)))
-  return { lane, left, width, laneW }
+  const raw = (clientX - left) / laneW
+  const lane = Math.max(0, Math.min(3, Math.floor(raw)))
+  const relInLane = Math.max(0, Math.min(1, raw - lane))
+  return { lane, left, width, laneW, relInLane }
 }
 
-// 渲染预算控制：合理限制桌面与手机 pixelRatio 上限，避免高密度段发烫掉帧
-const mobile=matchMedia('(pointer:coarse)')
-let lowQuality=localStorage.getItem('nr-quality')?localStorage.getItem('nr-quality')==='low':mobile.matches
+// 边界防邻轨误触：仅当落点贴近两轨交界线（<16% 轨宽）且本轨无音符、邻轨有待判音符时，智能吸附到邻轨
+function resolveTouchDownLane(hit, event) {
+  const l = hit.lane
+  let neighbor = -1
+  if (hit.relInLane < 0.16 && l > 0) neighbor = l - 1
+  else if (hit.relInLane > 0.84 && l < 3) neighbor = l + 1
+  if (neighbor < 0 || !clockSource || !events.length) return l
+  const curBeat = inputBeat(event)
+  if (curBeat === null) return l
+  const beatSec = chartsMeta.beatSec || (60 / chartsMeta.bpm)
+  const hasRelevant = targetLane => {
+    for (let i = 0; i < events.length; i++) {
+      const n = events[i]
+      if (n.done) continue
+      if (n.holding) {
+        const activeLane = n.type === 'slide' ? slideLaneAt(n, curBeat) : n.lane
+        if (Math.abs(activeLane - targetLane) <= 0.72) return true
+        continue
+      }
+      const ms = (curBeat - n.at) * beatSec * 1000
+      if (ms < -190) break
+      if (n.lane === targetLane && Math.abs(ms) <= 185) return true
+    }
+    return false
+  }
+  if (!hasRelevant(l) && hasRelevant(neighbor)) return neighbor
+  return l
+}
+
+// 三档渲染预算控制（低 / 中 / 高）：手机默认甜点「中画质」兼顾清晰度与稳帧，桌面默认「高画质」
+const mobile = matchMedia('(pointer:coarse)')
+const QUALITY_ORDER = ['high', 'medium', 'low']
+const QUALITY_LABEL = { high: '画质 · 高', medium: '画质 · 中', low: '画质 · 低' }
+const savedQ = localStorage.getItem('nr-quality')
+let qualityTier = QUALITY_ORDER.includes(savedQ) ? savedQ : (mobile.matches ? 'medium' : 'high')
+function qualityBudget() {
+  if (qualityTier === 'low') return { maxDpr: 1.0, maxPixels: 520000 }
+  if (qualityTier === 'medium') return { maxDpr: 1.45, maxPixels: 1050000 }
+  return portrait || mobile.matches
+    ? { maxDpr: 1.65, maxPixels: 1280000 }
+    : { maxDpr: 1.7, maxPixels: 1880000 }
+}
 function resize() {
-  rainBudget(lowQuality)
-  $('#quality').textContent=lowQuality?'画质 · 低':'画质 · 高'
-  $('#quality').setAttribute('aria-pressed',String(lowQuality))
+  rainBudget(qualityTier)
+  const qBtn = $('#quality')
+  qBtn.textContent = QUALITY_LABEL[qualityTier]
+  qBtn.dataset.tier = qualityTier
+  qBtn.setAttribute('aria-pressed', String(qualityTier !== 'low'))
   const w = (fx.width = innerWidth)
   const h = (fx.height = innerHeight)
   portrait = w / h < 0.8
-  const maxDpr = lowQuality ? 1 : portrait || mobile.matches ? 1.35 : 1.5
-  const maxPixels = lowQuality ? 480000 : portrait || mobile.matches ? 900000 : 1600000
+  const { maxDpr, maxPixels } = qualityBudget()
   ratio = Math.min(devicePixelRatio, maxDpr, Math.sqrt(maxPixels / Math.max(1, w * h)))
   renderer.setPixelRatio(ratio)
   renderer.setSize(w, h)
@@ -311,14 +376,17 @@ function audio(on) {
   sound('start')
   sound(on ? 'unmute' : 'mute')
   $('#audio').setAttribute('aria-pressed', String(on))
+  if (on && mode === 'home') unlockAudition()
+  tuning?.sync?.(settings, isKeySoundEnabled(), minimal.matches, muted)
 }
 $('#audio').onclick = () => audio($('#audio').getAttribute('aria-pressed') !== 'true')
 if (!document.fullscreenEnabled) $('#full').hidden = true
 $('#full').onclick = () =>
   document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
 
-function popHey(ms = 1100) {
+function popHey(ms = 1100, withVoice = false) {
   heyBubble.classList.add('show')
+  if (withVoice && !replaying && !query.has('inspect')) playHeyVoice()
   clearTimeout(heyTimer)
   heyTimer = setTimeout(() => heyBubble.classList.remove('show'), ms)
 }
@@ -328,26 +396,76 @@ const tuning = tuningPanel(patch => {
     const { curve, offsetMs, distance, bgm, sfx } = defaults
     patch = { curve, offsetMs, distance, bgm, sfx, reduceShake:false, reduceFlash:false, scrollSpeed: defaults[settings.difficulty] }
     setKeySoundEnabled(true)
+    if (muted) audio(true)
   }
+  if (patch.unmute) {
+    if (muted) audio(true)
+    updateSettingsUI()
+    return
+  }
+  if ((patch.bgm > 0 || patch.sfx > 0) && muted) audio(true)
   if (patch.sfx > 0) setKeySoundEnabled(true)
   settings = setSettings(patch, settings)
-  if (patch.offsetMs !== undefined && mode === 'paused') {
+  if (!watching && patch.offsetMs !== undefined && mode === 'paused') {
     clockSource?.setOffset?.(settings.offsetMs)
     if (clockSource) b = clockSource.now()
   }
   updateSettingsUI()
 })
 $('#quality').onclick=()=>{
-  lowQuality=!lowQuality
-  localStorage.setItem('nr-quality',lowQuality?'low':'high')
+  const nextIdx = (QUALITY_ORDER.indexOf(qualityTier) + 1) % QUALITY_ORDER.length
+  qualityTier = QUALITY_ORDER[nextIdx]
+  localStorage.setItem('nr-quality', qualityTier)
   resize()
 }
 resize()
 let selectedPack, defaultMeta, browsing=false, menuZoom=0
-const upload = $('#upload-song'), restore = $('#restore-song'), fileInput = $('#local-song')
+const upload = $('#upload-song'), restore = $('#restore-song'), fileInput = $('#local-song'), customTag = $('#custom-song-tag')
 const songStatus = $('#song-status')
 const picker = $('#catalog')
 const renderList=songList(picker,entry=>switchSong(()=>openSong(entry),'载入中…'))
+$('#watch').onclick = () => {
+  if (muted || !settings.sfx) {
+    songStatus.textContent = '请先开启声音并调高打击音量'
+    return
+  }
+  start(null, true)
+}
+$('#leave-watch').onclick = () => $('#btn-pause-home').click()
+
+// 统一当前选中曲无缝交叉淡入淡出试听逻辑（主页默认播第 1 首 AIZO，选哪首平滑切哪首）
+let auditionSeq = 0
+function currentSongId() {
+  return selectedPack ? (selectedPack.entry?.id || selectedPack.id || 'custom') : 'aizo'
+}
+function syncAudition(fadeSec = 0.36) {
+  const want = mode === 'home' && !watching && !document.hidden && !query.has('inspect')
+  if (!want) {
+    auditionSeq++
+    stopTrackAudition(0.20)
+    return
+  }
+  const seq = ++auditionSeq
+  const id = currentSongId()
+  const readyBuf = selectedPack?.buffer ?? aizoBuffer
+  if (readyBuf) {
+    startTrackAudition(readyBuf, { id, fadeSec })
+    return
+  }
+  preloadAizoBuffer().then(buf => {
+    if (!aizoBuffer) aizoBuffer = buf
+    if (seq !== auditionSeq || mode !== 'home' || watching || document.hidden) return
+    if (!selectedPack) startTrackAudition(buf, { id: 'aizo', fadeSec })
+  }).catch(() => {})
+}
+const tryUnlockAudition = () => {
+  if (mode === 'home' && !muted && !document.hidden) {
+    if (selectedPack?.buffer || aizoBuffer) unlockAudition()
+  }
+}
+window.addEventListener('pointerdown', tryUnlockAudition, { passive: true })
+window.addEventListener('keydown', tryUnlockAudition, { passive: true })
+
 function browse(on){
   browsing=on
   document.body.classList.toggle('browsing',on)
@@ -361,10 +479,15 @@ function browse(on){
 function selectSong(song) {
   selectedPack = song
   chartsMeta = song?.meta ?? defaultMeta
-  restore.hidden = !song
+  const isCustom = !!(song && !song.entry)
+  restore.hidden = !isCustom
+  if (customTag) {
+    customTag.hidden = !isCustom
+    if (isCustom) customTag.textContent = `当前自选曲：${chartsMeta.title}（${chartsMeta.bpm.toFixed(1)} BPM · 已自动生成简单/高难谱面）`
+  }
   songStatus.textContent=''
-  if(!reducedMotion())$('.launch>div').animate([{transform:'scale(.96,1.05)'},{transform:'scale(1)'}],{duration:330,easing:'cubic-bezier(.34,1.56,.64,1)'})
   updateSettingsUI()
+  syncAudition(0.36)
 }
 upload.onclick = () => fileInput.click()
 restore.onclick = () => selectSong()
@@ -377,22 +500,32 @@ fileInput.onchange = async () => {
   await switchSong(() => prepareSong(file), '分析中…')
 }
 async function switchSong(load, message) {
-  picker.disabled = upload.disabled = restore.disabled = $('#launch').disabled = true
+  const diffBtns = document.querySelectorAll('#song-panel button[data-diff]')
+  const watchBtn = $('#watch')
+  watchBtn.disabled = picker.disabled = upload.disabled = restore.disabled = $('#launch').disabled = true
+  diffBtns.forEach(btn => { btn.disabled = true })
   songStatus.textContent = message
   try {
-    const song=await load()
-    picker.disabled=false
+    const song = await load()
+    picker.disabled = false
     selectSong(song)
   } catch (error) {
     selectSong(selectedPack)
     songStatus.textContent = error.message
   } finally {
     picker.disabled = upload.disabled = restore.disabled = false
-    $('#launch').disabled = $('#actor').disabled
+    diffBtns.forEach(btn => { btn.disabled = false })
+    const actorBusy = $('#actor').disabled
+    $('#launch').disabled = watchBtn.disabled = actorBusy
   }
 }
 
 minimal.addEventListener('change',updateSettingsUI)
+function selectedLevel() {
+  const id = selectedPack ? selectedPack.entry?.id : 'aizo'
+  const level = chartLevel(id,settings.difficulty)
+  return level ? ' Lv.'+level : ''
+}
 function updateSettingsUI() {
   document.querySelectorAll('#song-panel button[data-diff]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.diff === settings.difficulty))
@@ -402,9 +535,13 @@ function updateSettingsUI() {
   const local=selectedPack && !selectedPack.entry
   const sec=Math.floor(chartsMeta.shortEndSec)
   $('#local-info').textContent=local?chartsMeta.bpm.toFixed(1)+' BPM · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):''
-  if(!picker.disabled) songStatus.textContent=settings.difficulty==='hard'?'高难 · ↑ 上滑 / 空格':'简单 · D F J K'
+  const id = selectedPack ? selectedPack.entry?.id : 'aizo'
+  const detail = chartBreakdown(id, settings.difficulty)
+  if(!picker.disabled) songStatus.textContent = detail
+    ? (settings.difficulty==='hard' ? '高难' : '简单') + selectedLevel() + ' · ' + detail
+    : (settings.difficulty==='hard' ? '高难'+selectedLevel()+' · ↑ 上滑 / 空格' : '简单'+selectedLevel()+' · D F J K')
   setMix(settings)
-  tuning.sync(settings, isKeySoundEnabled(),minimal.matches)
+  tuning.sync(settings, isKeySoundEnabled(), minimal.matches, muted)
   document.body.classList.toggle('reduce-motion',reducedMotion())
   document.body.classList.toggle('reduce-flash',reducedFlash())
   if (takeMode) {
@@ -457,7 +594,8 @@ function effects() {
   ctx.lineWidth = 1.2
   ctx.beginPath()
   const cx = w * 0.5, cy = h * 0.34
-  for (let i = 0; i < (lowQuality?20:rays.length); i++) {
+  const rayLimit = qualityTier === 'low' ? 16 : qualityTier === 'medium' ? 32 : rays.length
+  for (let i = 0; i < rayLimit; i++) {
     const r0 = rays[i]
     const radius = 0.28 + ((time * 1.85 + r0[1]) % 1) * 0.52
     const dx = w * Math.cos(r0[0]), dy = h * Math.sin(r0[0])
@@ -510,7 +648,7 @@ function status() {
     lastScoreShown = scorePoints
     scoreValEl.textContent = scorePoints.toLocaleString()
   }
-  const tag = (settings.difficulty === 'hard' ? 'HARD' : 'SIMPLE') + (selectedPack && !selectedPack.entry ? ' · LOCAL' : ' · SHORT')
+  const tag = (watching ? 'AUTO · 观谱' : settings.difficulty === 'hard' ? 'HARD' : 'SIMPLE') + (selectedLevel() || ' · LOCAL')
   if (tag !== lastModeTag) {
     lastModeTag = tag
     modeTagEl.textContent = tag
@@ -570,14 +708,23 @@ function showJudge(label, colorHex, flTag = '', dur = 0.42) {
 }
 
 let runId=0
-async function start(source = null) {
+async function start(source = null, auto = false) {
   if (loading || $('#actor').disabled || picker.disabled) return
+  auditionSeq++
+  stopTrackAudition(0.18)
+  endShot = null
+  document.body.classList.remove('instant-result')
+  watching = auto
+  $('#leave-watch').hidden = !auto
+  $('#btn-pause-home').textContent = '返回选歌'
+  $('#btn-pause-ks').hidden = auto
   take=undefined
   const prior=$('#take-download')
   if (prior) { URL.revokeObjectURL(prior.href); prior.remove() }
   const run=++runId
   clearInterval(countdownTimer)
   clockSource?.stop?.()
+  clockSource = null
 
   inputEpoch = performance.now()
   previousScanBeat = 0
@@ -609,22 +756,37 @@ async function start(source = null) {
   hitEl.textContent = ''
   hitFlEl.textContent = ''
   setPenguinAction('waddle')
-  popHey(950)
+  popHey(1150, true)
+  // Prepare sleek opening track banner (shown during first 2.5s of 5s prep, gone before 2s quiet read window)
+  ibTag.textContent = (auto ? 'AUTO · 观谱' : settings.difficulty === 'hard' ? 'HARD' : 'SIMPLE') + (selectedLevel() || '')
+  ibTitle.textContent = selectedPack?.entry?.title || chartsMeta.title
+  ibMeta.textContent = `司冯版　·　${chartsMeta.bpm.toFixed(1)} BPM　·　${events.length} NOTES`
+  introBanner.classList.remove('show')
+  status()
 
   if (source?.now) {
     clockSource = source
   } else {
     try {
-      if (!selectedPack && !aizoBuffer) aizoBuffer = await preloadAizoBuffer()
+      if (!selectedPack && !aizoBuffer) {
+        readyLabel.hidden = false
+        readyLabel.textContent = '载入音频…'
+        aizoBuffer = await preloadAizoBuffer()
+      }
       if(run!==runId) return
-      clockSource = aizoClock(selectedPack?.buffer ?? aizoBuffer, chartsMeta, settings.lengthMode, settings.offsetMs)
+      clockSource = aizoClock(selectedPack?.buffer ?? aizoBuffer, chartsMeta, settings.lengthMode, auto ? 0 : settings.offsetMs, auto ? events : null, PREP_SECONDS)
     } catch (err) {
       if(run!==runId) return
+      if (auto) {
+        $('#btn-pause-home').click()
+        songStatus.textContent = '观谱音频加载失败'
+        return
+      }
       console.warn('AIZO 音频解码失败，回退合成鼓点:', err)
       clockSource = fallbackClock()
     }
   }
-  if (takeMode && !selectedPack && settings.difficulty==='hard' && !source && clockSource.eventSeconds)
+  if (!auto && takeMode && !selectedPack && settings.difficulty==='hard' && !source && clockSource.eventSeconds)
     take=playTake(events,chartsMeta,clockSource,settings)
   if(document.hidden && mode==='fight') pauseGame()
   else if(mode==='paused'||mode==='countdown') clockSource?.pause?.()
@@ -632,34 +794,71 @@ async function start(source = null) {
 }
 
 function finish() {
+  if (watching) return $('#btn-pause-home').click()
   clearInterval(countdownTimer)
   clockSource?.stop?.()
   clearTimeout(heyTimer)
   heyBubble.classList.remove('show')
+  introBanner.classList.remove('show')
   jump=landSquash=slashT=burst=0
+  // 结算一镜到底运镜：记录此刻镜头与主角真实位置，平滑弧线拉回低机位英雄结算特写
+  const instantEnd = query.has('inspect') || reducedMotion()
+  document.body.classList.toggle('instant-result', instantEnd)
+  endShot = {
+    t: instantEnd ? 1 : 0,
+    dur: 0.94,
+    fromCamPos: camera.position.clone(),
+    fromLook: _camCurLook.clone(),
+    fromFov: camera.fov,
+    fromRoninPos: ronin.position.clone(),
+    fromRoninRotY: ronin.rotation.y,
+    fromRoninScale: ronin.scale.y || 0.48
+  }
   screen('end')
   setPenguinAction('idle')
-  const acc = accuracy()
+  const acc = judgedCount ? accuracy() : 0
   const rank = rankFor(acc)
   const fullCombo = judgedCount===totalJudgements && counts.PERFECT+counts.GREAT===totalJudgements
   const badge = fullCombo ? (counts.GREAT ? 'FULL COMBO' : 'ALL PERFECT') : ''
+  const sig = chartSignature(events.length, Math.floor(chartsMeta.shortEndSec))
 
   const { isNewBest, best } = saveBestRecord(settings.difficulty, settings.lengthMode, {
     score: scorePoints, rank, accuracy: acc, maxCombo, badge
-  }, selectedPack?.id)
+  }, selectedPack?.id, sig)
   $('#rank').textContent = rank
   $('#res-badge').textContent = badge || (isNewBest ? 'NEW BEST' : '')
+  $('#res-badge').dataset.tier = badge === 'ALL PERFECT' ? 'ap' : badge === 'FULL COMBO' ? 'fc' : isNewBest ? 'best' : ''
   const timing = hitTiming(events)
   const mean = timing.mean===null ? '—' : (timing.mean>0?'+':'')+timing.mean.toFixed(1)+' ms'
-  $('dialog p').textContent =
-    `总分 ${scorePoints.toLocaleString()}${isNewBest ? '  ★ NEW BEST' : ''}\n` +
-    `历史最高 ${best.score.toLocaleString()} (${best.rank})\n` +
-    `准确率 ${acc.toFixed(1)}%　Max Combo ${maxCombo}\n` +
-    `PERFECT ${counts.PERFECT}　GREAT ${counts.GREAT}　GOOD ${counts.GOOD}　BAD ${counts.BAD}　MISS ${counts.MISS}\n` +
-    `命中分布　FAST ${timing.fast}　正中 ${timing.exact}　LATE ${timing.late}\n` +
-    `平均偏移 ${mean}　（负早 / 正晚）`
+  const lines = [
+    `总分 ${scorePoints.toLocaleString()}${isNewBest ? '  ★ NEW BEST' : ''}`,
+    `历史最高 ${best.score.toLocaleString()} (${best.rank})`,
+    [`准确率 ${acc.toFixed(1)}%`, `Max Combo ${maxCombo}`],
+    [`PERFECT ${counts.PERFECT}`, `GREAT ${counts.GREAT}`, `GOOD ${counts.GOOD}`, `BAD ${counts.BAD}`, `MISS ${counts.MISS}`],
+    [`命中分布`, `FAST ${timing.fast}`, `正中 ${timing.exact}`, `LATE ${timing.late}`],
+    [`平均偏移 ${mean}`, `（负早 / 正晚）`]
+  ]
+  const p = $('dialog p')
+  p.replaceChildren()
+  lines.forEach((line, idx) => {
+    if (idx) p.append(document.createTextNode('\n'))
+    if (typeof line === 'string') {
+      p.append(document.createTextNode(line))
+    } else {
+      line.forEach((chunk, ci) => {
+        if (ci) p.append(document.createTextNode('　'))
+        const span = document.createElement('span')
+        span.className = 'res-chip'
+        span.textContent = chunk
+        p.append(span)
+      })
+    }
+  })
   updateSettingsUI()
-  $('dialog').showModal()
+  const dlg = $('dialog')
+  dlg.showModal()
+  // 避免模态框刚弹出时浏览器默认给主按钮套上生硬表单聚焦环（键盘 Tab 仍正常触发 :focus-visible）
+  try { document.activeElement?.blur?.() } catch {}
   take?.finish({...counts},extraBad)
   take=undefined
 }
@@ -702,21 +901,42 @@ $('#play').onclick = () => browse(true)
 $('#shelf-back').onclick = () => browse(false)
 $('#launch').onclick = () => start()
 $('#retry').onclick = () => start()
-$('#btn-restart').onclick = () => start()
+$('#btn-restart').onclick = () => start(null, watching)
 $('#pause-btn').onclick = pauseGame
 $('#btn-resume').onclick = resumeGame
-$('#home').onclick = $('#btn-pause-home').onclick = () => {
+$('#home').onclick = () => {
   clearInterval(countdownTimer)
   clockSource?.stop?.()
   runId++
   take=undefined
+  introBanner.classList.remove('show')
   screen('home')
-  browse(false)
+  $('#leave-watch').hidden = true
+  watching = false
+  browse(true)
   setPenguinAction('idle')
-  zoom = 0; lane = rail = lastRail = actorTargetRail = 1
+  zoom = 0; endShot = null; lane = rail = lastRail = actorTargetRail = 1
   lastInputLane = -1; lastInputAt = -Infinity; chordLockUntil = 0
   burst = jump = slashT = landSquash = 0
   updateSettingsUI()
+  syncAudition(0.42)
+}
+$('#btn-pause-home').onclick = () => {
+  clearInterval(countdownTimer)
+  clockSource?.stop?.()
+  runId++
+  take=undefined
+  introBanner.classList.remove('show')
+  screen('home')
+  $('#leave-watch').hidden = true
+  browse(true)
+  watching = false
+  setPenguinAction('idle')
+  zoom = 0; endShot = null; lane = rail = lastRail = actorTargetRail = 1
+  lastInputLane = -1; lastInputAt = -Infinity; chordLockUntil = 0
+  burst = jump = slashT = landSquash = 0
+  updateSettingsUI()
+  syncAudition(0.42)
 }
 $('dialog').oncancel = e => { e.preventDefault(); $('#home').click() }
 
@@ -896,23 +1116,42 @@ function pressLane(l, event) {
   if (curBeat===null) return
   const beatSec = chartsMeta.beatSec || (60 / chartsMeta.bpm)
 
-  // Re-gripping a live hold is not a second tap.
+  // Re-gripping a live hold is not a second tap — UNLESS the hold is already
+  // within release grace near its tail AND a fresh same-lane note is already
+  // inside the GREAT hit window (prevents swallowing tight hold-to-tap notes).
+  const isTouch = event.pointerType === 'touch'
+  const candidate = nearestInput(curBeat, l, false, !isTouch)
   const brokenSlide = events.find(n => {
     if (n.done || !n.holding || curBeat>=n.at+n.duration || n.holdReleaseAt < 0) return false
     const targetLane = n.type === 'slide' ? slideLaneAt(n, curBeat) : n.lane
     return Math.abs(l - targetLane) <= 0.85
   })
   if (brokenSlide) {
-    brokenSlide.holdReleaseAt = -1
-    return
+    const win = getWindows()
+    const tailRemainMs = (brokenSlide.at + brokenSlide.duration - curBeat) * beatSec * 1000
+    const candMs = candidate ? Math.abs((curBeat - candidate.at) * beatSec * 1000) : Infinity
+    if (candidate && tailRemainMs <= win.holdReleaseGraceMs && candMs <= win.great) {
+      // Cleanly complete the ending hold and let the new note register!
+      brokenSlide.holding = false
+      brokenSlide.done = true
+      brokenSlide.success = true
+    } else {
+      brokenSlide.holdReleaseAt = -1
+      return
+    }
   }
 
   // A finger may follow a slide or re-grip a hold without creating a stray tap.
   if (events.some(n=>n.holding && curBeat<n.at+n.duration && Math.abs(l-slideLaneAt(n,curBeat))<=.72)) return
-  const candidate = nearestInput(curBeat,l,false)
-  if (event.pointerType==='touch' && candidate?.type==='flick') {
+  if (isTouch && candidate?.type==='flick') {
     const pointer=activePointers.get(event.pointerId)
     if(pointer) pointer.flickTarget=candidate
+    return
+  }
+  // On desktop keyboard, pressing a lane key while a Flick is in window on that
+  // lane should neither auto-hit the Flick nor penalize/block an accompanying Space press.
+  if (!isTouch && !candidate && nearestInput(curBeat, l, true)) {
+    keyClick(l)
     return
   }
   if (bounced(l,curBeat*beatSec*1000)) return
@@ -923,13 +1162,14 @@ function pressLane(l, event) {
   judgeCandidate(candidate,curBeat)
 }
 
-function nearestInput(curBeat, laneIndex, flickOnly) {
+function nearestInput(curBeat, laneIndex, flickOnly, excludeFlick = false) {
   const win = getWindows()
   let best = null, distance = Infinity
   for (const n of events) {
     if (n.done || n.holding || (laneIndex>=0 && n.lane!==laneIndex)) continue
     const flick = n.type==='flick'
     if (flickOnly && !flick) continue
+    if (excludeFlick && flick) continue
     const ms = (curBeat-n.at)*chartsMeta.beatSec*1000
     if (ms < -win.earlyBad*1.15) break
     if (!gradeInput(ms,win,flick)) continue
@@ -963,7 +1203,7 @@ function triggerFlickAny(event, preferredLane = -1) {
     if (preferredLane<0) emptyPress(4,curBeat)
     return preferredLane<0
   }
-  if (bounced(n.lane,curBeat*chartsMeta.beatSec*1000)) return false
+  if (preferredLane>=0 && bounced(n.lane,curBeat*chartsMeta.beatSec*1000)) return false
   judgeCandidate(n,curBeat)
   return true
 }
@@ -990,15 +1230,38 @@ addEventListener('keydown', e => {
     if(mode==='home' && browsing)browse(false)
     if (mode === 'fight') { e.preventDefault(); pauseGame() }
     else if (mode === 'paused') { e.preventDefault(); resumeGame() }
+    else if (mode === 'countdown') { e.preventDefault(); clearInterval(countdownTimer); screen('paused') }
     return
   }
   if (e.code === 'KeyR' && (mode === 'fight' || mode === 'paused' || mode === 'end')) {
-    e.preventDefault(); start(); return
+    e.preventDefault(); start(null, watching); return
   }
   if (e.code === 'Enter' && mode === 'home' && !$('#play').disabled && document.activeElement.tagName !== 'BUTTON') {
     browsing ? start() : browse(true); return
   }
-  if (mode !== 'fight') return
+  // 选歌页键盘快捷操作：↑/↓ 顺滑切歌并切换试听，←/→ 切简单/高难
+  if (mode === 'home' && browsing && !picker.disabled) {
+    if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+      e.preventDefault()
+      const btns = [...picker.querySelectorAll('.song-card')]
+      const curIdx = btns.findIndex(btn => btn.getAttribute('aria-pressed') === 'true')
+      const nextIdx = curIdx < 0 ? 0 : (curIdx + (e.code === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length
+      btns[nextIdx]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      btns[nextIdx]?.click()
+      return
+    }
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+      e.preventDefault()
+      const targetDiff = e.code === 'ArrowLeft' ? 'simple' : 'hard'
+      if (settings.difficulty !== targetDiff) {
+        settings = setSettings({ difficulty: targetDiff })
+        updateSettingsUI()
+        sound('cue')
+      }
+      return
+    }
+  }
+  if (watching || mode !== 'fight') return
   if (e.code === 'Space') {
     take?.input(e,'down',4,settings.offsetMs)
     e.preventDefault()
@@ -1022,12 +1285,12 @@ addEventListener('keyup', e => {
   syncLaneButtons()
 })
 
-// 真多点触控：基于 3D 轨道投影覆盖整个下半屏到判定线上方，所见即所点，多指互不干扰
+// 真多点触控：覆盖宽大下半屏 + 轨缝智能吸附 + 高迟滞跨轨防邻轨误触
 touchZoneEl.addEventListener('pointerdown', e => {
-  if (mode !== 'fight') return
+  if (watching || mode !== 'fight') return
   e.preventDefault()
   const hit = mapTouchPoint(e.clientX, e.clientY)
-  const l = hit.lane
+  const l = resolveTouchDownLane(hit, e)
   take?.input(e,'down',l,settings.offsetMs)
   activePointers.set(e.pointerId, {
     lane: l,
@@ -1073,9 +1336,9 @@ touchZoneEl.addEventListener('pointermove', e => {
   st.flickTarget = null
   const next = hit.lane
   if (next !== st.lane) {
-    // 基于当前高度 3D 投影轨宽的迟滞防抖，防止拇指在分轨线微颤导致长条误松
+    // 提高基于当前 3D 轨宽的跨轨迟滞（20% 轨宽），彻底抑制手指边缘微颤误触邻轨
     const middle = hit.left + (st.lane + 0.5) * hit.laneW
-    const hysteresis = Math.max(5, Math.min(11, hit.laneW * 0.14))
+    const hysteresis = Math.max(8, Math.min(18, hit.laneW * 0.20))
     if (Math.abs(e.clientX - middle) < hit.laneW * 0.5 + hysteresis) return
     take?.input(e,'move',next,settings.offsetMs)
     st.lane = next
@@ -1108,7 +1371,16 @@ function suspendPlay(){
     screen('paused')
   }
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendPlay()})
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) {
+    auditionSeq++
+    stopTrackAudition(0.12)
+    if (browsing) updateSettingsUI()
+    suspendPlay()
+  } else {
+    syncAudition(0.32)
+  }
+})
 window.addEventListener('pagehide',suspendPlay)
 
 function isLaneNearHeld(targetLaneFloat) {
@@ -1134,15 +1406,20 @@ function updateJudgementsAndHolds() {
   for (let i = 0; i < events.length; i++) {
     const n = events[i]
     if (n.done) continue
+    if (watching && !n.holding && b >= n.at) {
+      // The sample is already on the audio clock. Only drive visuals here.
+      resolveHit('PERFECT', n, 0)
+      if (n.done) continue
+    }
     if (n.holding) {
       const endBeat = n.at + n.duration
       const curTarget = n.type === 'slide' ? slideLaneAt(n, b) : n.lane
-      const nearHeld = isLaneNearHeld(curTarget)
+      const nearHeld = watching || isLaneNearHeld(curTarget)
       if (nearHeld) {
         n.holdReleaseAt = -1
         while (b - n.lastTickBeat >= 0.25 && n.lastTickBeat + 0.25 <= endBeat + 0.02) {
           n.lastTickBeat += 0.25
-          if (n.lastTickBeat > b-.25 && n.lastTickBeat < endBeat &&
+          if (!watching && n.lastTickBeat > b-.25 && n.lastTickBeat < endBeat &&
               Math.round((n.lastTickBeat-n.at)*4)%2===0) hitDetail('pulse', Math.round(curTarget))
           laneFeedback[Math.round(curTarget)].kind='hold'
           laneFeedback[Math.round(curTarget)].hit = 0.72
@@ -1159,7 +1436,7 @@ function updateJudgementsAndHolds() {
         n.holding = false
         n.done = true
         n.success = true
-        hitDetail('release',Math.round(curTarget))
+        if (!watching) hitDetail('release',Math.round(curTarget))
         laneFeedback[Math.round(curTarget)].kind='hold'
         laneFeedback[Math.round(curTarget)].hit = 1
         hudDirty = true
@@ -1202,9 +1479,22 @@ function updateJudgementsAndHolds() {
 
 function frame(now) {
   const dt = held ? 0 : Math.min(0.075, (now - last) / 1000)
-  last = now; time += dt; frames++; elapsed += dt
-  if (elapsed > 2) {
-    if (frames < 72 && ratio > 0.78) { ratio = Math.max(0.75, ratio * 0.86); renderer.setPixelRatio(ratio) }
+  last = now; time += dt
+  if (mode === 'fight' && !held) {
+    frames++; elapsed += dt
+    if (elapsed > 2) {
+      const { maxDpr, maxPixels } = qualityBudget()
+      const targetRatio = Math.min(devicePixelRatio, maxDpr, Math.sqrt(maxPixels / Math.max(1, innerWidth * innerHeight)))
+      if (frames < 76 && ratio > 0.78) {
+        ratio = Math.max(0.75, ratio * 0.86)
+        renderer.setPixelRatio(ratio)
+      } else if (frames >= 112 && ratio < targetRatio - 0.04) {
+        ratio = Math.min(targetRatio, ratio * 1.08)
+        renderer.setPixelRatio(ratio)
+      }
+      elapsed = frames = 0
+    }
+  } else {
     elapsed = frames = 0
   }
   if (held && mode === 'end') {
@@ -1248,6 +1538,17 @@ function frame(now) {
   if (hitTime <= 0 && hitEl.textContent !== '') { hitEl.textContent = ''; hitFlEl.textContent = '' }
 
   const songSec = clockSource?.elapsedSec?.() ?? 0
+  const preparing = active && songSec < 0
+  if (readyLabel.hidden === preparing) readyLabel.hidden = !preparing
+  if (preparing) {
+    const label = '准备  ·  ' + Math.ceil(-songSec)
+    if (readyLabel.textContent !== label) readyLabel.textContent = label
+  }
+  const showBanner = preparing && songSec < -2.35 && songSec > -PREP_SECONDS + 0.1
+  introBanner.classList.toggle('show', showBanner)
+  // 中/低画质在局内关闭重型二遍 Reflector 镜面渲染（靠程序化湿路流光倒影保颜值、省 40%+ GPU 稳跑 60fps）；
+  // 主菜单/选歌仍开启镜面倒影，高画质全程开启。
+  setMirrorEnabled(!(showTrack && qualityTier !== 'high'))
   const cue=stageCue(chartsMeta,songSec,showTrack,chartsMeta===defaultMeta)
   const section=chartsMeta.sections?.find(s=>songSec>=s.startSec && songSec<s.endSec)?.id || ''
   const hot=cue.hot
@@ -1261,11 +1562,12 @@ function frame(now) {
   const intensity = fever*(.54+.56*pulse+.36*strikePower+.14*milestone)
   breath = reducedMotion() ? 0 : fever*.009*(.5-.5*Math.cos(phase))
   atmosphere(palette,fever)
-  const stage=drawStage(palette,phase,fever,lowQuality,reducedMotion(),showTrack)
+  const stage=drawStage(palette,phase,fever,qualityTier==='low',reducedMotion(),showTrack)
   const kick = reducedMotion() ? 0 : (.12*chorus + .15*milestone)
   // Leave the full approach visible even at the slowest scroll speed.
-  if (showTrack) zoom = earlyOpening ? clamp(songSec / .45)
-    : .14 * clamp(songSec / .55) + .86 * clamp((songSec - 1.35) / 1.35)
+  // Use the audio clock so a pause or slow frame cannot consume reading time.
+  const entrance = clamp((songSec + PREP_SECONDS) / ENTRANCE_SECONDS)
+  if (showTrack) zoom = reducedMotion() ? 1 : entrance
   else zoom *= 1 - Math.min(1, dt * 4.5)
   const z = smooth(zoom), a = camera.aspect
   const shelf=browsing && mode==='home'?1:0
@@ -1302,26 +1604,50 @@ function frame(now) {
   const railWorldX = mix(LANE_X[0], LANE_X[3], rail / 3)
 
   const camSpec = fightCameraParams(innerWidth, innerHeight)
-  // 角色直接站在统一判定线 JUDGE_Z 上，音符落到角色身边即被斩中；音符与判定环在角色之上清透浮现防遮挡。
-  ronin.position.set(
-    mix(mode==="end" && portrait ? 0 : portrait ? .31*(1-menuZoom)+.39*menuZoom : Math.min(1.38, a * 4.35 * 0.18), railWorldX, z),
-    (mode==="end" && portrait ? 1.67 : portrait && mode==="home" ? .06+1.51*menuZoom : mode==='home' ? .53*menuZoom : .004) + z * (0.02 + leap * .24),
-    mix(0, JUDGE_Z + 0.08, z) + z*leap*.22
-  )
-  ronin.rotation.set(
-    z * (-.10 + movement*(.14*lift - .32*chop)),
-    mix(driftX * 0.35, Math.PI + bank * 0.24, z),
-    z * movement * (bank * .23 + Math.sin(slashT * Math.PI) * (side<2 ? .17 : -.17)*(1+kick)),
-    'YXZ'
-  )
-  const baseSc = mix(mode==="end" && portrait ? .51 : mode==='home' ? (portrait?.77-.22*menuZoom:1-.19*menuZoom) : 1.0, camSpec.actorSc, z)
-  const sq = 1 - landSquash * 0.10
-  ronin.scale.set(baseSc * (1 + landSquash * 0.07), baseSc * sq, baseSc * (1 + landSquash * 0.07))
+  const homeZ = portrait ? Math.max(5.8, 2.55 / a) : Math.max(4.05, 3.65 / a)
 
-  if (penguinMixer && actors.id===cast[0].id && mode !== 'paused' && mode !== 'countdown') {
-    penguinMixer.update(active ? (delta * (1.35+kick+intensity*.08)) : dt)
+  if (mode === 'end' && endShot) {
+    // 结算丝滑一镜到底运镜：从判定线俯视角弧线平稳降落至低机位主角胜利展示位（脚踏实地+湿路倒影）
+    endShot.t = Math.min(1, endShot.t + dt / endShot.dur)
+    const ep = 1 - Math.pow(1 - endShot.t, 3) // easeOutCubic
+    const endRoninX = portrait ? 0 : Math.min(1.48, a * 4.35 * 0.23)
+    const endRoninY = 0.01
+    const endRoninScale = portrait ? 0.72 : 0.96
+    const arcLift = Math.sin(ep * Math.PI) * 0.14 * (reducedMotion() ? 0 : 1)
+
+    ronin.position.set(
+      mix(endShot.fromRoninPos.x, endRoninX, ep),
+      mix(endShot.fromRoninPos.y, endRoninY, ep) + arcLift * 0.35,
+      mix(endShot.fromRoninPos.z, 0, ep)
+    )
+    // 角色丝滑转回正面面向镜头（最短角平滑旋转）
+    const targetRotY = driftX * 0.26
+    let dRot = targetRotY - endShot.fromRoninRotY
+    while (dRot > Math.PI) dRot -= Math.PI * 2
+    while (dRot < -Math.PI) dRot += Math.PI * 2
+    ronin.rotation.set(0, endShot.fromRoninRotY + dRot * ep, 0, 'YXZ')
+    const scEnd = mix(endShot.fromRoninScale, endRoninScale, ep)
+    ronin.scale.set(scEnd, scEnd, scEnd)
+  } else {
+    // 角色直接站在统一判定线 JUDGE_Z 上，音符落到角色身边即被斩中；音符与判定环在角色之上清透浮现防遮挡。
+    ronin.position.set(
+      mix(portrait ? .31*(1-menuZoom)+.39*menuZoom : Math.min(1.38, a * 4.35 * 0.18), railWorldX, z),
+      (portrait && mode==="home" ? .06+1.51*menuZoom : mode==='home' ? .53*menuZoom : .004) + z * (0.02 + leap * .24),
+      mix(0, JUDGE_Z + 0.08, z) + z*leap*.22
+    )
+    ronin.rotation.set(
+      z * (-.10 + movement*(.14*lift - .32*chop)),
+      mix(driftX * 0.35, Math.PI + bank * 0.24, z),
+      z * movement * (bank * .23 + Math.sin(slashT * Math.PI) * (side<2 ? .17 : -.17)*(1+kick)),
+      'YXZ'
+    )
+    const baseSc = mix(mode==='home' ? (portrait?.77-.22*menuZoom:1-.19*menuZoom) : 1.0, camSpec.actorSc, z)
+    const sq = 1 - landSquash * 0.10
+    ronin.scale.set(baseSc * (1 + landSquash * 0.07), baseSc * sq, baseSc * (1 + landSquash * 0.07))
   }
-  actors?.draw(delta,mode,cue.beat,hot,scorePoints,reducedMotion(),reducedFlash(),lift,chop)
+
+  const penguinSpeed = (active ? (1.35 + kick + intensity * 0.08) : 1) * (reducedMotion() ? 0.15 : 1)
+  actors?.draw(delta,mode,cue.beat,hot,scorePoints,reducedMotion(),reducedFlash(),lift,chop,entrance,bank,penguinSpeed)
   if (heyBubble.classList.contains('show') && z > .65) {
     heyBubble.style.left = '50%'
     heyBubble.style.top = portrait ? '22%' : '17%'
@@ -1337,32 +1663,86 @@ function frame(now) {
     Math.min(1,burst*(.53+.36*drive+.35*chorus+.23*milestone)+.9*chop),
     jump>0 || milestone>.5 ? 0xffae34 : impactType==='chord'?0xff50ad:LANE_COLORS[side], actors?.width ?? 1)
   // 横竖屏自适应近距宽屏公路机位，使 4 轨在判定线处宽大易按且上下视野开阔
-  const homeZ = portrait ? Math.max(5.8, 2.55 / a) : Math.max(4.05, 3.65 / a)
   const camZ = mix(homeZ-.21*menuZoom, camSpec.camZ, z)
-  setFxState(reducedFlash() ? 0 : Math.min(1, 0.25 * pulse + 0.56 * burst), impactType === 'flick' ? 0xffae34 : showTrack && combo >= 20 ? 0xffde6a : burst > 0.1 ? LANE_COLORS[side] : 0x38f2ff)
+  setFxState(reducedFlash() ? 0 : Math.min(1, 0.25 * pulse + 0.56 * burst), impactType === 'flick' ? 0xf5b961 : showTrack && combo >= 20 ? 0xfde68a : burst > 0.1 ? LANE_COLORS[side] : 0x38bdf8)
   weather(dt, time, intensity)
 
-  camera.position.set(
-    driftX*.28*(1-z),
-    mix(1.18, camSpec.camY, z) - driftY * 0.12 * (1 - z),
-    camZ
-  )
-  camera.lookAt(
-    0,
-    mix(1.06, camSpec.lookY, z),
-    camSpec.lookZ * z
-  )
-  camera.fov = mix(40, camSpec.fov, z)
+  if (inspectCam) {
+    camera.position.set(...inspectCam.pos)
+    camera.lookAt(...inspectCam.target)
+    camera.fov = inspectCam.fov ?? 32
+  } else if (mode === 'end' && endShot) {
+    const ep = 1 - Math.pow(1 - endShot.t, 3)
+    const endCamX = driftX * 0.22
+    const endCamY = portrait ? 1.38 : 1.18 - driftY * 0.08
+    const endCamZ = portrait ? homeZ * 0.94 : homeZ * 0.96
+    // 手机竖屏微向下看，使脚踏湿路的主角自然坐落在画面上半部黄金展示区（不浮空、不被底部结算卡挡住）
+    const endLookY = portrait ? 0.28 : 1.04
+    const arcY = Math.sin(ep * Math.PI) * 0.30
+    camera.position.set(
+      mix(endShot.fromCamPos.x, endCamX, ep),
+      mix(endShot.fromCamPos.y, endCamY, ep) + arcY,
+      mix(endShot.fromCamPos.z, endCamZ, ep)
+    )
+    _camCurLook.set(
+      mix(endShot.fromLook.x, 0, ep),
+      mix(endShot.fromLook.y, endLookY, ep),
+      mix(endShot.fromLook.z, 0, ep)
+    )
+    camera.lookAt(_camCurLook)
+    camera.fov = mix(endShot.fromFov, 40, ep)
+  } else {
+    camera.position.set(
+      driftX*.28*(1-z),
+      mix(1.18, camSpec.camY, z) - driftY * 0.12 * (1 - z),
+      camZ
+    )
+    _camCurLook.set(
+      0,
+      mix(1.06, camSpec.lookY, z),
+      camSpec.lookZ * z
+    )
+    camera.lookAt(_camCurLook)
+    camera.fov = mix(40, camSpec.fov, z)
+  }
+
+  // 选歌页实时试听音频波形驱动（仅当选歌打开时更新当前选中卡与启动栏的 4 柱律动，零 GC）
+  if (mode === 'home' && browsing) {
+    const waveLive = getAuditionWave(_waveRaw)
+    const beatBpm = chartsMeta?.bpm || 130
+    const beatPhase = time * (beatBpm / 60) * Math.PI * 2
+    const lerpK = 1 - Math.exp(-dt * 18)
+    for (let i = 0; i < 4; i++) {
+      const target = waveLive
+        ? Math.min(1, Math.max(0.18, _waveRaw[i] * 0.92 + 0.16 + 0.12 * Math.sin(beatPhase + i * 1.15)))
+        : 0.22
+      _waveSmooth[i] += (target - _waveSmooth[i]) * lerpK
+    }
+    const activeWave = picker.querySelector('.song-card[aria-pressed="true"] .card-wave')
+    const launchWave = $('#launch-wave')
+    for (const el of [activeWave, launchWave]) {
+      if (!el) continue
+      el.classList.toggle('live', waveLive)
+      if (waveLive) {
+        const bars = el.children
+        for (let i = 0; i < 4 && i < bars.length; i++) {
+          bars[i].style.setProperty('--w', _waveSmooth[i].toFixed(3))
+        }
+      }
+    }
+  }
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
+  const endFadeOut = mode === 'end' && endShot ? Math.max(0, 1 - endShot.t * 2.2) : 0
+  const trackVisible = showTrack || endFadeOut > 0.01
   scroll(distance, reducedFlash()?0:pulse, showTrack, intensity, breath)
-  drawTrack(events, b, reducedFlash()?0:pulse, showTrack, combo, reducedFlash()?null:laneFeedback, settings.scrollSpeed, heldLanes, lastHitNote, chartsMeta.beatSec, camera.matrixWorldInverse.elements, settings, fever,palette,reducedMotion()?0:phase)
+  drawTrack(events, b, reducedFlash()?0:pulse, trackVisible, combo, reducedFlash()?null:laneFeedback, settings.scrollSpeed, heldLanes, lastHitNote, chartsMeta.beatSec, camera.matrixWorldInverse.elements, settings, fever,palette,reducedMotion()?0:phase, showTrack ? 1 : endFadeOut)
 
   renderer.info.reset()
   renderer.render(scene, camera)
   const { calls, triangles } = renderer.info.render
   window.__THREE_GAME_DIAGNOSTICS__ = {
-    stage, palette, songSec, lowQuality, renderer: { calls, triangles, ...renderer.info.memory, dpr: renderer.getPixelRatio(), programs: renderer.info.programs.length },
+    stage, palette, songSec, lowQuality: qualityTier === 'low', qualityTier, auditionPlaying: isAuditionPlaying(), auditionId: currentSongId(), renderer: { calls, triangles, ...renderer.info.memory, dpr: renderer.getPixelRatio(), programs: renderer.info.programs.length },
     beat: b, section, chorus, fever, intensity, breath, reduceShake:reducedMotion(), reduceFlash:reducedFlash(), mode, combo, maxCombo, score: scorePoints, accuracy: accuracy(),
     judged: judgedCount, perfect: counts.PERFECT, great: counts.GREAT, good: counts.GOOD, bad: counts.BAD, miss: counts.MISS,
     difficulty: settings.difficulty, lengthMode: settings.lengthMode, scrollSpeed: settings.scrollSpeed,
@@ -1384,7 +1764,6 @@ async function loadMinatoPenguin() {
   for (const child of ronin.children) child.visible = child === blade
   penguinRoot = model
   penguinRoot.scale.setScalar(1.02)
-  actors=mountCast(ronin,penguinRoot,blade,grip)
   // The alley uses unlit shaders. Give only the PBR character a cool sky
   // and a pink rim so the dark plumage separates from the wet pavement.
   const rim = new DirectionalLight(0xff77ac, 1.65)
@@ -1399,6 +1778,7 @@ async function loadMinatoPenguin() {
     penguinActive = penguinActions.idle
     penguinActive.play()
   }
+  actors=mountCast(ronin,penguinRoot,blade,grip,penguinMixer)
 }
 
 // Exercise the first-hit shaders and upload their textures before the song clock starts.
@@ -1494,7 +1874,11 @@ async function boot() {
   selectSong()
   updateSettingsUI()
   if (!query.has('inspect')) {
-    preloadAizoBuffer().then(buf => { aizoBuffer = buf }).catch(() => {})
+    preloadHeyVoice()
+    preloadAizoBuffer().then(buf => {
+      aizoBuffer = buf
+      syncAudition(0.45)
+    }).catch(() => {})
   }
   warmHitEffects()
   await warmCombatDom()
@@ -1502,6 +1886,8 @@ async function boot() {
   picker.disabled = upload.disabled = false
   $('#launch').disabled = $('#play').disabled = false
   updateSettingsUI()
+  // 无缝通知父级站点（如 jiuhuweisi.com 的 IframeExperienceShell）已加载完成
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'ssg:ready' }, '*') } catch {}
   requestAnimationFrame(frame)
 }
 
@@ -1517,6 +1903,16 @@ if (query.has('inspect')) {
   window.__THREE_GAME_TEST_HOOKS__ = {
     finishInputTest: finish,
     setPausedForScreenshot(v) { held = v },
+    setInspectCamera(cfg) { inspectCam = cfg },
+    triggerActorSwing(kind = 'chord') {
+      actors?.swing?.(kind)
+      slashT = 0.08
+      burst = 0.92
+      if (kind === 'flick') jump = 0.72
+      impactType = kind === 'flick' ? 'flick' : kind === 'chord' ? 'chord' : 'slash'
+    },
+    getActorHandPos() { return actors?.handTarget?.().toArray() ?? null },
+    getActorWorldPos() { return ronin.position.toArray() },
     setSpeed(v) { settings = setSettings({ scrollSpeed: v }); updateSettingsUI() },
     getEvents() { return events.map(n => ({ at: n.at, lane: n.lane, key: n.key, type: n.type, duration: n.duration, nodes: n.nodes })) },
     projectedLayout() {
@@ -1568,12 +1964,28 @@ if (query.has('inspect')) {
         (performance.now()-advancingSince)/(1000*chartsMeta.beatSec))
       await start({now, elapsedSec:()=>chartsMeta.firstBeatSec+now()*chartsMeta.beatSec,
         totalBeats:chartsMeta.totalBeatsShort, isEnded:()=>false, stop(){}})
-      return (ms, live=false) => {
+    const step = (ms, live=false) => {
         // During a queue test audio keeps playing through the handler itself.
         advancingSince = live ? performance.now() : null
         b = position = ms/(chartsMeta.beatSec*1000)
         updateJudgementsAndHolds()
       }
+    return step
+    },
+    triggerLiveFinishForQA() {
+      // Trigger the genuine non-instant one-shot end camera transition for QA verification
+      endShot = {
+        t: 0, dur: 0.94,
+        fromCamPos: camera.position.clone(),
+        fromLook: _camCurLook.clone(),
+        fromFov: camera.fov,
+        fromRoninPos: ronin.position.clone(),
+        fromRoninRotY: ronin.rotation.y,
+        fromRoninScale: ronin.scale.y || 0.48
+      }
+      document.body.classList.remove('instant-result')
+      screen('end')
+      setPenguinAction('idle')
     },
     async startRealSyncTest() {
       await ready

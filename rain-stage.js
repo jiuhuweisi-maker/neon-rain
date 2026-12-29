@@ -34,7 +34,7 @@ export function createRainStage(scene,actor){
      float beam=exp(-axis*axis*36.)+.34*exp(-axis*axis*13.);
      float air=(1.-smoothstep(.2,1.,v))*smoothstep(0.,.07,v);
      vec3 tint=mix(leftTint,rightTint,step(0.,bank.x));
-     gl_FragColor=vec4(tint,level*air*beam*(.26+.055*cos(phase+bank.y)));
+     gl_FragColor=vec4(tint,level*air*beam*(.11+.025*cos(phase+bank.y)));
     }`
  }))
  const sparks=new T.BufferGeometry(), seeds=[]

@@ -1,144 +1,350 @@
-:root{--bounce:cubic-bezier(.34,1.56,.64,1);--ice:#67f8ff}
+:root{
+ --font-ui:"HarmonyOS Sans SC","HarmonyOS Sans","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+ --ease-prod:cubic-bezier(0.2,0,0.38,0.9);
+ --ease-exp:cubic-bezier(0.22,1,0.36,1);
+ --bg-night:#0d111a;
+ --surface-glass:rgba(17,22,34,.72);
+ --surface-card:rgba(17,22,34,.62);
+ --surface-card-active:rgba(28,37,56,.86);
+ --line-subtle:rgba(255,255,255,.09);
+ --line-strong:rgba(255,255,255,.17);
+ --ink-primary:#f8fafc;
+ --ink-secondary:rgba(219,228,240,.74);
+ --ink-muted:rgba(148,163,184,.72);
+ --ice:#38bdf8;
+ --ice-soft:#7dd3fc;
+ --rose:#f43f5e;
+ --rose-soft:#fb7185;
+}
+
+body.four-lane{
+ font-family:var(--font-ui);
+ -webkit-font-smoothing:antialiased;
+ -moz-osx-font-smoothing:grayscale;
+ text-rendering:optimizeLegibility;
+}
 body.four-lane[data-mode=home]{touch-action:manipulation}
 body.four-lane[data-mode=home] > header{justify-content:flex-end;pointer-events:none}
-body[data-mode=home] :is(.place,#audio,#full),body:not([data-mode=home]) :is(#tune-home,.extras,#song-panel){display:none}
-#tune-home{pointer-events:auto}
+/* 主页同步常驻声音按钮与设置按钮（修复主页无法静音的痛点） */
+body[data-mode=home] :is(.place,#full),
+body:not([data-mode=home]) :is(#tune-home,.extras,#song-panel){display:none}
+body[data-mode=home] :is(#audio,#tune-home){display:grid;pointer-events:auto}
+
 body.four-lane[data-mode=home] main{
- position:fixed;left:10vw;top:50%;width:max-content;transform:translateY(-50%);
- font-size:min(17vh,13vw);transition:transform .37s var(--bounce),opacity .19s
+ position:fixed;left:9.5vw;top:50%;width:max-content;transform:translateY(-50%);
+ font-size:min(16.5vh,12.5vw);
+ transition:transform .42s var(--ease-exp),opacity .24s ease-out
 }
-body.four-lane.browsing[data-mode=home] main{opacity:0;transform:translate(-35%,-50%) scale(.86)}
+body.four-lane.browsing[data-mode=home] main{
+ opacity:0;transform:translate(-18%,-50%) scale(.94);pointer-events:none
+}
 body.four-lane main h1{position:relative;inset:auto;display:block;font-size:1em}
-body.four-lane main .cn{display:flex;position:relative;inset:auto;transform:none;margin:2.9vh 0 5vh;justify-content:center}
+body.four-lane main .cn{
+ display:flex;position:relative;inset:auto;transform:none;
+ margin:2.4vh 0 4.4vh;justify-content:flex-start;
+ font-style:normal;font-weight:500;letter-spacing:.42em;color:rgba(241,245,249,.86)
+}
+body.four-lane main .cn:before,body.four-lane main .cn:after{
+ width:1.35em;height:1px;background:rgba(255,255,255,.32);box-shadow:none
+}
+/* 主页高对比极简胶囊主 CTA（对齐 jiuhuweisi.com 暗夜展厅主按钮） */
 body.four-lane main #play{
- display:flex;position:relative;inset:auto;width:clamp(198px,23vw,354px);height:clamp(58px,9vh,88px);
- padding:0 36px 0 22px;margin:0;gap:16px;align-items:center;justify-content:center;
- font:italic 900 22px Arial;transform:none;white-space:nowrap
+ display:inline-flex;position:relative;inset:auto;
+ width:auto;min-width:clamp(192px,18vw,256px);height:clamp(54px,7.2vh,64px);
+ padding:0 30px;margin:0;gap:12px;align-items:center;justify-content:center;
+ border-radius:999px;clip-path:none;
+ background:#f8fafc;color:#0d111a;
+ font:600 16px/1 var(--font-ui);font-style:normal;letter-spacing:.08em;
+ box-shadow:0 14px 36px rgba(2,6,18,.44),0 1px 0 rgba(255,255,255,.65) inset;
+ transform:none;white-space:nowrap
 }
-body.four-lane main #play strong{font-size:1.45em;letter-spacing:.08em}
-body.four-lane main #play i{right:12%;margin:0}
+body.four-lane main #play svg{width:14px;height:14px}
+body.four-lane main #play strong{font:700 17px/1 var(--font-ui);letter-spacing:.14em;font-style:normal}
+body.four-lane main #play:before{display:none}
+body.four-lane main #play:hover{
+ background:#ffffff;color:#0d111a;
+ transform:translateY(-2px);
+ box-shadow:0 18px 44px rgba(56,189,248,.22),0 10px 24px rgba(0,0,0,.46)
+}
+body.four-lane main #play:active{transform:scale(.97)}
+
 body.four-lane[data-mode=home] button,#tuning button{
- touch-action:manipulation;transition:transform .32s var(--bounce),opacity .16s
+ touch-action:manipulation;
+ transition:transform .14s var(--ease-prod),background-color .18s ease-out,border-color .18s ease-out,color .18s ease-out,box-shadow .2s ease-out,opacity .16s ease-out
 }
-body.four-lane[data-mode=home] button:not(:disabled):active,#tuning button:active{transform:scale(1.02,.91);transition-duration:70ms}
+body.four-lane[data-mode=home] button:not(:disabled):active,#tuning button:active{transform:scale(.97)}
+
 #song-panel{position:fixed;inset:0;z-index:8;pointer-events:none}
 .library,.roster{
  position:absolute;opacity:0;pointer-events:none;
- transition:transform .44s var(--bounce),opacity .19s ease-out
+ transition:transform .44s var(--ease-exp),opacity .26s ease-out
 }
 .library{
- top:6dvh;bottom:6dvh;left:5vw;width:min(51vw,650px);
- display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:15px;
- transform:translateX(-25%) scale(.9);transform-origin:0 50%;
+ top:5.5dvh;bottom:5.5dvh;left:4.5vw;width:min(49vw,592px);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;
+ padding:20px 20px 18px;
+ border-radius:24px;
+ border:1px solid var(--line-subtle);
+ background:rgba(13,17,26,.76);
+ backdrop-filter:saturate(145%) blur(24px);
+ -webkit-backdrop-filter:saturate(145%) blur(24px);
+ box-shadow:0 24px 68px rgba(0,0,0,.48),0 1px 0 rgba(255,255,255,.06) inset;
+ transform:translateX(-28px) scale(.985);transform-origin:0 50%;
 }
-.roster{right:4vw;bottom:4dvh;width:min(36vw,474px);transform:translateY(55%) scale(.9);text-align:center}
+.roster{
+ right:4.2vw;bottom:4.8dvh;width:min(36vw,448px);
+ transform:translateY(24px) scale(.98);text-align:center
+}
 .browsing .library,.browsing .roster{opacity:1;pointer-events:auto;transform:none}
-#song-panel fieldset{border:0;margin:0;padding:0;min-width:0;min-height:0}
-.shelf-head,.identity,.launch,.sp-seg,.song-info,.song-by,.tags,#actor,.extras{display:flex;align-items:center}
-.shelf-head{gap:16px}
-.shelf-head h2{margin:0;font-size:clamp(21px,3.6vh,38px);letter-spacing:.1em;font-style:italic}
-#shelf-back{font:26px Arial;border:1px solid #9acaff66;border-radius:50%;width:44px;height:44px;background:#091731b3}
-.sp-seg{margin-left:auto;background:#061229;padding:4px;border:1px solid #8ebce04d;border-radius:8px}
-.sp-seg button{font:bold 14px system-ui;color:#98acc0;border-radius:5px;padding:10px 22px}
-.sp-seg [aria-pressed=true]{background:var(--ice);color:#061229;animation:gel .32s var(--bounce)}
-.sp-seg [data-diff=hard][aria-pressed=true]{background:#fa2357;color:white}
-#song-panel #catalog{
- display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;gap:9px;
- padding:6px 10px 9px 4px;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#71eff780 #13182766
-}
-.song-card{
- text-align:left;display:flex;gap:17px;align-items:center;flex:none;width:100%;padding:15px 18px;
- border-radius:4px 15px 4px 4px;border:1px solid #88c9ff35;border-left:4px solid #557494;
- background:linear-gradient(105deg,#0c162efa,#0e1935df);color:#dce9fa
-}
-.song-card[aria-pressed=true]{border-color:#6ff8ff;border-left-color:#ecffff;background:linear-gradient(110deg,#114158,#092036f5);box-shadow:inset 5px 0 18px #4bf4ff26;animation:gel .35s var(--bounce)}
-.song-card .index{font:italic 32px Anton;color:#6887a6;padding-right:4px}
-.song-card[aria-pressed=true] .index{color:var(--ice)}
-.song-body{display:grid;gap:7px;flex:1;min-width:0}
-.song-by{gap:2px 12px;flex-wrap:wrap;align-items:baseline}
-.song-by strong{font:800 clamp(16px,1.55vw,24px)/1.23 system-ui;overflow-wrap:anywhere}
-.song-by small{font:13px Arial;color:#b6c2d9;overflow-wrap:anywhere}
-.song-info{font:600 12px Arial;letter-spacing:.04em;color:#a9dce9;gap:6px;flex-wrap:wrap}
-.song-info span{margin-left:auto;color:#ffd88a;font-variant-numeric:tabular-nums}
-.tags{gap:5px;flex-wrap:wrap}
-.tags span{font:600 11px system-ui;padding:3px 7px;border-radius:4px;background:#b9f5ff12;color:#d5eaff}
-.tags span:first-child{background:#00e6ef21;color:var(--ice)}
-.tags[data-level=hard] span:first-child{background:#ff306632;color:#ff98ac}
-.launch{position:relative;z-index:2;gap:10px;justify-content:space-between;border-top:1px solid #9ceeff66;padding-top:14px}
-.launch>div{min-width:0;overflow-wrap:anywhere}
-#now-song{display:block;font-size:18px;line-height:1.2}
-#song-status{display:block;margin-top:4px;color:#a0ebff;font-size:12px}
-#launch{position:relative;isolation:isolate;flex:none;color:#051126;font:900 17px system-ui;padding:15px 32px;white-space:nowrap}
-#launch::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ice);
- clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);white-space:nowrap}
-#launch em{margin:0 10px;font:italic 21px Anton;letter-spacing:.06em}
-#launch span{font-size:13px}
-#launch:disabled,#catalog:disabled{opacity:.65}
-.identity{justify-content:center;gap:6px;margin-bottom:12px;text-shadow:0 2px 7px #020311}
-#actor-name{font:bold italic 18px system-ui;letter-spacing:.08em}
-#actor-status{color:#ffc590;font-size:12px}
-#actor{gap:clamp(5px,.7vw,12px);justify-content:center}
-#actor button{flex:1;min-width:0;max-width:80px;aspect-ratio:1;padding:0;border:2px solid #8498b975;border-radius:22% 5%;overflow:hidden;background:linear-gradient(145deg,#071121,color-mix(in srgb,var(--tone) 34%,#061021))}
-#actor img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
-#actor button[aria-pressed=true]{border-color:var(--tone);box-shadow:0 0 16px color-mix(in srgb,var(--tone) 40%,transparent);transform:translateY(-6%) scale(1.06)}
-#actor button[aria-pressed=true] img{animation:gel .4s var(--bounce)}
-.roster a{display:inline-block;color:#cfdef0;font-size:11px;text-decoration:none;margin-top:11px;text-shadow:0 1px 4px black}
-.extras{gap:5px;flex-wrap:wrap}
-#tuning .extras button{border:1px solid #75e2ff55;padding:0 10px;color:#91f5ff}
-#tuning[open]{animation:gel .32s var(--bounce)}
-#tuning input[hidden]{display:none}
-@keyframes gel{from{opacity:0;transform:scale(.92,.84)}to{opacity:1;transform:scale(1)}}
-@media(hover:hover){
- body.four-lane main #play:hover,#launch:hover,#actor button:hover{transform:scale(1.05,1.035)}
- .song-card:hover{transform:translateX(4px)}
-}
-@media(max-height:600px),(max-width:930px){
- .library{left:3vw;width:55vw;top:4dvh;bottom:4dvh;gap:6px}
- .song-card{padding:9px;gap:10px}
- .song-body{gap:4px}
- .song-card .index{font-size:23px}
- .song-info{font-size:11px}
- .tags span{font-size:10px;padding:2px 5px}
- .sp-seg button{padding:8px 14px}
- .launch{padding-top:6px}
- #launch{padding:11px 24px;font-size:14px}
- #launch em{font-size:17px}
- #now-song{font-size:14px}
- .roster{right:3vw}
- .identity{margin-bottom:6px}
- #actor-name{font-size:14px}
- .roster a{margin-top:6px}
-}
-@media(max-aspect-ratio:4/5){
- body.four-lane[data-mode=home] main{top:10dvh;left:8vw;transform:none;font-size:min(17vw,10dvh)}
- body.four-lane.browsing[data-mode=home] main{transform:translateX(-45%) scale(.85)}
- body.four-lane main #play{position:fixed;inset:auto 10vw max(6vh,24px);width:80vw;height:62px}
- .library{left:0;top:39dvh;bottom:0;width:100%;padding:12px 4vw max(12px,env(safe-area-inset-bottom));background:linear-gradient(#061327ee,#040b1e);border-top:1px solid #66ecff59;border-radius:20px 20px 0 0;transform:translateY(55%);gap:6px}
- .roster{right:auto;left:4vw;top:9dvh;bottom:auto;width:47vw;text-align:left}
- .identity,#actor{justify-content:flex-start}
- #actor{gap:6px;overflow-x:auto;touch-action:pan-x;padding:8px 4px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#72dcf9aa transparent}
- #actor button{scroll-snap-align:center;touch-action:pan-x!important}
- #actor button{flex:0 0 clamp(40px,12vw,66px)}
- .roster a{font-size:10px}
- #song-panel #catalog{padding-right:3px}
- .song-card{padding:9px;gap:9px}
- .tags{gap:3px}
- .tags span{padding:2px 4px}
- .shelf-head{gap:10px}
- #launch{padding:11px 18px}
-}
-body.reduce-motion :is(#song-panel *,main,#play,#tuning,#tuning *){transition:none!important;animation:none!important}
 
-#local-info{font-size:12px;color:var(--ice)}
+#song-panel fieldset{border:0;margin:0;padding:0;min-width:0;min-height:0}
+.shelf-head,.identity,.launch,.sp-seg,.song-info,.song-by,.song-top,.song-top-right,#actor,.extras{display:flex;align-items:center}
+.shelf-head{gap:10px}
+
+#shelf-back{
+ width:40px;height:40px;flex:none;
+ display:grid;place-items:center;
+ font:500 20px/1 var(--font-ui);color:var(--ink-primary);
+ border:1px solid var(--line-subtle);border-radius:999px;
+ background:rgba(255,255,255,.05)
+}
+#shelf-back:hover{background:rgba(255,255,255,.11);border-color:var(--line-strong);transform:translateY(-1px)}
+
+#watch{
+ display:inline-flex;align-items:center;gap:6px;
+ min-height:40px;padding:0 15px;border-radius:999px;
+ border:1px solid var(--line-subtle);
+ background:rgba(255,255,255,.06);
+ color:var(--ink-primary);font:500 13.5px/1 var(--font-ui);white-space:nowrap
+}
+#watch svg{width:12px;height:12px;opacity:.88}
+#watch:hover{background:rgba(255,255,255,.12);border-color:var(--line-strong);transform:translateY(-1px)}
+
+/* 对齐 jiuhuweisi.com Apple HIG SegmentedControl 暗夜凹槽分段控件 */
+.sp-seg{
+ margin-left:auto;padding:3px;gap:2px;
+ border-radius:12px;
+ background:rgba(255,255,255,.07);
+ border:1px solid rgba(255,255,255,.08)
+}
+.sp-seg button{
+ min-height:34px;padding:0 18px;border-radius:9px;
+ font:500 13px/1 var(--font-ui);color:var(--ink-secondary);
+ white-space:nowrap
+}
+.sp-seg button:hover{color:#ffffff}
+.sp-seg [aria-pressed=true]{
+ background:#f8fafc;color:#0d111a;font-weight:600;
+ box-shadow:0 2px 8px rgba(0,0,0,.28)
+}
+.sp-seg [data-diff=hard][aria-pressed=true]{
+ background:#f43f5e;color:#ffffff;
+ box-shadow:0 4px 14px rgba(244,63,94,.32)
+}
+
+/* 选歌列表：上下边缘轻柔渐隐，杜绝卡片被生硬腰斩 */
+#song-panel #catalog{
+ display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
+ gap:8px;padding:6px 6px 10px 2px;touch-action:pan-y;
+ scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.32) transparent;
+ -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14px,#000 calc(100% - 16px),transparent 100%);
+ mask-image:linear-gradient(180deg,transparent 0%,#000 14px,#000 calc(100% - 16px),transparent 100%)
+}
+
+/* 做减法后的极简呼吸感歌单卡片（对齐 jiuhuweisi.com 暗夜层质感） */
+.song-card{
+ position:relative;text-align:left;
+ display:flex;gap:14px;align-items:center;flex:none;width:100%;
+ padding:13px 16px 13px 17px;
+ border-radius:15px;
+ border:1px solid rgba(255,255,255,.06);
+ background:rgba(255,255,255,.032);
+ color:var(--ink-primary)
+}
+.song-card::before{
+ content:"";position:absolute;left:5px;top:14px;bottom:14px;width:2.5px;border-radius:999px;
+ background:transparent;transition:background-color .2s ease-out,transform .22s var(--ease-exp);
+ transform:scaleY(.45)
+}
+.song-card:hover{
+ background:rgba(255,255,255,.065);
+ border-color:rgba(255,255,255,.12);
+ transform:translateX(2px)
+}
+.song-card[aria-pressed=true]{
+ background:rgba(255,255,255,.095);
+ border-color:rgba(125,211,252,.34);
+ box-shadow:0 8px 24px rgba(0,0,0,.22)
+}
+.song-card[aria-pressed=true]::before{
+ background:var(--ice-soft);transform:scaleY(1)
+}
+.song-card .index{
+ flex:none;width:24px;
+ font:600 14px/1 var(--font-ui);font-variant-numeric:tabular-nums;
+ color:var(--ink-muted);letter-spacing:.02em
+}
+.song-card[aria-pressed=true] .index{color:var(--ice-soft)}
+
+.song-body{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.song-top{justify-content:space-between;gap:10px}
+.song-by{gap:8px;align-items:baseline;min-width:0;flex:1}
+.song-by strong{
+ font:600 16px/1.25 var(--font-ui);letter-spacing:-.01em;color:#f8fafc;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.song-by small{font:400 12px/1 var(--font-ui);color:var(--ink-muted);flex:none}
+.song-top-right{gap:10px;flex:none}
+
+/* 唯一克制的等级徽标（告别 点/长/滑/双 胶囊堆叠） */
+.lv-pill{
+ font:600 11.5px/1 var(--font-ui);font-variant-numeric:tabular-nums;
+ padding:4px 8px;border-radius:7px;letter-spacing:.02em;
+ background:rgba(56,189,248,.12);color:#bae6fd;border:1px solid rgba(125,211,252,.22)
+}
+.lv-pill[data-level=hard]{
+ background:rgba(244,63,94,.14);color:#fecdd3;border-color:rgba(251,113,133,.28)
+}
+
+/* 跟随音频与节拍律动的简洁 4 柱实时波形（仅当前试听曲显示） */
+.song-wave{
+ display:inline-flex;align-items:flex-end;gap:2.5px;height:14px;width:18px;
+ opacity:0;transform:scale(.85);
+ transition:opacity .22s ease-out,transform .22s var(--ease-exp);
+ pointer-events:none
+}
+.song-card[aria-pressed=true] .card-wave,
+.launch-wave.live{opacity:1;transform:scale(1)}
+.song-wave i{
+ display:block;width:2.5px;height:100%;margin:0;border-radius:999px;
+ background:var(--ice-soft);box-shadow:none;transform-origin:bottom center;
+ transform:scaleY(var(--w,0.22));will-change:transform;
+ transition:transform 60ms linear
+}
+.song-wave:not(.live) i{opacity:.42;transform:scaleY(.22)}
+
+.song-info{
+ justify-content:space-between;gap:10px;
+ font:400 12px/1.3 var(--font-ui);font-variant-numeric:tabular-nums;
+ color:var(--ink-secondary)
+}
+.song-info .meta-line{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song-info em.note-sum{font-style:normal;color:var(--ink-muted)}
+.song-info .best-slot{
+ flex:none;font-weight:500;color:rgba(248,250,252,.82);letter-spacing:.01em
+}
+.song-info .best-slot.legacy{color:var(--ink-muted);font-weight:400}
+
+/* 底部启动托盘 */
+.launch{
+ position:relative;z-index:2;gap:14px;justify-content:space-between;
+ border-top:1px solid var(--line-subtle);padding-top:14px
+}
+.launch-meta{min-width:0;flex:1}
+.launch-title-row{display:flex;align-items:center;gap:10px;min-width:0}
+#now-song{
+ display:block;font:600 17px/1.25 var(--font-ui);letter-spacing:-.01em;color:#ffffff;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+#local-info{display:block;margin-top:2px;font:500 11.5px/1.3 var(--font-ui);color:var(--ice-soft);font-variant-numeric:tabular-nums}
+#local-info:empty{display:none}
+#song-status{display:block;margin-top:3px;color:var(--ink-muted);font:400 12px/1.35 var(--font-ui)}
+
+#launch{
+ position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;
+ min-height:46px;padding:0 26px;border-radius:999px;
+ background:#f8fafc;color:#0d111a;
+ font:600 14.5px/1 var(--font-ui);white-space:nowrap;
+ box-shadow:0 10px 28px rgba(0,0,0,.32)
+}
+#launch::before{display:none}
+#launch em{font:700 14.5px/1 var(--font-ui);letter-spacing:.08em;font-style:normal}
+#launch svg{width:13px;height:13px;transition:transform .16s var(--ease-prod)}
+#launch:hover:not(:disabled){background:#ffffff;transform:translateY(-1px);box-shadow:0 14px 34px rgba(56,189,248,.22)}
+#launch:hover:not(:disabled) svg{transform:translateX(2px)}
+#launch:disabled,#catalog:disabled{opacity:.55}
+
+/* 右下角色选择区（统一精致圆角与微边） */
+.identity{justify-content:center;gap:8px;margin-bottom:12px;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+#actor-name{font:600 16px/1.2 var(--font-ui);letter-spacing:.06em;color:#f8fafc}
+#actor-status{color:#fbbf24;font:500 12px/1 var(--font-ui)}
+#actor{gap:10px;justify-content:center}
+#actor button{
+ flex:1;min-width:0;max-width:74px;aspect-ratio:1;padding:0;
+ border:1.5px solid rgba(255,255,255,.16);border-radius:16px;overflow:hidden;
+ background:rgba(13,17,26,.78);
+ box-shadow:0 8px 22px rgba(0,0,0,.42)
+}
+#actor img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;transition:transform .24s var(--ease-exp)}
+#actor button:hover{border-color:rgba(255,255,255,.42);transform:translateY(-2px)}
+#actor button[aria-pressed=true]{
+ border-color:#f8fafc;
+ box-shadow:0 0 0 2px rgba(125,211,252,.28),0 12px 26px rgba(0,0,0,.52);
+ transform:translateY(-4px) scale(1.04)
+}
+.roster a{
+ display:inline-block;color:rgba(203,213,225,.68);font:400 11.5px/1 var(--font-ui);
+ text-decoration:none;margin-top:12px;text-shadow:0 1px 6px rgba(0,0,0,.8);
+ transition:color .16s ease
+}
+.roster a:hover{color:#f8fafc}
+
+.extras{gap:8px;flex-wrap:wrap}
+#tuning[open]{animation:dialogReveal .26s var(--ease-exp)}
+#tuning input[hidden]{display:none}
+@keyframes dialogReveal{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+
+@media(max-height:600px),(max-width:930px){
+ .library{left:3vw;width:54vw;top:3.5dvh;bottom:3.5dvh;padding:14px;gap:8px;border-radius:18px}
+ .song-card{padding:10px 12px;gap:10px;border-radius:12px}
+ .song-by strong{font-size:14.5px}
+ .song-info{font-size:11px}
+ .sp-seg button{padding:0 13px;min-height:30px;font-size:12px}
+ .launch{padding-top:10px}
+ #launch{padding:0 18px;min-height:40px;font-size:13.5px}
+ #now-song{font-size:15px}
+ .roster{right:3vw}
+ .identity{margin-bottom:8px}
+ #actor-name{font-size:14px}
+ #actor button{max-width:64px;border-radius:13px}
+ .roster a{margin-top:8px}
+}
+
+@media(max-aspect-ratio:4/5){
+ body.four-lane[data-mode=home] main{top:10dvh;left:7vw;transform:none;font-size:min(16vw,9.6dvh)}
+ body.four-lane.browsing[data-mode=home] main{transform:translateX(-28%) scale(.92)}
+ body.four-lane main #play{position:fixed;inset:auto 8vw max(5.5dvh,22px);width:84vw;height:56px}
+ .library{
+  left:0;top:38dvh;bottom:0;width:100%;
+  padding:14px 4.5vw max(14px,env(safe-area-inset-bottom));
+  border-radius:24px 24px 0 0;border-bottom:0;
+  background:rgba(13,17,26,.88);
+  transform:translateY(32px);gap:10px
+ }
+ .roster{right:auto;left:4vw;top:8.5dvh;bottom:auto;width:58vw;text-align:left}
+ .identity,#actor{justify-content:flex-start}
+ #actor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;padding:4px 0}
+ #actor button{max-width:none;width:100%;aspect-ratio:1;border-radius:12px;touch-action:manipulation!important}
+ .roster a{font-size:10.5px;margin-top:8px}
+ .song-card{padding:11px 13px;gap:10px}
+ .song-by strong{font-size:15px}
+ #launch{padding:0 20px;min-height:44px}
+}
+
+body.reduce-motion :is(#song-panel *,main,#play,#tuning,#tuning *,.song-wave,.song-wave i){transition:none!important;animation:none!important}
 #tuning .extras button[hidden],.extras input[hidden]{display:none}
 #tuning button{touch-action:pan-y}
 body.four-lane[data-mode=home] #catalog button{touch-action:pan-y}
-body.four-lane[data-mode=home] #play:before{display:none}
-body.four-lane[data-mode=home] #play:hover{background:var(--ice)}
-body.four-lane[data-mode=home] #play:active{transform:scale(1.03,.9)}
-#song-panel .launch div{max-height:13vh;overflow:auto;touch-action:pan-y}
+#song-panel .launch-meta{max-height:11vh;overflow:hidden}
 
-body.browsing[data-mode=home] #shade{background:linear-gradient(90deg,#030717ee,transparent 77%),linear-gradient(transparent 60%,#020619bd)}
+/* 克制柔和暗夜遮罩，烘托左侧玻璃书架与右侧主角空间 */
+body.browsing[data-mode=home] #shade{
+ background:
+  linear-gradient(90deg,rgba(9,13,22,.78) 0%,rgba(9,13,22,.28) 54%,rgba(9,13,22,.08) 100%),
+  linear-gradient(180deg,rgba(9,13,22,.36) 0%,transparent 24%,transparent 72%,rgba(9,13,22,.68) 100%)
+}
 @media(max-aspect-ratio:4/5){
- body.browsing[data-mode=home] #shade{background:linear-gradient(90deg,#030717b0,transparent 59%)}
+ body.browsing[data-mode=home] #shade{
+  background:linear-gradient(180deg,rgba(9,13,22,.46) 0%,transparent 35%,rgba(9,13,22,.72) 100%)
+ }
 }

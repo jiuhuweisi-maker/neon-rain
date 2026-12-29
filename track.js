@@ -12,15 +12,13 @@ export { LANE_X, LANE_COLORS }
 export const xOf = l => LANE_X[Math.max(0, Math.min(3, Math.round(l)))] ?? 0
 export const height = () => 0
 
-const KEY_HEX = ['#38f2ff', '#9b5cff', '#ffae34', '#ff2456']
-const TAP_CYAN = 0x38f2ff
-const TAP_WHITE = 0xebffff
-const SLIDE_PURPLE = new T.Color(0x9b5cff)
-const SLIDE_PINK = new T.Color(0xff3ba7)
-const SLIDE_BROKEN = new T.Color(0x3a3f56)
-const FLICK_CRIMSON = 0xff2456
-const FLICK_AMBER = 0xffb338
-const CHORD_WHITE = 0xf4ffff
+const KEY_HEX = ['#38bdf8', '#818cf8', '#f5b961', '#f43f5e']
+const TAP_CYAN = 0x38bdf8
+const FLICK_AMBER = 0xf5b961
+const SLIDE_PURPLE = new T.Color(0x6366f1)
+const SLIDE_PINK = new T.Color(0xec4899)
+const SLIDE_BROKEN = new T.Color(0x3a4052)
+const CHORD_WHITE = 0xe8f6ff
 
 const basic = (color, opacity = 1) => new T.MeshBasicMaterial({
   color,
@@ -60,6 +58,186 @@ function makeKeycapTexture(letter, hex) {
   return tex
 }
 
+function makeJudgeLetterTexture(letter, hex) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const ctx = c.getContext('2d')
+  ctx.clearRect(0, 0, 256, 256)
+  // Ultra-clean frosted aura inside the judge circle (jiuhuweisi.com minimal typography)
+  const g = ctx.createRadialGradient(128, 128, 10, 128, 128, 110)
+  g.addColorStop(0, hex + '1f')
+  g.addColorStop(0.72, hex + '08')
+  g.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.arc(128, 128, 110, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.font = '700 112px "HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.shadowColor = hex
+  ctx.shadowBlur = 14
+  ctx.fillStyle = 'rgba(248, 252, 255, 0.94)'
+  ctx.fillText(letter, 128, 132)
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
+// 精工玻璃质感圆角棱切音符贴图（彻底取代原本丑陋生硬的长方体砖块！）
+function makeNoteTexture(kind) {
+  const c = document.createElement('canvas')
+  c.width = 512
+  c.height = 192
+  const ctx = c.getContext('2d')
+  ctx.clearRect(0, 0, 512, 192)
+
+  const palettes = {
+    tap:   { glow: 'rgba(56,189,248,0.58)', top: '#dff6ff', mid: '#38bdf8', bot: '#0c4a6e', rim: '#bae6fd', core: '#ffffff', side: '#7dd3fc' },
+    chord: { glow: 'rgba(251,191,36,0.62)', top: '#fffbeb', mid: '#f5b961', bot: '#78350f', rim: '#fef3c7', core: '#ffffff', side: '#fde68a' },
+    flick: { glow: 'rgba(244,63,94,0.62)',  top: '#fff1f2', mid: '#f43f5e', bot: '#881337', rim: '#fecdd3', core: '#fff5f7', side: '#fda4af' },
+    hold:  { glow: 'rgba(129,140,248,0.55)',top: '#eef2ff', mid: '#818cf8', bot: '#312e81', rim: '#e0e7ff', core: '#ffffff', side: '#c7d2fe' }
+  }
+  const p = palettes[kind] || palettes.tap
+
+  // 辅助圆角六边胶囊路径（两端优雅微切角，高级音游标志性棱切轮廓）
+  const rr = (x, y, w, h, r) => {
+    ctx.beginPath()
+    ctx.moveTo(x + r, y)
+    ctx.lineTo(x + w - r, y)
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r)
+    ctx.lineTo(x + w, y + h - r)
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
+    ctx.lineTo(x + r, y + h)
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r)
+    ctx.lineTo(x, y + r)
+    ctx.quadraticCurveTo(x, y, x + r, y)
+    ctx.closePath()
+  }
+
+  // 1) 柔和环境外辉光（克制羽化，增强高速读谱识别）
+  ctx.save()
+  ctx.shadowColor = p.glow
+  ctx.shadowBlur = 24
+  rr(28, 44, 456, 104, 34)
+  ctx.fillStyle = p.bot
+  ctx.fill()
+  ctx.restore()
+
+  // 2) 主体深邃金属玻璃纵向渐变
+  const bodyG = ctx.createLinearGradient(0, 42, 0, 150)
+  bodyG.addColorStop(0.0, p.top)
+  bodyG.addColorStop(0.24, p.mid)
+  bodyG.addColorStop(0.76, p.bot)
+  bodyG.addColorStop(1.0, '#070b14')
+  rr(28, 44, 456, 104, 34)
+  ctx.fillStyle = bodyG
+  ctx.fill()
+
+  // 3) 玻璃内层高光镜面切面（上 45% 柔和折光）
+  ctx.save()
+  rr(36, 50, 440, 44, 22)
+  const glossG = ctx.createLinearGradient(0, 50, 0, 94)
+  glossG.addColorStop(0, 'rgba(255,255,255,0.58)')
+  glossG.addColorStop(1, 'rgba(255,255,255,0.02)')
+  ctx.fillStyle = glossG
+  ctx.fill()
+  ctx.restore()
+
+  // 4) 中央锐利晶亮核心光刃条（判定时刻的视觉中心标尺）
+  ctx.save()
+  ctx.shadowColor = p.core
+  ctx.shadowBlur = 10
+  rr(88, 86, 336, 20, 10)
+  ctx.fillStyle = p.core
+  ctx.fill()
+  ctx.restore()
+
+  // 5) 左右两端精工菱形端帽（强化现代音游机械精度感）
+  for (const cx of [58, 454]) {
+    ctx.save()
+    ctx.translate(cx, 96)
+    ctx.rotate(Math.PI / 4)
+    ctx.fillStyle = p.side
+    ctx.fillRect(-7, -7, 14, 14)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(-3.5, -3.5, 7, 7)
+    ctx.restore()
+  }
+
+  // 6) 精密 2.5px 亮银外倒角细描边
+  rr(30, 46, 452, 100, 32)
+  ctx.lineWidth = 3.5
+  ctx.strokeStyle = p.rim
+  ctx.stroke()
+
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  tex.anisotropy = 4
+  return tex
+}
+
+// 精致悬浮双折上滑光箭贴图（取代粗硬三角形）
+function makeFlickChevronTexture() {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 256
+  const ctx = c.getContext('2d')
+  ctx.clearRect(0, 0, 256, 256)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+
+  const drawChev = (cy, w, h, lw, col, blur) => {
+    ctx.save()
+    ctx.shadowColor = col
+    ctx.shadowBlur = blur
+    ctx.strokeStyle = col
+    ctx.lineWidth = lw
+    ctx.beginPath()
+    ctx.moveTo(128 - w, cy + h)
+    ctx.lineTo(128, cy)
+    ctx.lineTo(128 + w, cy + h)
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  // 下层柔和玫瑰金副箭
+  drawChev(122, 66, 52, 18, 'rgba(251,113,133,0.92)', 18)
+  drawChev(122, 66, 52, 6, '#fff1f2', 4)
+  // 上层高亮白金主箭
+  drawChev(64, 78, 60, 22, 'rgba(253,224,71,0.95)', 22)
+  drawChev(64, 78, 60, 8, '#ffffff', 6)
+
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
+function makeJudgeLineTexture() {
+  const c = document.createElement('canvas')
+  c.width = 512
+  c.height = 64
+  const ctx = c.getContext('2d')
+  const g = ctx.createLinearGradient(0, 0, 512, 0)
+  g.addColorStop(0.0, 'rgba(186,230,253,0)')
+  g.addColorStop(0.08, 'rgba(224,242,254,0.88)')
+  g.addColorStop(0.5, 'rgba(255,255,255,0.98)')
+  g.addColorStop(0.92, 'rgba(224,242,254,0.88)')
+  g.addColorStop(1.0, 'rgba(186,230,253,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 26, 512, 12)
+  const haloG = ctx.createLinearGradient(0, 0, 0, 64)
+  haloG.addColorStop(0.0, 'rgba(125,211,252,0)')
+  haloG.addColorStop(0.5, 'rgba(125,211,252,0.42)')
+  haloG.addColorStop(1.0, 'rgba(125,211,252,0)')
+  ctx.globalCompositeOperation = 'destination-over'
+  ctx.fillStyle = haloG
+  ctx.fillRect(24, 0, 464, 64)
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
 function makeBeamTexture() {
   const c = document.createElement('canvas')
   c.width = 64
@@ -89,43 +267,47 @@ export function track() {
   scene.add(root); root.add(floor)
 
   const keyTex = KEYS.map((k, i) => makeKeycapTexture(k, KEY_HEX[i]))
+  const judgeLetterTex = KEYS.map((k, i) => makeJudgeLetterTexture(k, KEY_HEX[i]))
   const beamTex = makeBeamTexture()
 
   const judgeZ = JUDGE_Z
-  const baseRings = [], pads = [], beamMats = [], guides = [], approachRings = [], approachMats = []
+  const baseRings = [], pads = [], beamMats = [], guides = [], approachRings = [], approachMats = [], letterMeshes = [], letterMats = []
   const stripGeo = new T.PlaneGeometry(0.92, 24)
-  // One draw for the four fixed rings, with independent RGBA per lane.
-  const ringGeo = new T.RingGeometry(.38,.49,32).rotateX(-Math.PI/2)
+  // Refined slim luminous judge rings so the protagonist standing on JUDGE_Z
+  // remains clearly visible instead of being buried under thick opaque rings.
+  const ringGeo = new T.RingGeometry(.415,.468,36).rotateX(-Math.PI/2)
   const stride = ringGeo.attributes.position.count
   const rings = mergeGeometries(LANE_X.map(x=>ringGeo.clone().translate(x,0,0)))
   const rgba = new T.BufferAttribute(new Float32Array(4*stride*4),4).setUsage(T.DynamicDrawUsage)
   rings.setAttribute('color',rgba)
-  const ringMat = new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:false})
+  const ringMat = new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending})
   mesh(root,rings,ringMat,0,.052,judgeZ).renderOrder=14
-  const approachGeo = new T.RingGeometry(0.40, 0.49, 32)
+  const approachGeo = new T.RingGeometry(0.425, 0.468, 32)
   const beamGeo = new T.PlaneGeometry(0.86, 13.5)
 
-  const judgeBarMat = basic(0xf6ffff, 0.86)
-  judgeBarMat.depthTest = false
-  judgeBarMat.depthWrite = false
-  mesh(root, new T.BoxGeometry(4.36, 0.026, 0.056), judgeBarMat, 0, 0.052, judgeZ).renderOrder = 14
+  const judgeLineTex = makeJudgeLineTexture()
+  const judgeBarMat = new T.MeshBasicMaterial({
+    map: judgeLineTex,
+    transparent: true,
+    opacity: 0.88,
+    depthTest: false,
+    depthWrite: false,
+    blending: T.AdditiveBlending
+  })
+  const judgeBar = mesh(root, new T.PlaneGeometry(4.42, 0.14), judgeBarMat, 0, 0.052, judgeZ)
+  judgeBar.rotation.x = -Math.PI / 2
+  judgeBar.renderOrder = 14
   const judgeHaloMat = new T.MeshBasicMaterial({
-    color: 0x38f2ff, transparent: true, opacity: 0.30,
+    color: 0x38bdf8, transparent: true, opacity: 0.22,
     depthTest: false, depthWrite: false, blending: T.AdditiveBlending
   })
-  const judgeHalo = mesh(root, new T.PlaneGeometry(4.48, 0.28), judgeHaloMat, 0, 0.049, judgeZ)
+  const judgeHalo = mesh(root, new T.PlaneGeometry(4.48, 0.22), judgeHaloMat, 0, 0.049, judgeZ)
   judgeHalo.rotation.x = -Math.PI / 2
   judgeHalo.renderOrder = 13
 
   for (let i = 0; i < 4; i++) {
     const x = LANE_X[i], col = LANE_COLORS[i]
-    baseRings.push({color:new T.Color(col),opacity:1})
-
-    // 判定环圆心极简半透明键位水印（消除与底部 DOM 键槽的字母重影）
-    const capMat = new T.MeshBasicMaterial({ map: keyTex[i], transparent: true, depthWrite: false, depthTest: false, opacity: 0.42 })
-    const floorCap = mesh(root, new T.PlaneGeometry(0.38, 0.38), capMat, x, 0.054, judgeZ)
-    floorCap.rotation.x = -Math.PI / 2
-    floorCap.renderOrder = 13
+    baseRings.push({color:new T.Color(col),opacity:.55})
 
     // 按下/命中/错轨地面光板
     const padMat = basic(col, 0)
@@ -163,9 +345,24 @@ export function track() {
     ar.renderOrder = 15
     approachRings.push(ar)
     approachMats.push(aMat)
+
+    // 字母直接融入判定圆圈正中央（取代底部独立大方框，按下/命中同步脉冲点亮！）
+    const lMat = new T.MeshBasicMaterial({
+      map: judgeLetterTex[i],
+      transparent: true,
+      opacity: 0.72,
+      depthTest: false,
+      depthWrite: false,
+      blending: T.AdditiveBlending
+    })
+    const lMesh = mesh(root, new T.PlaneGeometry(0.68, 0.68), lMat, x, 0.058, judgeZ)
+    lMesh.rotation.x = -Math.PI / 2
+    lMesh.renderOrder = 15
+    letterMeshes.push(lMesh)
+    letterMats.push(lMat)
   }
 
-  // ==================== 全批处理 InstancedMesh 音符层（零每帧 GC / 透明队列按 renderOrder 严格置顶于底板与角色之上防遮挡） ====================
+  // ==================== 全批处理 InstancedMesh 精工玻璃音符层（零每帧 GC / 高级现代音游键帽） ====================
   const noteMat = (color, opacity = 1) => new T.MeshBasicMaterial({
     color,
     transparent: true,
@@ -174,31 +371,48 @@ export function track() {
     depthTest: false,
     depthWrite: false
   })
+  const noteTexMat = (tex, opacity = 1, additive = false) => new T.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    opacity,
+    fog: false,
+    depthTest: false,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: additive ? T.AdditiveBlending : T.NormalBlending
+  })
 
-  // 1) Tap 单点：加宽加厚冷青光刃胶囊 + 亮白刀脊（手机横竖屏皆清晰醒目）
+  const tapTex = makeNoteTexture('tap')
+  const chordTapTex = makeNoteTexture('chord')
+  const flickTex = makeNoteTexture('flick')
+  const holdCapTex = makeNoteTexture('hold')
+  const flickChevTex = makeFlickChevronTexture()
+
+  // 水平扁平贴合赛道的圆角精工键面（Plane 绕 X 轴放平，彻底消除粗糙大砖块厚重感！）
+  const noteCardGeo = new T.PlaneGeometry(0.96, 0.36).rotateX(-Math.PI / 2)
+
+  // 1) Tap 单点（冰川蓝晶透棱切键）+ 双押专属流金棱切键（一眼区分单点与双押！）
   const MAX_TAP = 128
-  const tapBaseInst = new T.InstancedMesh(new T.BoxGeometry(0.84, 0.095, 0.28), noteMat(TAP_CYAN), MAX_TAP)
-  const tapRidgeInst = new T.InstancedMesh(new T.BoxGeometry(0.70, 0.052, 0.11), noteMat(TAP_WHITE), MAX_TAP)
+  const tapBaseInst = new T.InstancedMesh(noteCardGeo, noteTexMat(tapTex, 0.98), MAX_TAP)
+  const tapRidgeInst = new T.InstancedMesh(noteCardGeo, noteTexMat(chordTapTex, 0.99), MAX_TAP)
   tapBaseInst.frustumCulled = tapRidgeInst.frustumCulled = false
   tapBaseInst.renderOrder = 18
   tapRidgeInst.renderOrder = 19
   root.add(tapBaseInst, tapRidgeInst)
 
-  // 2) Flick 重斩：绯红底座 + 加大高亮金箭头
+  // 2) Flick 重斩：樱红玻璃棱切底座 + 精致悬浮双折跃动金白上滑光箭
   const MAX_FLICK = 64
-  const flickBaseInst = new T.InstancedMesh(new T.BoxGeometry(0.88, 0.105, 0.32), noteMat(FLICK_CRIMSON), MAX_FLICK)
-  const arrow = new T.Shape()
-  arrow.moveTo(-.12,0)
-  for (const [x,y] of [[.12,0],[.12,.25],[.34,.25],[0,.58],[-.34,.25],[-.12,.25]]) arrow.lineTo(x,y)
-  arrow.closePath()
-  const flickArrowInst = new T.InstancedMesh(new T.ShapeGeometry(arrow), noteMat(0xffe46e), MAX_FLICK)
+  const flickBaseInst = new T.InstancedMesh(noteCardGeo, noteTexMat(flickTex, 0.99), MAX_FLICK)
+  const flickChevGeo = new T.PlaneGeometry(0.62, 0.62)
+  flickChevGeo.translate(0, 0.28, 0)
+  const flickArrowInst = new T.InstancedMesh(flickChevGeo, noteTexMat(flickChevTex, 0.98), MAX_FLICK)
   flickBaseInst.frustumCulled = flickArrowInst.frustumCulled = false
   flickBaseInst.renderOrder = 20
   flickArrowInst.renderOrder = 21
   root.add(flickBaseInst, flickArrowInst)
 
-  // 3) Hold / Slide 长按与跨轨折线：预分配动态 BufferGeometry 折线光束（电光紫→霓虹粉渐层，零 GC！）
-  const MAX_SEG = 260
+  // 3) Hold / Slide 长按与跨轨折线：丝绸玻璃半透光带 + 双道锐利发光侧边轨
+  const MAX_SEG = 420
   const ribbonPos = new Float32Array(MAX_SEG * 6 * 3)
   const ribbonCol = new Float32Array(MAX_SEG * 6 * 3)
   const ribbonGeo = new T.BufferGeometry()
@@ -212,7 +426,7 @@ export function track() {
   const ribbonMat = new T.MeshBasicMaterial({
     vertexColors: true,
     transparent: true,
-    opacity: 0.84,
+    opacity: 0.72,
     depthTest: false,
     depthWrite: false,
     fog: false,
@@ -224,22 +438,22 @@ export function track() {
   ribbonMesh.renderOrder = 16
   root.add(ribbonMesh)
 
-  // 折线节点/起止发光胶囊帽 + 雨丝电火花粒子
+  // 折线起止精工玻璃胶囊帽 + 细腻电火花粒子
   const MAX_NODES = 96
-  const slideNodeInst = new T.InstancedMesh(new T.BoxGeometry(0.76, 0.095, 0.26), noteMat(0xffffff), MAX_NODES)
+  const slideNodeInst = new T.InstancedMesh(noteCardGeo, noteTexMat(holdCapTex, 0.98), MAX_NODES)
   slideNodeInst.frustumCulled = false
   slideNodeInst.renderOrder = 17
   root.add(slideNodeInst)
 
   const MAX_SPARKS = 96
-  const slideSparkInst = new T.InstancedMesh(new T.BoxGeometry(0.055, 0.055, 0.36), noteMat(0xffd0f2), MAX_SPARKS)
+  const slideSparkInst = new T.InstancedMesh(new T.BoxGeometry(0.036, 0.036, 0.28), noteMat(0xe0e7ff, 0.85), MAX_SPARKS)
   slideSparkInst.frustumCulled = false
   slideSparkInst.renderOrder = 23
   root.add(slideSparkInst)
 
-  // 4) Chord 双押水平亮白连接线
+  // 4) Chord 双押极细晶透水平连接丝线（告别僵硬大白棍）
   const MAX_CHORD = 64
-  const chordInst = new T.InstancedMesh(new T.BoxGeometry(1, 0.044, 0.105), noteMat(CHORD_WHITE, 0.96), MAX_CHORD)
+  const chordInst = new T.InstancedMesh(new T.PlaneGeometry(1, 0.042).rotateX(-Math.PI / 2), noteMat(CHORD_WHITE, 0.72), MAX_CHORD)
   chordInst.frustumCulled = false
   chordInst.renderOrder = 17
   root.add(chordInst)
@@ -306,15 +520,32 @@ export function track() {
     arc.renderOrder=22
     return arc
   })
-  const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve}={}, fever=0,palette=[0x15edff,0xff226b],phase=0) => {
-    root.visible = active
-    if (!active) return
+  const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve}={}, fever=0,palette=[0x38bdf8,0xf43f5e],phase=0, trackAlpha=1) => {
+    root.visible = active && trackAlpha > 0.01
+    if (!root.visible) return
+    // 一镜到底结算全息消散：整条赛道、护边、判定线与所有音符随运镜平滑轻沉淡出（零突兀闪烁）
+    const fade = Math.max(0, Math.min(1, trackAlpha))
+    root.position.y = (1 - fade) * -0.32
+    const deckMesh = floor.children[floor.children.length - 1]
+    if (deckMesh?.material?.uniforms?.uAlpha) deckMesh.material.uniforms.uAlpha.value = fade
+    // 同步淡隐左右金属护边（避免结算中段护边单独悬浮）
+    const railMesh = floor.children[0]
+    if (railMesh) railMesh.visible = fade > 0.35
+    judgeBarMat.opacity = 0.88 * fade
+    tapBaseInst.material.opacity = 0.98 * fade
+    tapRidgeInst.material.opacity = 0.99 * fade
+    flickBaseInst.material.opacity = 0.99 * fade
+    flickArrowInst.material.opacity = 0.98 * fade
+    slideNodeInst.material.opacity = 0.98 * fade
+    chordInst.material.opacity = 0.72 * fade
+    ribbonMat.opacity = 0.72 * fade
     const Z_SPAWN = spawnDepth(view, distance, judgeZ)
     floor.position.z = (b % 1) * 4 + judgeZ
     shadow.position.set(ronin.position.x, 0.048, ronin.position.z)
-    shadow.material.opacity = Math.max(0.14, 0.9 - ronin.position.y * 0.5)
+    shadow.material.opacity = Math.max(0.14, 0.9 - ronin.position.y * 0.5) * fade
 
     // 重置状态（零对象分配）
+    let peakHit = 0, peakKind = ''
     for (let i = 0; i < 4; i++) {
       _nearest[i] = null
       tutSprites[i].visible = false
@@ -322,8 +553,9 @@ export function track() {
       approachMats[i].opacity = 0
       guides[i].opacity = 0
       const held = !!(heldLanes && heldLanes[i])
-      baseRings[i].color.setHex(combo >= 20 ? 0xffde6a : LANE_COLORS[i]).lerp(_tmpColor.setHex(0xffffff), Math.max(power * 0.3, held ? 0.5 : 0))
-      baseRings[i].opacity = held ? 1 : 0.7 + 0.22 * power
+      // 保持每轨高雅原色识别度，高连击仅提亮微银高光，不再全涂土黄与双押撞色
+      baseRings[i].color.setHex(LANE_COLORS[i]).lerp(_tmpColor.setHex(combo >= 20 ? 0xf8fafc : 0xe0f2fe), Math.max(power * 0.22 + (combo >= 20 ? 0.24 : 0), held ? 0.52 : 0))
+      baseRings[i].opacity = (held ? 0.92 : 0.48 + 0.16 * power) * fade
 
       let beamOp = held ? 0.52 : 0
       let beamHex = LANE_COLORS[i]
@@ -336,6 +568,7 @@ export function track() {
           pads[i].color.setHex(0xff1a3c); pads[i].opacity = fb.wrong * 0.62
           beamHex = 0xff1a3c; beamOp = Math.max(beamOp, fb.wrong * 0.48)
         } else if (fb.hit > 0) {
+          if (fb.hit > peakHit) { peakHit = fb.hit; peakKind = fb.kind || '' }
           const heavy=fb.kind==='chord', flick=fb.kind==='flick'
           if (heavy || flick || fb.perfect && fb.kind==='tap') {
             const t=1-fb.hit
@@ -362,20 +595,28 @@ export function track() {
       pads[i].visible = pads[i].opacity>.001
       guides[i].visible = false
       if(fb?.hit>0) {
-        baseRings[i].color.lerp(_tmpColor.setHex(0xffffff),.72*fb.hit)
-        baseRings[i].opacity=1
+        baseRings[i].color.lerp(_tmpColor.setHex(0xffffff),.75*fb.hit)
+        baseRings[i].opacity=0.95
       }
       const {color,opacity} = baseRings[i]
       for(let v=i*stride;v<(i+1)*stride;v++) rgba.setXYZW(v,color.r,color.g,color.b,opacity)
+      // Sync in-ring D/F/J/K letter glow & punch scale with press/hit state
+      const pulseLift = Math.max(held ? 0.55 : 0, fb?.press || 0, fb?.hit || 0)
+      letterMats[i].opacity = Math.min(1, 0.66 + 0.12 * power + 0.34 * pulseLift) * fade
+      letterMeshes[i].scale.setScalar(1 + 0.14 * pulseLift)
     }
     rgba.needsUpdate=true
+    // Crisp judge-line energy pulse on PERFECT / Chord / Flick hits
+    judgeHaloMat.color.setHex(peakKind === 'flick' ? 0xf5b961 : peakKind === 'chord' ? 0xfb7185 : combo >= 20 ? 0xe0f2fe : 0x38bdf8)
+    judgeHaloMat.opacity = Math.min(0.68, 0.18 + 0.14 * power + 0.38 * peakHit) * fade
+    judgeHalo.scale.set(1, 1 + 0.65 * peakHit, 1)
 
     const approachSec = approachTimeMs(noteSpeed) / 1000
     const bSec = beatSecVal > 0 ? beatSecVal : defaultBeatSec
     const maxLookBeats = approachSec / bSec
     _chordMap.clear()
 
-    let tapCount = 0, flickCount = 0, segCount = 0, nodeCount = 0, sparkCount = 0, chordCount = 0
+    let tapCount = 0, chordTapCount = 0, flickCount = 0, segCount = 0, nodeCount = 0, sparkCount = 0, chordCount = 0
 
     for (let idx = 0; idx < events.length; idx++) {
       const n = events[idx]
@@ -420,8 +661,12 @@ export function track() {
               _tmpColor.copy(SLIDE_PURPLE).lerp(SLIDE_PINK, f0)
               _tmpColorB.copy(SLIDE_PURPLE).lerp(SLIDE_PINK, f1)
             }
-            segCount = pushQuad(segCount, x0, z0, x1, z1, 0.33, 0.088, _tmpColor, _tmpColorB)
-            segCount = pushQuad(segCount, x0, z0, x1, z1, 0.082, 0.102, _tmpColor.setHex(0xffe8ff), _tmpColorB.setHex(0xffe8ff))
+            // 半透玻璃主光带 + 左右双道锐利细边轨（取代生硬实心紫粉块）
+            segCount = pushQuad(segCount, x0, z0, x1, z1, 0.29, 0.084, _tmpColor, _tmpColorB)
+            const edgeCol0 = n.holdBroken ? SLIDE_BROKEN : _tmpColor.setHex(0xe0e7ff)
+            const edgeCol1 = n.holdBroken ? SLIDE_BROKEN : _tmpColorB.setHex(0xfce7f3)
+            segCount = pushQuad(segCount, x0 - 0.275, z0, x1 - 0.275, z1, 0.022, 0.096, edgeCol0, edgeCol1)
+            segCount = pushQuad(segCount, x0 + 0.275, z0, x1 + 0.275, z1, 0.022, 0.096, edgeCol0, edgeCol1)
           }
         }
 
@@ -474,38 +719,36 @@ export function track() {
       // 随深度温和缩放胶囊厚度，远近清晰均匀
       const depthScale = Math.min(2.15, 1 + 1.15 * Math.max(0, remSec / approachSec))
 
-      // 2) Flick 重斩：上箭头与底座共用判定时刻
+      // 2) Flick 重斩：樱红棱切底座 + 悬浮双折金白上滑光箭
       if (n.type === 'flick') {
         if (flickCount < MAX_FLICK) {
-          _tmpObj.position.set(xPos, 0.115, zPos)
+          _tmpObj.position.set(xPos, 0.112, zPos)
           _tmpObj.rotation.set(0, 0, 0)
-          _tmpObj.scale.set(1, depthScale, depthScale)
+          _tmpObj.scale.set(1.03, 1, Math.min(1.65, 0.95 + 0.65 * Math.max(0, remSec / approachSec)))
           _tmpObj.updateMatrix()
           flickBaseInst.setMatrixAt(flickCount, _tmpObj.matrix)
 
-          _tmpObj.position.set(xPos, .115+.047*depthScale, zPos)
+          const hoverBob = 0.045 * Math.sin(b * 9 + xPos)
+          _tmpObj.position.set(xPos, 0.145 + hoverBob, zPos)
           _tmpObj.rotation.set(-Math.atan2(view[6], view[10]), 0, 0)
-          _tmpObj.scale.set(1, 1+.46*(depthScale-1), 1)
+          _tmpObj.scale.set(1, 1 + 0.28 * (depthScale - 1), 1)
           _tmpObj.updateMatrix()
           flickArrowInst.setMatrixAt(flickCount, _tmpObj.matrix)
           flickCount++
         }
       } else {
-        // 3) Tap 单点：冷青色光刃胶囊 + 亮白刀脊
-        if (tapCount < MAX_TAP) {
-          const sc = n.tutorial ? 1.15 : 1.0
-          _tmpObj.position.set(xPos, 0.105, zPos)
-          _tmpObj.rotation.set(0, 0, 0)
-          _tmpObj.scale.set(sc, sc * depthScale, sc * depthScale)
-          _tmpObj.updateMatrix()
-          tapBaseInst.setMatrixAt(tapCount, _tmpObj.matrix)
-
-          _tmpObj.position.set(xPos, 0.105+.056*depthScale, zPos + 0.01)
-          _tmpObj.rotation.set(0, 0, 0)
-          _tmpObj.scale.set(sc, sc * depthScale, sc * depthScale)
-          _tmpObj.updateMatrix()
-          tapRidgeInst.setMatrixAt(tapCount, _tmpObj.matrix)
-          tapCount++
+        // 3) Tap 单点（冰川蓝晶透键） / 双押 Tap（流金晶透键，单双押一眼分辨！）
+        const isChordTap = n.chordCount >= 2
+        const sc = n.tutorial ? 1.12 : 1.0
+        const zStretch = Math.min(1.62, 0.96 + 0.62 * Math.max(0, remSec / approachSec))
+        _tmpObj.position.set(xPos, isChordTap ? 0.110 : 0.104, zPos)
+        _tmpObj.rotation.set(0, 0, 0)
+        _tmpObj.scale.set(sc, 1, sc * zStretch)
+        _tmpObj.updateMatrix()
+        if (isChordTap) {
+          if (chordTapCount < MAX_TAP) tapRidgeInst.setMatrixAt(chordTapCount++, _tmpObj.matrix)
+        } else {
+          if (tapCount < MAX_TAP) tapBaseInst.setMatrixAt(tapCount++, _tmpObj.matrix)
         }
         if (n.tutorial && n.lane >= 0 && n.lane < 4) {
           const sp = tutSprites[n.lane]
@@ -521,8 +764,10 @@ export function track() {
       }
     }
 
-    tapBaseInst.count = tapRidgeInst.count = tapCount
-    tapBaseInst.instanceMatrix.needsUpdate = tapRidgeInst.instanceMatrix.needsUpdate = tapCount > 0
+    tapBaseInst.count = tapCount
+    tapRidgeInst.count = chordTapCount
+    tapBaseInst.instanceMatrix.needsUpdate = tapCount > 0
+    tapRidgeInst.instanceMatrix.needsUpdate = chordTapCount > 0
 
     flickBaseInst.count = flickArrowInst.count = flickCount
     flickBaseInst.instanceMatrix.needsUpdate = flickArrowInst.instanceMatrix.needsUpdate = flickCount > 0
@@ -560,8 +805,8 @@ export function track() {
       const p = Math.max(0, Math.min(1, 1 - remSec / ringWin))
       approachRings[i].visible = true
       approachRings[i].scale.setScalar(Math.max(0.76, 2.1 - 1.15 * p))
-      approachMats[i].color.setHex(n.type === 'flick' ? FLICK_AMBER : n.type === 'slide' ? 0xff3ba7 : TAP_CYAN)
-      approachMats[i].opacity = Math.min(0.82, 0.20 + 0.60 * p)
+      approachMats[i].color.setHex(n.type === 'flick' ? FLICK_AMBER : n.type === 'slide' ? 0xec4899 : n.chordCount >= 2 ? 0xf5b961 : TAP_CYAN)
+      approachMats[i].opacity = Math.min(0.76, 0.16 + 0.56 * p)
       if (n.tutorial) {
         guides[i].visible=true
         guides[i].color.setHex(LANE_COLORS[i])
@@ -574,46 +819,22 @@ export function track() {
     let count=0
     for (let l=0;l<4;l++) {
       const hit=laneFeedback?.[l]?.hit || 0
-      if (hit<=.03) continue
+      if (hit<=.03 || fade < 0.2) continue
       const age=1-hit
       const {kind,perfect}=laneFeedback[l]
-      const fill=kind==='chord'?1.48:kind==='flick'?1.26:1
-      const tint=kind==='chord'?0xff54ac:kind==='flick'?0xffaf32:LANE_COLORS[l]
-      const chips=kind==='hold'?2:perfect?13:7
+      const fill=kind==='chord'?1.36:kind==='flick'?1.22:1
+      const tint=kind==='chord'?0xf5b961:kind==='flick'?0xfb7185:LANE_COLORS[l]
+      const chips=kind==='hold'?2:perfect?11:6
       for (let j=0;j<chips;j++) {
         const dir=j%2===0?1:-1
-        const size=(.014+.029*hit)*fill*(1+.34*fever+.1*Math.min(1,combo/80))
-        _tmpObj.position.set(LANE_X[l]+dir*fill*(.09+age*(.23+.084*(j%5))),
-          .08+(kind==='flick'?.56:.32)*Math.sin(age*Math.PI)*(.45+.18*(j%4)),judgeZ+.08+age*(.52+.16*(j%3)))
+        const size=(.013+.025*hit)*fill*(1+.25*fever+.08*Math.min(1,combo/80))
+        _tmpObj.position.set(LANE_X[l]+dir*fill*(.09+age*(.22+.078*(j%5))),
+          .08+(kind==='flick'?.48:.28)*Math.sin(age*Math.PI)*(.45+.18*(j%4)),judgeZ+.08+age*(.48+.14*(j%3)))
         _tmpObj.rotation.set(age*3,j,dir*(.3+j*.2))
-        _tmpObj.scale.set(size*.55,size*hit*(2.45+1.35*fever),size*.7)
+        _tmpObj.scale.set(size*.55,size*hit*(2.1+1.1*fever),size*.7)
         _tmpObj.updateMatrix()
         shards.setMatrixAt(count,_tmpObj.matrix)
-        shards.setColorAt(count++,_tmpColor.setHex(j%3?tint:0xfff7cf))
-      }
-    }
-    // Keep the 52 hit chips and 32 side lights in the same instanced batch.
-    // The light crests advance four metres per beat. Each hand kicks its own bank.
-    if (fever>.015) {
-      for(let bank=0;bank<2;bank++){
-        const sign=bank ? 1 : -1
-        const hit=Math.max(laneFeedback?.[bank*2]?.hit||0,laneFeedback?.[bank*2+1]?.hit||0)
-        for(let j=0;j<16;j++){
-          const z=judgeZ-1.6*j+1.6*((b*2.5)%1)
-          const wave=Math.max(0,Math.cos((z-judgeZ-4*b)*Math.PI/4))**4
-          const fade=Math.max(0,Math.min(1,(z-(judgeZ-24))/4,(judgeZ+1.6-z)/1.6))
-          const lift=fever*fade*(.18+.65*wave+.38*power+hit*(.92+.5*wave))
-          // Lean outwards from the guardrail. No lights on the play surface.
-          const height=.8*lift
-          _tmpObj.position.set(sign*(2.29+.15*height),.2+.5*height,z)
-          _tmpObj.rotation.set(-.46,0,-sign*.28)
-          _tmpObj.scale.set(.022+.035*lift,.59*height,.078+.045*lift)
-          _tmpObj.updateMatrix()
-          shards.setMatrixAt(count,_tmpObj.matrix)
-          _tmpColor.setHex(palette[bank]).lerp(_tmpColorB.setHex(palette[1-bank]),.25+.24*Math.sin(phase+j*.4))
-          _tmpColor.lerp(_tmpColorB.setHex(0xffcd64),hit*wave*.8).multiplyScalar(.4+lift)
-          shards.setColorAt(count++,_tmpColor)
-        }
+        shards.setColorAt(count++,_tmpColor.setHex(j%3?tint:0xf8fafc))
       }
     }
     shards.count=count

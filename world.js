@@ -1,19 +1,20 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
-// 统一深邃夜景雾色与天幕基调，避免远景天空发灰割裂
-const FOG_HEX = 0x07152e
-const FOG_VEC = new T.Vector3(0.025, 0.082, 0.18)
+// 统一与 jiuhuweisi.com 暗夜态（#0d111a）一脉相承的克制深邃雨夜雾色
+const FOG_HEX = 0x0b1220
+const FOG_VEC = new T.Vector3(0.043, 0.070, 0.125)
 
 export const scene = new T.Scene()
 export const camera = new T.PerspectiveCamera(40, 1, 0.06, 90)
 export const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-renderer.setClearColor(0x050b1d, 1)
+renderer.setClearColor(0x090e19, 1)
 document.querySelector('#stage').append(renderer.domElement)
 
-scene.background = new T.Color(0x050b1d)
-scene.fog = new T.FogExp2(FOG_HEX, 0.044)
+scene.background = new T.Color(0x090e19)
+scene.fog = new T.FogExp2(FOG_HEX, 0.046)
 
 // 独立角色/武器/敌人层级，确保 three-vrm 替换不破坏原有结构
 export const ronin = new T.Group()
@@ -97,13 +98,16 @@ const THEME_CONFIG = {
   }
 }
 
-// 远景垂直渐变天幕（深夜黑靛 -> 地平线幽青）
-const skyGeo = new T.PlaneGeometry(90, 48)
+// 克制、深邃、有空气层次的雨夜东京远景（对齐 jiuhuweisi.com 暗夜气质：仅有深调雨雾与远景平顶高楼轮廓，绝无彩虹光锥/抢戏巨环）
+const skyGeo = new T.PlaneGeometry(116, 58)
 const skyMat = new T.ShaderMaterial({
   depthWrite: false,
   fog: false,
   uniforms: {
-    uThemeTint: { value: new T.Color(0x16d0f0) }
+    uThemeTint: { value: new T.Color(0x38bdf8) },
+    uTime: fxUniforms.uTime,
+    uPulse: { value: 0 },
+    uFever: { value: 0 }
   },
   vertexShader: `
     varying vec2 vUv;
@@ -114,24 +118,107 @@ const skyMat = new T.ShaderMaterial({
   `,
   fragmentShader: `
     uniform vec3 uThemeTint;
+    uniform float uTime;
+    uniform float uPulse;
+    uniform float uFever;
     varying vec2 vUv;
+
+    float hash11(float p) {
+      return fract(sin(p * 127.1 + 311.7) * 43758.5453123);
+    }
+    float hash21(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+    }
+    float vnoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+        mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+        f.y
+      );
+    }
+
     void main() {
       float h = clamp(vUv.y, 0.0, 1.0);
-      vec3 horizon = mix(vec3(0.032, 0.145, 0.255), uThemeTint * 0.26, 0.55);
-      vec3 mid = vec3(0.014, 0.046, 0.132);
-      vec3 zenith = vec3(0.006, 0.014, 0.052);
-      vec3 col = mix(horizon, mid, smoothstep(0.0, 0.42, h));
-      col = mix(col, zenith, smoothstep(0.32, 0.95, h));
-      // 中央巷口主题余晕
-      float core = exp(-pow((vUv.x - 0.5) * 3.6, 2.0) - pow((h - 0.22) * 3.1, 2.0));
-      col += uThemeTint * core * 0.34;
+      float x = vUv.x;
+
+      // 沉静克制的深靛雨夜天空渐变（#050811 天顶 -> #0b1220 中空 -> #152236 低空雨雾）
+      vec3 zenith = vec3(0.016, 0.024, 0.048);
+      vec3 midSky = vec3(0.036, 0.056, 0.102);
+      vec3 mistHorizon = mix(vec3(0.075, 0.118, 0.188), vec3(0.088, 0.138, 0.215), 0.35 + 0.15 * uFever);
+      vec3 col = mix(mistHorizon, midSky, smoothstep(0.18, 0.44, h));
+      col = mix(col, zenith, smoothstep(0.40, 0.88, h));
+
+      // 极细腻缓慢流动的暗夜雨云层（无任何彩色霓虹光锥）
+      float cloud = vnoise(vec2(x * 7.5 + uTime * 0.015, h * 9.0)) * 0.65
+                  + vnoise(vec2(x * 16.0 - uTime * 0.022, h * 18.0)) * 0.35;
+      float cloudMask = smoothstep(0.24, 0.46, h) * (1.0 - smoothstep(0.50, 0.84, h));
+      col += vec3(0.026, 0.044, 0.076) * cloud * cloudMask;
+
+      // 低空漫射城市雨雾微光（极柔和冷灰蓝，烘托远景高楼剪影）
+      float mistBand = exp(-pow((h - 0.245) * 9.5, 2.0));
+      col += vec3(0.038, 0.068, 0.112) * mistBand * (0.75 + 0.12 * uPulse + 0.14 * uFever);
+
+      // 远层平顶都市高楼群（规整现代建筑剪影，带阶梯屋顶机房与极隐约空气透视）
+      float bxFar = floor(x * 56.0);
+      float fxFar = fract(x * 56.0);
+      float baseH = 0.225 + hash11(bxFar * 1.91 + 0.3) * 0.125;
+      // 少量错落高楼与小幅屋顶设备箱（写实平顶，杜绝廉价尖三角）
+      float isTall = step(0.76, hash11(bxFar * 3.17));
+      float hFar = baseH + isTall * 0.048;
+      float roofBox = step(0.28, fxFar) * step(fxFar, 0.72) * step(0.55, hash11(bxFar + 4.1)) * 0.011;
+      float topFar = hFar + roofBox;
+      if (h < topFar) {
+        // 建筑主体融于远景雨雾：底部雾浓略亮、顶部偏深
+        float bFog = smoothstep(topFar, 0.17, h);
+        vec3 towerCol = mix(vec3(0.022, 0.034, 0.062), mistHorizon * 0.78, bFog * 0.62);
+        // 极克制稀疏写字楼远窗微光（淡暖白与冷银白，不闪烁不扎眼）
+        vec2 wCell = vec2(fract(fxFar * 4.0), fract(h * 260.0));
+        vec2 wId = vec2(floor(x * 224.0), floor(h * 260.0));
+        float isWin = step(0.28, wCell.x) * step(wCell.x, 0.72) * step(0.38, wCell.y) * step(wCell.y, 0.68);
+        float lit = step(0.88, hash21(wId + vec2(5.3, 2.7))) * step(h, hFar - 0.006);
+        vec3 wTint = hash21(wId) > 0.42 ? vec3(0.58, 0.74, 0.90) : vec3(0.86, 0.78, 0.64);
+        towerCol += wTint * isWin * lit * (0.24 * (1.0 - bFog * 0.5));
+        // 极细天际冷银顶缘（一像素微弱天光勾边）
+        float skyEdge = smoothstep(0.0028, 0.0, topFar - h);
+        towerCol += vec3(0.10, 0.18, 0.28) * skyEdge * 0.55;
+        col = towerCol;
+      }
+
+      // 少量极微小的楼顶航空警示红点（真实东京夜空克制细节）
+      float beaconTower = step(0.86, hash11(bxFar * 3.17));
+      float beaconD = length(vec2((fxFar - 0.5) * 0.9, (h - (topFar + 0.006)) * 42.0));
+      float beacon = exp(-beaconD * beaconD * 32.0) * beaconTower * (0.55 + 0.45 * sin(uTime * 1.8 + bxFar));
+      col += vec3(0.82, 0.20, 0.28) * beacon * 0.42;
+
+      // 近层深邃剪影楼群（增加前景到远景的三段纵深）
+      float bxNear = floor(x * 34.0);
+      float fxNear = fract(x * 34.0);
+      float hNear = 0.205 + hash11(bxNear * 2.73 + 7.0) * 0.078;
+      if (h < hNear) {
+        float nFog = smoothstep(hNear, 0.16, h);
+        vec3 nCol = mix(vec3(0.014, 0.022, 0.042), mistHorizon * 0.65, nFog * 0.48);
+        vec2 wCell = vec2(fract(fxNear * 3.0), fract(h * 190.0));
+        vec2 wId = vec2(floor(x * 102.0), floor(h * 190.0));
+        float isWin = step(0.30, wCell.x) * step(wCell.x, 0.70) * step(0.38, wCell.y) * step(wCell.y, 0.66);
+        float lit = step(0.90, hash21(wId + vec2(13.0, 4.0))) * step(h, hNear - 0.006);
+        nCol += vec3(0.62, 0.78, 0.94) * isWin * lit * 0.22;
+        col = nCol;
+      }
+
+      // 地平线柔雾再次轻覆，与场景指数雾无缝咬合
+      float lowVeil = smoothstep(0.275, 0.175, h);
+      col = mix(col, mistHorizon * 0.82, lowVeil * 0.58);
+
       gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>
     }
   `
 })
 const sky = new T.Mesh(skyGeo, skyMat)
-sky.position.set(0, 15, -56)
+sky.position.set(0, 17, -56)
 scene.add(sky)
 
 // 三阶赛璐珞着色器（区分主体角色与街巷建筑）
@@ -150,8 +237,10 @@ function createToonMaterial(isActor) {
       varying vec3 vN;
       varying vec3 vP;
       varying vec3 vC;
+      varying vec3 vNW;
       void main() {
         vN = normalize(normalMatrix * normal);
+        vNW = normalize(mat3(modelMatrix) * normal);
         vec4 wp = modelMatrix * vec4(position, 1.0);
         vP = wp.xyz;
         vC = color.rgb;
@@ -168,60 +257,88 @@ function createToonMaterial(isActor) {
       varying vec3 vN;
       varying vec3 vP;
       varying vec3 vC;
+      varying vec3 vNW;
+
+      float hash21(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+
       void main() {
         vec3 n = normalize(vN);
-        // 双面材质的背面法线校正
-        if (!gl_FrontFacing) n = -n;
+        vec3 nw = normalize(vNW);
+        if (!gl_FrontFacing) { n = -n; nw = -nw; }
 
         vec3 vView = normalize(mat3(viewMatrix) * (cameraPosition - vP));
-        vec3 lightDir = normalize(vec3(-0.62, 0.78, 0.36));
+        vec3 lightDir = normalize(vec3(-0.55, 0.82, 0.36));
         float ndl = dot(n, lightDir);
 
         // 窄带宽抗锯齿三阶赛璐珞明暗分阶
         float s1 = smoothstep(0.08, 0.14, ndl);
         float s2 = smoothstep(0.54, 0.61, ndl);
-        // 暗部注入冷靛蓝阴影色，避免发灰并强化主角剪影对比
-        vec3 shadowTint = uIsActor > 0.5 ? vec3(0.22, 0.26, 0.46) : vec3(0.26, 0.30, 0.50);
-        vec3 midTint = vec3(0.86, 0.90, 1.02);
-        vec3 hiTint = uIsActor > 0.5 ? vec3(1.26, 1.30, 1.36) : vec3(1.18, 1.22, 1.28);
+        vec3 shadowTint = uIsActor > 0.5 ? vec3(0.22, 0.26, 0.46) : vec3(0.24, 0.29, 0.42);
+        vec3 midTint = vec3(0.86, 0.90, 1.00);
+        vec3 hiTint = uIsActor > 0.5 ? vec3(1.26, 1.30, 1.36) : vec3(1.08, 1.12, 1.18);
         vec3 tone = mix(shadowTint, midTint, s1);
-        tone = mix(tone, hiTint, s2 * (uIsActor > 0.5 ? 1.0 : 0.45));
+        tone = mix(tone, hiTint, s2 * (uIsActor > 0.5 ? 1.0 : 0.35));
         vec3 c = vC * tone;
 
-        // 角色双侧硬边轮廓光（支持选角主题色联动）
         float ndv = max(0.0, dot(n, vView));
         float celRim = smoothstep(0.50, 0.66, 1.0 - ndv);
         float sideMix = smoothstep(-0.22, 0.32, n.x);
-        vec3 rimCyan = uIsActor > 0.5 ? uRimPrimary : vec3(0.06, 0.94, 1.0);
-        vec3 rimMagenta = uIsActor > 0.5 ? uRimSecondary : vec3(1.0, 0.08, 0.38);
-        vec3 rimColor = mix(rimCyan, rimMagenta, sideMix);
-        float rimStrength = uIsActor > 0.5 ? 0.72 : 0.24;
-        c += rimColor * (celRim * rimStrength + step(0.76, abs(n.x)) * (uIsActor > 0.5 ? 0.075 : 0.025));
 
-        // 顶部冷雨天光微染
-        c += vec3(0.012, 0.042, 0.085) * max(0.0, n.y) * (uIsActor > 0.5 ? 1.0 : 0.65);
-
-        // 角色甲胄与漆面斗笠硬边高光
         if (uIsActor > 0.5) {
+          vec3 rimColor = mix(uRimPrimary, uRimSecondary, sideMix);
+          c += rimColor * (celRim * 0.72 + step(0.76, abs(n.x)) * 0.075);
+          c += vec3(0.012, 0.042, 0.085) * max(0.0, n.y);
           vec3 halfVec = normalize(lightDir + vView);
           float spec = smoothstep(0.83, 0.88, max(0.0, dot(n, halfVec)));
-          c += mix(uRimPrimary, uRimSecondary, sideMix) * spec * 0.42;
-          // 弹反/瞬斩瞬间给角色边沿叠加一瞬能光
+          c += rimColor * spec * 0.42;
           c += uFlashColor * celRim * uFlash * 0.92;
         } else {
-          // 街巷背景压暗，让视觉重心牢牢落在左侧标题与右侧武士
-          if (abs(vP.x) > 2.0 || vP.z < -8.5) {
-            c *= 0.34;
-          } else {
-            c *= 0.72;
-          }
-          // 远景建筑轻微抬暗防死黑
-          c += vec3(0.008, 0.020, 0.045) * (1.-smoothstep(-34.0,-6.0,vP.z));
+          // ===== 建筑去塑料平板感：深石板湿润微质感 + 垂直雨痕 + 地面/檐口 AO + 克制湿面菲涅尔高光 =====
+          float desat = dot(c, vec3(0.30, 0.59, 0.11));
+          // 统一压入冷静建筑夜色调（深石板蓝灰，彻底告别大面积艳粉/艳绿塑料墙）
+          vec3 slate = vec3(desat * 0.44, desat * 0.54, desat * 0.72);
+          c = mix(c, slate, 0.78);
+
+          // 世界坐标驱动的微混凝土颗粒 + 潮湿雨水竖向流痕（打破纯色平板）
+          vec2 wallUv = abs(nw.x) > 0.5 ? vec2(vP.z, vP.y) : vec2(vP.x, vP.y);
+          float grain = vnoise(wallUv * vec2(11.0, 11.0)) * 0.18 - 0.09;
+          float panelSeam = smoothstep(0.94, 1.0, abs(sin(wallUv.x * 3.14159 * 1.15))) * 0.22;
+          float dampStreak = smoothstep(0.46, 0.82, vnoise(vec2(wallUv.x * 5.2, wallUv.y * 0.75)));
+          // 卷帘门横向细槽增强微立体明暗
+          float louver = sin(vP.y * 28.0) * 0.06 * smoothstep(0.3, 0.9, abs(nw.x)) * step(vP.y, 2.75);
+
+          // 地面溅湿暗脚 AO + 顶檐压暗 AO，让墙面立刻“立起来”
+          float groundAo = mix(0.44, 1.0, smoothstep(0.0, 1.35, vP.y));
+          float eaveAo = mix(1.0, 0.68, smoothstep(3.6, 5.6, vP.y));
+          float depthAtten = abs(vP.x) > 2.0 ? 0.56 : 0.72;
+          c = c * (depthAtten * groundAo * eaveAo * (1.0 + grain + louver - panelSeam));
+
+          // 湿面菲涅尔反光（雨夜金属/湿混凝土微冷光，含蓄且有材质层次）
+          float fresnel = pow(1.0 - ndv, 3.2);
+          vec3 halfVec = normalize(normalize(vec3(-0.35, 0.65, 0.55)) + vView);
+          float wetSpec = pow(max(0.0, dot(n, halfVec)), 28.0) * (0.28 + 0.72 * dampStreak);
+          // 左极淡冰蓝 / 右极淡冷紫灰反射（克制到不抢谱面）
+          vec3 envTint = vP.x < 0.0 ? vec3(0.24, 0.52, 0.76) : vec3(0.46, 0.34, 0.62);
+          c += envTint * (fresnel * 0.22 + wetSpec * 0.26);
+          // 建筑水平檐口与空调外机顶面承接微弱雨夜天光，勾出清晰层次
+          c += vec3(0.032, 0.056, 0.095) * max(0.0, nw.y) * (0.7 + 0.4 * dampStreak);
         }
 
         float dist = distance(cameraPosition, vP);
-        float fog = smoothstep(uIsActor > 0.5 ? 7.5 : 4.5, 42.0, dist);
-        c = mix(c, uFogColor, fog * (uIsActor > 0.5 ? 0.42 : 0.88));
+        float fog = smoothstep(uIsActor > 0.5 ? 7.5 : 5.5, 42.0, dist);
+        c = mix(c, uFogColor, fog * (uIsActor > 0.5 ? 0.40 : 0.88));
 
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
@@ -343,13 +460,15 @@ const alleyLit = new T.ShaderMaterial({
     varying vec3 vP;
     varying vec3 vC;
     void main() {
-      vec3 c = vC * (0.84+pulse*.85);
-      // 前景两侧尤其是右侧自动贩卖机过亮灯箱柔化压暗，避免吞掉武士剪影
-      float fgSide = smoothstep(-4.8, -1.8, vP.z) * smoothstep(1.9, 2.55, abs(vP.x));
-      c *= mix(1.0, 0.42, fgSide);
+      // 柔化去艳化街巷原生灯带/贩卖机，收敛成高级雨夜低饱和冰蓝/柔琥珀/玫瑰微光，消除突兀纯红纯青横条
+      float lum = dot(vC, vec3(0.299, 0.587, 0.114));
+      vec3 muted = mix(vec3(lum * 0.72, lum * 0.84, lum * 1.02), vC, 0.42);
+      vec3 c = muted * (0.58 + pulse * 0.20);
+      float fgSide = smoothstep(-5.6, -1.2, vP.z) * smoothstep(1.85, 2.55, abs(vP.x));
+      c *= mix(1.0, 0.34, fgSide);
       float dist = distance(cameraPosition, vP);
       float fog = smoothstep(6.0, 40.0, dist);
-      c = mix(c, uFogColor, fog * 0.72);
+      c = mix(c, uFogColor, fog * 0.80);
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }
@@ -423,12 +542,244 @@ const edgeRonin = createEdgeMaterial(1.0)
 const edgeOni = createEdgeMaterial(0.95)
 const edgeKatana = createEdgeMaterial(0.62)
 
+// 现代街区动态材质引用（用于音乐节拍微呼吸与副歌柔和联动）
+let modernAlleyMode = false
+const modernAccentIceMats = []
+const modernAccentRoseMats = []
+const modernWarmCoveMats = []
+let alleyEnvMap = null
+let architecturalNoiseTex = null
+
+function getAlleyEnvMap() {
+  if (alleyEnvMap) return alleyEnvMap
+  try {
+    const pmrem = new T.PMREMGenerator(renderer)
+    const room = new RoomEnvironment()
+    alleyEnvMap = pmrem.fromScene(room, 0.04).texture
+    room.dispose()
+    pmrem.dispose()
+  } catch {
+    alleyEnvMap = null
+  }
+  return alleyEnvMap
+}
+
+function getArchitecturalNoiseTex() {
+  if (architecturalNoiseTex) return architecturalNoiseTex
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const ctx = c.getContext('2d')
+  const img = ctx.createImageData(256, 256)
+  for (let i = 0; i < img.data.length; i += 4) {
+    // Subtle dark architectural concrete / damp micro-variation (roughness multiplier 0.72..1.0)
+    const n = 188 + Math.floor(Math.random() * 64)
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = n
+    img.data[i + 3] = 255
+  }
+  ctx.putImageData(img, 0, 0)
+  // Soft vertical rain-damp streaks
+  ctx.fillStyle = 'rgba(130, 130, 130, 0.16)'
+  for (let k = 0; k < 24; k++) {
+    ctx.fillRect((k * 37) % 256, 0, 3 + (k % 5), 256)
+  }
+  architecturalNoiseTex = new T.CanvasTexture(c)
+  architecturalNoiseTex.wrapS = architecturalNoiseTex.wrapT = T.RepeatWrapping
+  architecturalNoiseTex.repeat.set(4, 4)
+  return architecturalNoiseTex
+}
+
+// 为现代东京商业街区精工 PBR 材质做暗夜雨景平衡校准（吸收强角色粉色轮廓光、突出石板冷调与暖橱窗层次）
+function tuneModernAlleyMaterial(meshName, mat) {
+  const env = getAlleyEnvMap()
+  const noise = getArchitecturalNoiseTex()
+  mat.fog = true
+
+  if (meshName.includes('ConcreteDark')) {
+    mat.color.setHex(0x161f30)
+    mat.roughness = 0.62
+    mat.metalness = 0.08
+    mat.roughnessMap = noise
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.24 }
+  } else if (meshName.includes('ConcreteMid')) {
+    mat.color.setHex(0x222f46)
+    mat.roughness = 0.56
+    mat.metalness = 0.12
+    mat.roughnessMap = noise
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.28 }
+  } else if (meshName.includes('AnodizedMetal') || meshName.includes('SignFrame')) {
+    mat.color.setHex(0x1b2638)
+    mat.roughness = 0.30
+    mat.metalness = 0.78
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.55 }
+  } else if (meshName.includes('BrushedSteel')) {
+    mat.color.setHex(0x6e85a6)
+    mat.roughness = 0.22
+    mat.metalness = 0.88
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.72 }
+  } else if (meshName.includes('WarmWood')) {
+    mat.color.setHex(0x4a2f22)
+    mat.roughness = 0.52
+    mat.metalness = 0.04
+    mat.roughnessMap = noise
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.22 }
+  } else if (meshName.includes('WetGranite')) {
+    mat.color.setHex(0x1b263a)
+    mat.roughness = 0.46
+    mat.metalness = 0.10
+    mat.roughnessMap = noise
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.44 }
+  } else if (meshName.includes('SidewalkTile')) {
+    mat.color.setHex(0x131d2e)
+    mat.roughness = 0.50
+    mat.metalness = 0.08
+    mat.roughnessMap = noise
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.34 }
+  } else if (meshName.includes('DarkFoliage')) {
+    mat.color.setHex(0x18382e)
+    mat.roughness = 0.72
+    mat.metalness = 0.0
+  } else if (meshName.includes('FacadeGlass')) {
+    mat.color.setHex(0x12263e)
+    mat.roughness = 0.16
+    mat.metalness = 0.14
+    mat.transparent = true
+    mat.opacity = 0.28
+    mat.depthWrite = false
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.65 }
+  } else if (meshName.includes('RailGlass')) {
+    mat.color.setHex(0x224368)
+    mat.roughness = 0.28
+    mat.metalness = 0.12
+    mat.transparent = true
+    mat.opacity = 0.32
+    mat.depthWrite = false
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.62 }
+  } else if (meshName.includes('WarmInterior')) {
+    mat.color.setHex(0x3a2a1e)
+    mat.emissive.setHex(0xc98b52)
+    mat.emissiveIntensity = 0.58
+    mat.roughness = 0.78
+    mat.metalness = 0.0
+  } else if (meshName.includes('SoftWarmCove')) {
+    mat.color.setHex(0xffe0b8)
+    mat.emissive.setHex(0xf0b26e)
+    mat.emissiveIntensity = 1.25
+    mat.roughness = 0.35
+    modernWarmCoveMats.push(mat)
+  } else if (meshName.includes('CoolInterior')) {
+    mat.color.setHex(0x19314c)
+    mat.emissive.setHex(0x4a8ebd)
+    mat.emissiveIntensity = 0.52
+    mat.roughness = 0.68
+    mat.metalness = 0.0
+  } else if (meshName.includes('UpperWinWarm')) {
+    mat.color.setHex(0x2b241d)
+    mat.emissive.setHex(0xba8d5c)
+    mat.emissiveIntensity = 0.42
+    mat.roughness = 0.32
+  } else if (meshName.includes('UpperWinCool')) {
+    mat.color.setHex(0x172b42)
+    mat.emissive.setHex(0x4882ad)
+    mat.emissiveIntensity = 0.38
+    mat.roughness = 0.32
+  } else if (meshName.includes('UpperWinDark')) {
+    mat.color.setHex(0x0b1526)
+    mat.roughness = 0.12
+    mat.metalness = 0.25
+    if (env) { mat.envMap = env; mat.envMapIntensity = 0.68 }
+  } else if (meshName.includes('AccentIce')) {
+    mat.color.setHex(0x70cff8)
+    mat.emissive.setHex(0x3cb2eb)
+    mat.emissiveIntensity = 1.35
+    modernAccentIceMats.push(mat)
+  } else if (meshName.includes('AccentRose')) {
+    mat.color.setHex(0xe87b9c)
+    mat.emissive.setHex(0xd4507a)
+    mat.emissiveIntensity = 1.15
+    modernAccentRoseMats.push(mat)
+  } else if (meshName.includes('LampGlow')) {
+    mat.color.setHex(0xeef6ff)
+    mat.emissive.setHex(0xcce4ff)
+    mat.emissiveIntensity = 1.95
+  }
+  mat.needsUpdate = true
+}
+
+// 现代极简东京竖式灯箱招牌（精准嵌入 Blender SignFrame 正反面：|x|=2.96, y=5.05, j=1,3,5,7）
+function buildModernBladeSigns(parent) {
+  const wordsLeft  = ['渋谷雨夜', '深夜珈琲', '音律唱片', '現代画廊']
+  const wordsRight = ['表参道', '雨夜書店', '光影茶房', '都市夜曲']
+  const subLeft    = ['SHIBUYA', 'COFFEE', 'RECORDS', 'GALLERY']
+  const subRight   = ['OMOTESANDO', 'BOOKS', 'LOUNGE', 'STUDIO']
+  const planeGeo = new T.PlaneGeometry(0.60, 2.26)
+  for (const side of [-1, 1]) {
+    for (let idx = 0; idx < 4; idx++) {
+      const j = idx * 2 + 1
+      const zc = 4.0 - (j + 0.5) * 4.25
+      const x = side * 2.96
+      const warm = (j + (side < 0 ? 0 : 1)) % 2 === 1
+      const word = side < 0 ? wordsLeft[idx] : wordsRight[idx]
+      const sub = side < 0 ? subLeft[idx] : subRight[idx]
+      const map = texture(512, (c, s) => {
+        c.scale(3.6, 1)
+        const w = s / 3.6
+        // Frosted dark slate glass panel matching jiuhuweisi.com
+        const g = c.createLinearGradient(0, 0, 0, s)
+        g.addColorStop(0, warm ? '#1b141e' : '#0f1828')
+        g.addColorStop(1, '#0b101b')
+        c.fillStyle = g
+        c.fillRect(0, 0, w, s)
+        // Hairline architectural border
+        c.strokeStyle = warm ? 'rgba(232,120,152,0.58)' : 'rgba(92,196,240,0.58)'
+        c.lineWidth = 2.4
+        c.strokeRect(8, 10, w - 16, s - 20)
+        // Minimal top accent bar
+        c.fillStyle = warm ? 'rgba(232,120,152,0.85)' : 'rgba(92,196,240,0.85)'
+        c.fillRect(22, 26, w - 44, 4)
+        // Crisp refined Japanese vertical lettering
+        c.font = '700 66px "Yu Gothic","Hiragino Sans","Microsoft YaHei",sans-serif'
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.shadowColor = warm ? 'rgba(232,120,152,0.38)' : 'rgba(92,196,240,0.38)'
+        c.shadowBlur = 7
+        c.fillStyle = '#e6eef8'
+        const chars = Array.from(word)
+        const stepY = chars.length <= 3 ? 112 : 92
+        const startY = chars.length <= 3 ? 128 : 102
+        chars.forEach((ch, k) => c.fillText(ch, w * 0.5, startY + stepY * k))
+        // Tiny restrained English subtitle at bottom
+        c.shadowBlur = 0
+        c.font = '600 15px "Inter",sans-serif'
+        c.fillStyle = 'rgba(186,208,232,0.55)'
+        c.fillText(sub, w * 0.5, s - 36)
+      })
+      const mat = new T.MeshBasicMaterial({ map, fog: true })
+      const front = new T.Mesh(planeGeo, mat)
+      front.position.set(x, 5.05, zc + 0.068)
+      front.userData.modernSign = true
+      parent.add(front)
+      // Subtle ambient lamp halo around sign
+      glow(parent, x, 5.05, zc + 0.14, warm ? 0xc4547c : 0x3f9fd0, 1.5, 2.7, 0.10)
+    }
+  }
+  // Soft streetlamp pools high along the modern L-lamps (y=5.76)
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 8; j++) {
+      if ((j + (side < 0 ? 0 : 1)) % 2 !== 0) continue
+      const zc = 4.0 - (j + 0.5) * 4.25 + 1.85
+      glow(parent, side * 2.15, 5.74, zc, 0xa8d4f8, 1.65, 1.15, 0.14)
+    }
+  }
+}
+
 export async function load({ classicActors = true } = {}) {
-  const glb = await new GLTFLoader().loadAsync('/rain.glb')
+  const loader = new GLTFLoader()
+  const glb = await loader.loadAsync('/rain.glb')
   for (const mesh of [...glb.scene.children]) {
     const name = mesh.name
     const isScarf = name.startsWith('Scarf')
-    if (!classicActors && (isScarf || name.startsWith('Ronin') || name.startsWith('Oni'))) continue
+    const isAlleyOrHorizon = /^(Alley|Horizon)(Solid|Light)$/.test(name)
+    if (!classicActors && (isScarf || name.startsWith('Ronin') || name.startsWith('Oni') || isAlleyOrHorizon)) continue
     if(isScarf){
       ribbon=mesh.geometry
       rest=ribbon.attributes.position.array.slice()
@@ -446,41 +797,6 @@ export async function load({ classicActors = true } = {}) {
       mesh.material = isActor ? actorToon : alleyToon
     }
 
-    // Move both baked sign boxes with their canvas faces. The two boxes
-    // have different dimensions (model.py); wall and vent meshes stay put.
-    if (!classicActors && /^(Alley|Horizon)(Solid|Light)$/.test(name)) {
-      const pos=mesh.geometry.attributes.position
-      for (let i=0;i<pos.count;i++) {
-        const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i), sign=Math.sign(x)
-        const dx=x-sign*2.63, dy=y-4.46
-        if (Math.abs(Math.abs(dx)-(isLight?.443:.4675))>.001 ||
-            Math.abs(Math.abs(dy)-(isLight?1.553:1.59))>.001) continue
-        const center=-1.25-8.5*Math.round((-1.25-z)/8.5)
-        const dz=z-center, a=-sign*.49
-        pos.setXYZ(i,sign*2.98+dx*.80*Math.cos(a)+dz*Math.sin(a),
-          5.46+dy*.76,center+.32+dz*Math.cos(a)-dx*.80*Math.sin(a))
-      }
-      mesh.geometry.computeBoundingSphere()
-    }
-    // The baked street and horizon share the same overhead wire layout.
-    // Re-route cables longitudinally along the two facades, outside the lanes.
-    if (!classicActors && (name==='AlleySolid' || name==='HorizonSolid')) {
-      const pos=mesh.geometry.attributes.position
-      for (let i=0;i<pos.count;i++) {
-        const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i)
-        if (Math.abs(x)>2.89 || y<3.68 || y>5.45) continue
-        const t=Math.round((1-Math.abs(x)/2.87)*8)/16
-        if (Math.abs(Math.abs(x)-2.87*(1-2*t))>.019) continue
-        const k=Math.round((y+5.2*t*(1-t)-5)/.211)
-        if (k<0 || k>2 || Math.abs(y+5.2*t*(1-t)-5-k*.211)>.019) continue
-        const dz=3+.28*k-z, block=Math.round(dz/17)
-        const along=(dz-17*block)/3
-        if (Math.abs(Math.min(along,1-along)-t)>.007) continue
-        const sign=(block+k)%2 ? -1 : 1
-        pos.setXYZ(i,sign*(2.95+.06*k)+.1*x,y+1.55,z-3*along)
-      }
-      mesh.geometry.computeBoundingSphere()
-    }
     if(name.startsWith('Alley'))street.add(mesh)
     else group.add(mesh)
 
@@ -491,6 +807,32 @@ export async function load({ classicActors = true } = {}) {
       outline.name = `${name}Outline`
       mesh.add(outline)
     }
+  }
+
+  // Modern game mode: clear legacy corrugated-shutter props & load bespoke Blender modern Tokyo street!
+  if (!classicActors) {
+    modernAlleyMode = true
+    for (const obj of legacyDecor) {
+      obj.parent?.remove(obj)
+    }
+    legacyDecor.length = 0
+
+    const alleyGlb = await loader.loadAsync('/models/modern-alley.glb')
+    const alleyRoot = alleyGlb.scene
+    alleyRoot.name = 'ModernAlleyRoot'
+    alleyRoot.traverse(o => {
+      if (!o.isMesh) return
+      o.castShadow = false
+      o.receiveShadow = false
+      o.matrixAutoUpdate = false
+      o.updateMatrix()
+      const mats = Array.isArray(o.material) ? o.material : [o.material]
+      for (const m of mats) {
+        if (m && m.isMeshStandardMaterial) tuneModernAlleyMaterial(o.name, m)
+      }
+    })
+    street.add(alleyRoot)
+    buildModernBladeSigns(street)
   }
 }
 
@@ -532,49 +874,118 @@ function glow(parent, x, y, z, color, w, h, opacity) {
 const cyan = 0x00f6ff
 const magenta = 0xff0d54
 
-// 巷尾三层主题逆光，收敛中心过曝白斑，保留深邃空气感
+// 克制收敛的巷尾冷灰蓝雨雾微光（消除原本刺眼亮青光斑）
 const alleyGlows = [
-  glow(scene, 0, 2.2, -26, 0x0895c7, 24, 20, 0.42),
-  glow(scene, 0, 1.8, -17, 0x16e4ff, 12.5, 10.5, 0.36),
-  glow(scene, 0, 0.8, -12, 0x1cd8ff, 9.5, 4.2, 0.28)
+  glow(scene, 0, 2.0, -26, 0x1b3352, 22, 18, 0.16),
+  glow(scene, 0, 1.6, -17, 0x26486e, 11, 9, 0.12),
+  glow(scene, 0, 0.8, -12, 0x2a527a, 8.5, 3.6, 0.08)
 ]
 
-// 贩卖机冷青氛围光（适当收窄亮度，不抢武士主体）
+// 旧版街巷装饰引用（仅 classicActors===true 经典模式保留；现代模式在 load() 中彻底移除替换为新街区！）
+const legacyDecor = []
+
+// 贩卖机克制冷光（仅经典模式保留）
 for (const [x, z] of [[2.78, -9.16], [-2.77, -4.08], [2.77, -16.4]]) {
-  glow(street, x, 1.75, z, cyan, 3.0, 3.2, x > 0 && z > -10 ? 0.14 : 0.32)
+  legacyDecor.push(glow(street, x, 1.75, z, 0x4ca8d8, 2.6, 2.8, x > 0 && z > -10 ? 0.08 : 0.16))
 }
 
-// 霓虹灯牌：深色底板 + 双层细框 + 清晰汉字内辉光，大幅收窄外晕防糊白
+// 暗夜日式街景竖招（仅经典模式保留）
 for (let j = 1; j < 10; j += 2) {
   for (const i of [-1, 1]) {
     const x = i * 2.63
     const z = 3 - j * 4.25 + 0.19
-    const pink = (j + i) % 4
+    const warm = (j + i) % 4
     const word = ['歌舞伎町', '電脳都市', '深夜食堂', 'ラーメン', '新宿駅前'][(j + (i < 0 ? 1 : 0)) % 5]
     const map = texture(512, (c, s) => {
       c.scale(4, 1)
-      c.fillStyle = pink ? '#660024' : '#002c4d'
+      c.fillStyle = warm ? '#1d1019' : '#0c1828'
       c.fillRect(0, 0, 128, s)
-      c.strokeStyle = pink ? '#ff2b6f' : '#33eeff'
-      c.lineWidth = 4
-      c.strokeRect(5, 6, 118, 500)
-      c.strokeStyle = '#ffffff'
-      c.lineWidth = 1.6
-      c.strokeRect(10, 12, 108, 488)
-      c.font = '900 92px "Yu Gothic","Microsoft YaHei",sans-serif'
+      c.strokeStyle = warm ? 'rgba(232,102,136,0.72)' : 'rgba(92,196,238,0.72)'
+      c.lineWidth = 3.2
+      c.strokeRect(6, 7, 116, 498)
+      c.strokeStyle = 'rgba(255,255,255,0.22)'
+      c.lineWidth = 1.2
+      c.strokeRect(12, 14, 104, 484)
+      c.font = '800 84px "Yu Gothic","Microsoft YaHei",sans-serif'
       c.textAlign = 'center'
       c.textBaseline = 'middle'
-      c.shadowColor = pink ? '#ff185a' : '#26f0ff'
-      c.shadowBlur = 10
-      c.fillStyle = '#ffffff'
-      Array.from(word).forEach((l, k) => c.fillText(l, 64, 86 + 114 * k))
+      c.shadowColor = warm ? 'rgba(232,102,136,0.55)' : 'rgba(92,196,238,0.55)'
+      c.shadowBlur = 8
+      c.fillStyle = '#e8f1fb'
+      Array.from(word).forEach((l, k) => c.fillText(l, 64, 88 + 112 * k))
     })
     const panel = new T.Mesh(new T.PlaneGeometry(0.883, 3.105), new T.MeshBasicMaterial({ map }))
     panel.position.set(x, 4.46, z)
     ;(j<8?street:scene).add(panel)
-    glow(j<8?street:scene, x, 4.5, z + 0.08, pink ? magenta : cyan, 3.0, 5.2, 0.36)
+    legacyDecor.push(panel, glow(j<8?street:scene, x, 4.5, z + 0.08, warm ? 0xc24872 : 0x3b9cc8, 2.4, 4.2, 0.16))
   }
 }
+
+// ==================== 旧版临时钢构柱/壁灯（仅经典模式保留；现代模式由 Blender 精工街区彻底取代） ====================
+const cyberPillarGeo = new T.BoxGeometry(0.11, 5.2, 0.14)
+const cyberStripGeo = new T.BoxGeometry(0.022, 4.6, 0.024)
+const cyberBeamGeo = new T.BoxGeometry(5.68, 0.10, 0.12)
+const cyberBeamGlowGeo = new T.BoxGeometry(5.36, 0.018, 0.022)
+const lampBoxGeo = new T.BoxGeometry(0.12, 0.42, 0.12)
+const lampGlowGeo = new T.BoxGeometry(0.04, 0.34, 0.06)
+const cyberDarkMat = new T.MeshBasicMaterial({ color: 0x0c121e })
+const cyberArchCyanMat = new T.MeshBasicMaterial({ color: 0x54a8d4, transparent: true, opacity: 0.42 })
+const cyberArchPinkMat = new T.MeshBasicMaterial({ color: 0xc26c8c, transparent: true, opacity: 0.36 })
+const wallLampMat = new T.MeshBasicMaterial({ color: 0xcbe4ff, transparent: true, opacity: 0.58 })
+
+for (let k = 0; k < 4; k++) {
+  const z = -1.5 - k * 8.5
+  const archGroup = new T.Group()
+  archGroup.position.set(0, 0, z)
+  const beam = new T.Mesh(cyberBeamGeo, cyberDarkMat)
+  beam.position.set(0, 5.28, 0)
+  const beamGlow = new T.Mesh(cyberBeamGlowGeo, k % 2 === 0 ? cyberArchCyanMat : cyberArchPinkMat)
+  beamGlow.position.set(0, 5.21, 0.06)
+  archGroup.add(beam, beamGlow)
+  for (const s of [-1, 1]) {
+    const pil = new T.Mesh(cyberPillarGeo, cyberDarkMat)
+    pil.position.set(s * 2.82, 2.64, 0)
+    const str = new T.Mesh(cyberStripGeo, s < 0 ? cyberArchCyanMat : cyberArchPinkMat)
+    str.position.set(s * 2.75, 2.64, 0.06)
+    const lamp = new T.Mesh(lampBoxGeo, cyberDarkMat)
+    lamp.position.set(s * 2.86, 2.25, -4.25)
+    const lGlow = new T.Mesh(lampGlowGeo, wallLampMat)
+    lGlow.position.set(s * 2.79, 2.25, -4.25)
+    archGroup.add(pil, str, lamp, lGlow)
+  }
+  street.add(archGroup)
+  legacyDecor.push(archGroup)
+}
+
+// 赛道外缘极克制低矮微光律动细灯条（仅贴近路面作为节奏氛围，绝不抢谱面与音符视觉焦点）
+const EQ_PER_SIDE = 16
+const eqCount = EQ_PER_SIDE * 2
+const eqGeo = new T.BoxGeometry(0.042, 1.0, 0.28)
+eqGeo.translate(0, 0.5, 0)
+const eqMat = new T.MeshBasicMaterial({
+  color: 0xffffff,
+  transparent: true,
+  opacity: 0.28,
+  depthWrite: false,
+  blending: T.AdditiveBlending
+})
+const eqBars = new T.InstancedMesh(eqGeo, eqMat, eqCount)
+eqBars.frustumCulled = false
+const _eqDummy = new T.Object3D()
+const _eqCol = new T.Color()
+for (let i = 0; i < eqCount; i++) {
+  const isRight = i >= EQ_PER_SIDE
+  const idx = i % EQ_PER_SIDE
+  _eqDummy.position.set(isRight ? 2.34 : -2.34, 0.14, 0.4 - idx * 1.45)
+  _eqDummy.scale.set(1, 0.12, 1)
+  _eqDummy.updateMatrix()
+  eqBars.setMatrixAt(i, _eqDummy.matrix)
+  _eqCol.setHex(isRight ? 0x9b6692 : 0x3b9fd4).lerp(new T.Color(0x6c82b8), (idx % 4) * 0.18)
+  eqBars.setColorAt(i, _eqCol)
+}
+eqBars.instanceMatrix.needsUpdate = true
+if (eqBars.instanceColor) eqBars.instanceColor.needsUpdate = true
+scene.add(eqBars)
 
 // 武士面罩微光
 visorGlow = glow(ronin, 0, 1.74, 0.2, magenta, 0.5, 0.24, 0.44)
@@ -668,7 +1079,7 @@ const shader = {
         float aa=max(.007,fwidth(shore));
         ref+=vec3(.02,.055,.07)*(1.-smoothstep(.0,aa+.022,shore));
       }
-      // 菲涅尔反射权重 + 柏油路微粒质感
+      // 菲涅尔反射权重 + 柏油路微粒质感 + 轻量程序化霓虹倒影条纹（即使手机关掉二遍镜面依然炫酷！）
       vec3 viewDir = normalize(cameraPosition - vWorldPos);
       float fresnel = pow(1.0 - clamp(viewDir.y, 0.0, 1.0), 3.0);
       float grain = hash21(floor(gl_FragCoord.xy)) * 0.45 + 0.55;
@@ -676,11 +1087,13 @@ const shader = {
 
       float reflectMix = clamp(0.24 + 0.52 * puddle + 0.28 * fresnel, 0.18, 0.88);
       vec3 col = asphalt + ref * reflectMix;
-      vec3 tint = .55*mix(uCool,uWarm,step(0.,vWorldPos.x));
-      // Keep the animated reflections outside the playable strip.
-      float rim = smoothstep(2.08,2.28,abs(vWorldPos.x));
-      float streak = max(0.,1.-abs(fract((vWorldPos.z-uScroll)*.125)-.5)*5.);
-      col += rim*uChorus*(ref*.58+tint*(.16+.34*puddle+.44*streak*streak));
+      vec3 tint = .62*mix(uCool,uWarm,step(0.,vWorldPos.x));
+      // Keep the animated neon reflections & streaks vibrant outside the playable strip.
+      float rim = smoothstep(2.04,2.24,abs(vWorldPos.x));
+      float streak = max(0.,1.-abs(fract((vWorldPos.z-uScroll)*.1176)-.5)*4.2);
+      float streak2 = max(0.,1.-abs(fract((vWorldPos.z-uScroll)*.235+.3)-.5)*5.5);
+      col += rim * tint * (0.20 + 0.36 * puddle) * (0.45 + 0.55 * streak * streak + 0.30 * streak2);
+      col += rim*uChorus*(ref*.58+tint*(.22+.38*puddle+.52*streak*streak));
 
       // 巷道中心冷青积水微光与距离雾融合
       float centerGlow = exp(-pow(wp.x * 0.48, 2.0)) * (1.-smoothstep(-24.0,-2.0,vWorldPos.z));
@@ -701,6 +1114,12 @@ const road = new Reflector(new T.PlaneGeometry(8, 52), {
 })
 road.rotation.x = -Math.PI / 2
 road.position.z = -15
+const _origRoadBeforeRender = road.onBeforeRender
+let _mirrorEnabled = true
+road.onBeforeRender = function(...args) {
+  if (_mirrorEnabled) _origRoadBeforeRender.apply(this, args)
+}
+export function setMirrorEnabled(on) { _mirrorEnabled = !!on }
 scene.add(road)
 
 // 双层景深斜雨幕（近中景青白明亮雨丝 + 远景细密氛围雨帘，右侧混入少量洋红折射）
@@ -722,7 +1141,7 @@ function buildRainLayer(count, zMin, zMax, xSpread, lenMin, lenMax, opacity, mag
     pos[j + 5] = z
 
     const isPink = x > 0.3 && Math.random() < magentaRatio
-    c.setHex(isPink ? 0xff7da8 : 0x9de6ff)
+    c.setHex(isPink ? 0xc2b6dc : 0xb6d2ea)
     // 顶部略暗、底部略亮增强下落动势
     col[j] = c.r
     col[j + 1] = c.g
@@ -803,13 +1222,28 @@ export function atmosphere(palette,level){
   scene.fog.color.setHex(FOG_HEX).lerp(haze,.075*level)
   rainNear.mat.color.setHex(0xffffff).lerp(u.uCool.value,.42*level)
   rainFar.mat.color.setHex(0xffffff).lerp(u.uWarm.value,.52*level)
+  skyMat.uniforms.uFever.value = level
+  // Sync subtle arch strips & modern street accent trims softly to character theme palette during chorus
+  cyberArchCyanMat.color.setHex(0x54a8d4).lerp(u.uCool.value, 0.30 * level)
+  cyberArchPinkMat.color.setHex(0xc26c8c).lerp(u.uWarm.value, 0.30 * level)
+  for (const m of modernAccentIceMats) m.emissive.setHex(0x3cb2eb).lerp(u.uCool.value, 0.35 * level)
+  for (const m of modernAccentRoseMats) m.emissive.setHex(0xd4507a).lerp(u.uWarm.value, 0.35 * level)
 }
-export function rainBudget(low){
-  road.material.uniforms.uPolish.value=low?0:1
-  rainNear.geo.setDrawRange(0,low?600:1800)
-  rainFar.geo.setDrawRange(0,low?800:2200)
-  rings.count=low?30:ringCount
-  road.getRenderTarget().setSize(low?320:innerWidth<700?448:768,low?256:innerWidth<700?384:512)
+let eqBarsEnabled = true
+export function rainBudget(tier){
+  // Supports both boolean (legacy lowQuality) and string ('low' | 'medium' | 'high')
+  const isLow = tier === true || tier === 'low'
+  const isMed = tier === 'medium'
+  road.material.uniforms.uPolish.value = isLow ? 0 : 1
+  rainNear.geo.setDrawRange(0, isLow ? 520 : isMed ? 1100 : 1800)
+  rainFar.geo.setDrawRange(0, isLow ? 640 : isMed ? 1300 : 2200)
+  rings.count = isLow ? 26 : isMed ? 54 : ringCount
+  eqBarsEnabled = !isLow
+  if (!eqBarsEnabled) eqBars.visible = false
+  road.getRenderTarget().setSize(
+    isLow ? 288 : isMed ? 448 : innerWidth < 700 ? 512 : 768,
+    isLow ? 224 : isMed ? 352 : innerWidth < 700 ? 416 : 512
+  )
 }
 function updateRainLayer(layer, dt, speed) {
   const arr = layer.pos
@@ -897,7 +1331,9 @@ export function makeLoop(){
   }
   const tiles=[street,street.clone(),street.clone()]
   road.getReflectionCamera(camera).layers.set(2)
-  for (const tile of tiles) tile.traverse(o=>{if(o.isMesh)o.layers.enable(2)})
+  for (const tile of tiles) tile.traverse(o=>{
+    if (o.isMesh && !o.name.includes('FacadeGlass') && !o.name.includes('RailGlass')) o.layers.enable(2)
+  })
   sky.layers.enable(2)
   for(const m of scene.children)if(m.name.startsWith('Horizon'))m.layers.enable(2)
   const sprites=tiles.flatMap(t=>t.children.filter(o=>o.isSprite||o.material?.map))
@@ -916,18 +1352,30 @@ export function makeLoop(){
     pulse.value=energy
     street.position.z=distance%34
     for(let i=1;i<3;i++){
-      tiles[i].visible=running && (i===1||street.position.z>22)
+      // In modern alley mode, keep tile[1] permanently visible so the 68m Tokyo street extends seamlessly into mist in Home/Lobby/Result too!
+      tiles[i].visible=modernAlleyMode
+        ? (i===1 || (running && street.position.z>22))
+        : ((running && (i===1||street.position.z>22)) || (i===1 && street.position.z>0.5))
       tiles[i].position.z=street.position.z-i*34
     }
+    // Gentle musical breathing on modern architectural accents (restrained so track notes always pop!)
+    if (modernAlleyMode) {
+      const iceE = 1.22 + energy * 0.32 + intensity * 0.48
+      const roseE = 1.05 + energy * 0.28 + intensity * 0.42
+      const coveE = 1.15 + energy * 0.16 + intensity * 0.22
+      for (const m of modernAccentIceMats) m.emissiveIntensity = iceE
+      for (const m of modernAccentRoseMats) m.emissiveIntensity = roseE
+      for (const m of modernWarmCoveMats) m.emissiveIntensity = coveE
+    }
     for(const p of panels){
-      const glint=1+energy*.38+intensity*.82
-      if(p.position.x<0) p.material.color.setRGB(glint,glint+.18*intensity,glint+.3*intensity)
-      else p.material.color.setRGB(glint+.38*intensity,glint+.04*intensity,glint+.14*intensity)
+      const glint=0.92+energy*.24+intensity*.44
+      if(p.position.x<0) p.material.color.setRGB(glint,glint+.10*intensity,glint+.18*intensity)
+      else p.material.color.setRGB(glint+.20*intensity,glint+.04*intensity,glint+.08*intensity)
     }
     for(const s of sprites){
       const z=s.position.z+s.parent.position.z
-      s.visible=z<(s.isSprite?3:6)&&z>(s.isSprite?-12:-37)
-      if(s.isSprite && s.scale.y>5) {
+      s.visible=z<(s.isSprite?3:6)&&z>(s.isSprite?-16:-37)
+      if(!modernAlleyMode && s.isSprite && s.scale.y>5) {
         s.position.x=Math.sign(s.position.x)*3.02
         s.position.y=5.46
         s.scale.x=2.15
@@ -936,6 +1384,26 @@ export function makeLoop(){
     }
     road.material.uniforms.uScroll.value=distance
     road.material.uniforms.uTime.value=fxUniforms.uTime.value
+    skyMat.uniforms.uPulse.value = energy
+    // Update subtle low-profile track-edge equalizer ticks (never steals focus from notes)
+    eqBars.visible = eqBarsEnabled && running
+    if (eqBars.visible) {
+      const tNow = fxUniforms.uTime.value
+      const baseOp = 0.18 + 0.14 * energy + 0.10 * intensity
+      eqMat.opacity = Math.min(0.42, baseOp)
+      for (let i = 0; i < eqCount; i++) {
+        const isRight = i >= EQ_PER_SIDE
+        const idx = i % EQ_PER_SIDE
+        const wave = 0.5 + 0.5 * Math.sin(tNow * 6.0 - idx * 0.62 + (isRight ? 1.4 : 0))
+        const wave2 = 0.5 + 0.5 * Math.cos(tNow * 3.5 + idx * 0.95)
+        const h = 0.08 + (0.14 + 0.22 * energy + 0.20 * intensity) * (0.35 + 0.45 * wave + 0.20 * wave2)
+        _eqDummy.position.set(isRight ? 2.32 : -2.32, 0.12, 0.4 - idx * 1.45)
+        _eqDummy.scale.set(1, h, 1)
+        _eqDummy.updateMatrix()
+        eqBars.setMatrixAt(i, _eqDummy.matrix)
+      }
+      eqBars.instanceMatrix.needsUpdate = true
+    }
   }
 }
 

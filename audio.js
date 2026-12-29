@@ -15,6 +15,8 @@ let noiseBuffer;
 let rain;
 let muted = false;
 let started = false;
+let heyBuffer = null, heyPromise = null;
+let auditionNode = null, auditionGain = null, auditionId = null, auditionWanted = false, auditionBuf = null, auditionAnalyser = null, auditionBins = null;
 
 function setup() {
   if (context) return;
@@ -149,6 +151,179 @@ export function setKeySoundEnabled(on) {
 }
 
 export function audioBus() { setup(); return { context, master, music, effects }; }
+
+// Audition & watch explicitly play the hit track on hardware audio time
+// without allocating a giant whole-song buffer or altering gameplay preferences.
+export function scheduleHitTrack(meta, notes, startCtxTime, fromSec = 0, duration = Infinity) {
+  setup()
+  return hits.scheduleTrack(meta, notes, startCtxTime, fromSec, duration)
+}
+
+export function previewChart(buffer, meta, notes, ended, preparation = 0) {
+  setup()
+  return hits.preview(buffer, meta, notes, music, ended, preparation)
+}
+
+// Seamless crossfade audition engine for home & song-select (replaces fixed AIZO-only & manual button)
+function ensureAuditionAnalyser() {
+  if (auditionAnalyser || !context) return auditionAnalyser
+  auditionAnalyser = context.createAnalyser()
+  auditionAnalyser.fftSize = 64
+  auditionAnalyser.smoothingTimeConstant = 0.78
+  auditionAnalyser.connect(music)
+  auditionBins = new Uint8Array(auditionAnalyser.frequencyBinCount)
+  return auditionAnalyser
+}
+
+function fadeOutNode(src, g, fadeSec = 0.30) {
+  if (!src || !g || !context) return
+  const now = context.currentTime
+  try {
+    g.gain.cancelScheduledValues(now)
+    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now)
+    g.gain.linearRampToValueAtTime(0.0001, now + fadeSec)
+    src.stop(now + fadeSec + 0.03)
+  } catch {}
+}
+
+function _launchAudition(fadeSec = 0.36) {
+  if (!auditionWanted || !auditionBuf || !context || !music) return
+  if (auditionNode) return
+  if (context.state === 'suspended') {
+    context.resume().then(() => {
+      if (auditionWanted && !auditionNode && context.state === 'running') _launchAudition(fadeSec)
+    }).catch(() => {})
+    if (context.state !== 'running') return
+  }
+  const analyser = ensureAuditionAnalyser()
+  const src = context.createBufferSource()
+  const g = context.createGain()
+  const now = context.currentTime
+  src.buffer = auditionBuf
+  src.loop = true
+  g.gain.setValueAtTime(0.0001, now)
+  g.gain.linearRampToValueAtTime(0.82, now + fadeSec)
+  src.connect(g).connect(analyser || music)
+  src.onended = () => {
+    if (auditionNode === src) { auditionNode = null; auditionGain = null }
+  }
+  auditionNode = src
+  auditionGain = g
+  src.start(now, 0)
+}
+
+export function startTrackAudition(buffer, { id = 'aizo', fadeSec = 0.36 } = {}) {
+  setup()
+  if (!buffer) return
+  if (auditionWanted && auditionId === id && auditionBuf === buffer && auditionNode) return
+  const prevSrc = auditionNode, prevGain = auditionGain
+  auditionNode = null; auditionGain = null
+  if (prevSrc && prevGain) fadeOutNode(prevSrc, prevGain, Math.min(0.32, fadeSec))
+  auditionBuf = buffer
+  auditionId = id
+  auditionWanted = true
+  _launchAudition(fadeSec)
+}
+
+export function unlockAudition() {
+  if (!auditionWanted || !auditionBuf) return
+  setup()
+  if (!context) return
+  if (context.state === 'suspended') {
+    context.resume().then(() => _launchAudition(0.32)).catch(() => {})
+  } else {
+    _launchAudition(0.32)
+  }
+}
+
+export function stopTrackAudition(fadeSec = 0.22) {
+  auditionWanted = false
+  if (!auditionNode || !context) return
+  const src = auditionNode, g = auditionGain
+  auditionNode = null; auditionGain = null
+  fadeOutNode(src, g, fadeSec)
+}
+
+export function isAuditionPlaying() {
+  return !!(auditionWanted && auditionNode && context && context.state === 'running' && !muted && musicLevel > 0.001)
+}
+
+// Fill 4-bar normalized audio energy [0..1] for the active song card waveform (zero GC)
+export function getAuditionWave(out4) {
+  if (!isAuditionPlaying() || !auditionAnalyser || !auditionBins) {
+    out4[0] = out4[1] = out4[2] = out4[3] = 0
+    return false
+  }
+  auditionAnalyser.getByteFrequencyData(auditionBins)
+  // 4 musically balanced frequency bands across 32 bins
+  const b0 = (auditionBins[1] + auditionBins[2] + auditionBins[3]) / (3 * 255)
+  const b1 = (auditionBins[4] + auditionBins[5] + auditionBins[6] + auditionBins[7]) / (4 * 255)
+  const b2 = (auditionBins[8] + auditionBins[10] + auditionBins[12]) / (3 * 255)
+  const b3 = (auditionBins[14] + auditionBins[17] + auditionBins[20]) / (3 * 255)
+  out4[0] = Math.min(1, b0 * 1.15)
+  out4[1] = Math.min(1, b1 * 1.25)
+  out4[2] = Math.min(1, b2 * 1.38)
+  out4[3] = Math.min(1, b3 * 1.55)
+  return true
+}
+
+// Backwards-compatible aliases
+export const startMenuBgm = (buf, id = 'aizo') => startTrackAudition(buf, { id })
+export const unlockMenuBgm = unlockAudition
+export const stopMenuBgm = stopTrackAudition
+
+// Preload & play the opening "hey?" voice clip (/audio/hey.mp3)
+export async function preloadHeyVoice() {
+  if (heyBuffer) return heyBuffer
+  if (heyPromise) return heyPromise
+  setup()
+  if (!context) return null
+  heyPromise = fetch('/audio/hey.mp3')
+    .then(r => { if (!r.ok) throw Error('hey.mp3 missing'); return r.arrayBuffer() })
+    .then(ab => context.decodeAudioData(ab))
+    .then(buf => { heyBuffer = buf; return buf })
+    .catch(() => null)
+  return heyPromise
+}
+
+export function playHeyVoice() {
+  if (muted) return
+  setup()
+  if (!context) return
+  resumeIfNeeded()
+  const fire = buf => {
+    if (!buf || muted || !context || !master) return
+    try {
+      const src = context.createBufferSource()
+      const g = context.createGain()
+      src.buffer = buf
+      g.gain.value = 0.95
+      src.connect(g).connect(master)
+      src.start(context.currentTime + 0.01)
+    } catch {}
+  }
+  if (heyBuffer) fire(heyBuffer)
+  else preloadHeyVoice().then(fire)
+}
+
+// Short high-precision metronome click for audio latency calibration wizard
+export function calibrationClick(atCtxTime, accent = false) {
+  setup()
+  if (!context) return
+  resumeIfNeeded()
+  const osc = context.createOscillator()
+  const g = context.createGain()
+  osc.type = 'triangle'
+  const freq = accent ? 1480 : 988
+  osc.frequency.setValueAtTime(freq, atCtxTime)
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.72, atCtxTime + 0.045)
+  g.gain.setValueAtTime(0.001, atCtxTime)
+  g.gain.linearRampToValueAtTime(accent ? 0.34 : 0.24, atCtxTime + 0.003)
+  g.gain.exponentialRampToValueAtTime(0.001, atCtxTime + 0.05)
+  osc.connect(g).connect(master)
+  osc.start(atCtxTime)
+  osc.stop(atCtxTime + 0.055)
+}
 
 export function strike(note,grade) {
   if (!muted && keySoundOn) hits?.hit(note,grade)

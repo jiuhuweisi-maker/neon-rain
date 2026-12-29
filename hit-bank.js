@@ -73,7 +73,124 @@ export function createHitBank(ctx, destination) {
     voice.onended = () => voice.disconnect()
     voice.start()
   }
-  return {play, hit(n,grade) {
+  // Lookahead hardware-clock scheduler: schedules already-baked 50ms one-shots
+  // directly onto AudioContext time in 0.45s slices. Zero 20MB whole-song
+  // AudioBuffer allocation, zero main-thread stalls, and click-free fade stop.
+  function scheduleTrack(meta, notes, startCtxTime, fromSec = 0, duration = Infinity) {
+    const beatSec = meta.beatSec || 60 / meta.bpm
+    const endSec = fromSec + duration
+    const trackGain = ctx.createGain()
+    trackGain.gain.value = 1
+    trackGain.connect(bus)
+
+    // Pre-extract audible hit times within [fromSec, endSec]
+    const queue = []
+    for (const note of notes) {
+      const t = meta.firstBeatSec + note.at * beatSec
+      if (t + 0.002 < fromSec || t > endSec) continue
+      const pair = note.chordCount === 2
+      queue.push({
+        t,
+        id: note.type === 'flick' ? 'flick' : pair ? 'chord' : 'PERFECT',
+        level: pair ? .55 : 1
+      })
+    }
+    let cursor = 0
+    let stopped = false
+    const activeVoices = new Set()
+
+    function pump() {
+      if (stopped) return
+      const horizon = ctx.currentTime + 0.48
+      while (cursor < queue.length) {
+        const item = queue[cursor]
+        const when = startCtxTime + (item.t - fromSec)
+        if (when > horizon) break
+        cursor++
+        if (when < ctx.currentTime - 0.03) continue
+        const voice = ctx.createBufferSource()
+        voice.buffer = buffers.get(item.id)
+        const vGain = item.level === 1 ? trackGain : null
+        if (vGain) {
+          voice.connect(trackGain)
+        } else {
+          const g = ctx.createGain()
+          g.gain.value = item.level
+          voice.connect(g).connect(trackGain)
+          voice.onended = () => { activeVoices.delete(voice); try { voice.disconnect(); g.disconnect() } catch {} }
+        }
+        if (vGain) {
+          voice.onended = () => { activeVoices.delete(voice); try { voice.disconnect() } catch {} }
+        }
+        activeVoices.add(voice)
+        try { voice.start(Math.max(ctx.currentTime, when)) } catch {}
+      }
+      if (cursor >= queue.length) {
+        clearInterval(timer)
+      }
+    }
+
+    const timer = setInterval(pump, 60)
+    pump()
+
+    return () => {
+      if (stopped) return
+      stopped = true
+      clearInterval(timer)
+      const now = ctx.currentTime
+      try {
+        trackGain.gain.cancelScheduledValues(now)
+        trackGain.gain.setValueAtTime(trackGain.gain.value, now)
+        trackGain.gain.linearRampToValueAtTime(0, now + 0.018)
+      } catch {}
+      for (const v of activeVoices) {
+        try { v.stop(now + 0.022) } catch {}
+      }
+      setTimeout(() => {
+        for (const v of activeVoices) { try { v.disconnect() } catch {} }
+        activeVoices.clear()
+        try { trackGain.disconnect() } catch {}
+      }, 45)
+    }
+  }
+
+  function preview(buffer, meta, notes, music, ended, preparation) {
+    const duration = Math.min(buffer.duration, meta.shortEndSec)
+    const bgm = ctx.createBufferSource()
+    bgm.buffer = buffer
+    const gain = ctx.createGain()
+    bgm.connect(gain).connect(music)
+    const start = ctx.currentTime + .04 + preparation
+    const stopKeys = scheduleTrack(meta, notes, start, 0, duration)
+    gain.gain.setValueAtTime(1, start + duration - Math.min(.05, duration))
+    gain.gain.linearRampToValueAtTime(0, start + duration)
+    let closed = false
+    bgm.onended = () => {
+      if (closed) return
+      closed = true
+      stopKeys()
+      try { bgm.disconnect(); gain.disconnect() } catch {}
+      ended()
+    }
+    bgm.start(start, 0, duration)
+    return () => {
+      if (closed) return
+      closed = true
+      bgm.onended = null
+      stopKeys()
+      const now = ctx.currentTime
+      try {
+        gain.gain.cancelScheduledValues(now)
+        gain.gain.setValueAtTime(gain.gain.value, now)
+        gain.gain.linearRampToValueAtTime(0, now + 0.018)
+        bgm.stop(Math.max(start, now + 0.022))
+      } catch {
+        try { bgm.stop() } catch {}
+      }
+      setTimeout(() => { try { bgm.disconnect(); gain.disconnect() } catch {} }, 45)
+    }
+  }
+  return {play, preview, scheduleTrack, hit(n,grade) {
     const pair=n.chordCount===2
     if (n.type==='flick') {
       play('flick',n.lane,pair?.55:grade==='PERFECT'?1:grade==='GREAT'?.76:.52)

@@ -344,7 +344,7 @@
   "firstBeatSec": 0.11900000000000024,
   "audioUrl": "/audio/songs/that-girl/that-girl.mp3",
   "durationSec": 107.48027210884354,
-  "shortEndSec": 107.48027210884354,
+  "shortEndSec": 106.8,
   "energy1Hz": [
     0.5366288951444812,
     0.5369380587817018,
@@ -455,19 +455,19 @@
     0.696353742495647,
     0.146998574888754
   ],
-  "totalBeatsShort": 327.9787099124831,
+  "totalBeatsShort": 325.9,
   "charts": {
     "easy": {
       "file": "simple.json",
       "counts": {
-        "short": 260
+        "short": 294
       },
       "maxSimultaneousNotes": 1
     },
     "hard": {
       "file": "hard.json",
       "counts": {
-        "short": 708
+        "short": 463
       },
       "maxSimultaneousNotes": 2
     }
@@ -515,79 +515,47 @@
     {
       "id": "verse",
       "startSec": 0,
-      "endSec": 86.56734052063244
+      "endSec": 86.56734052063244,
+      "confirmed": true
     },
     {
       "id": "chorus",
       "startSec": 86.56734052063244,
-      "endSec": 107.48027210884354
+      "endSec": 106.8,
+      "confirmed": true
     }
   ],
   "hardStats": {
-    "avgNpsRange": {
-      "value": 7.973556292564369,
-      "inRange": true
-    },
-    "chordMomentRatioPctRange": {
-      "value": 14.266666666666667,
-      "inRange": false
-    },
-    "holdOnsetRatioPctRange": {
-      "value": 2.5670945157526255,
-      "inRange": false
-    },
-    "holdsWithCounterTapPctMin": {
-      "value": 9.090909090909092,
-      "inRange": false
-    },
-    "flickOnsetRatioPctRange": {
-      "value": 10.968494749124854,
-      "inRange": true
-    },
-    "density": {
-      "seconds": 107.48027210884354,
-      "min": 753,
-      "max": 967,
-      "preferredMin": 753,
-      "preferred": 860,
-      "count": 857,
-      "nps": 7.973556292564369,
-      "shortfall": 0,
-      "excess": 0,
-      "preferredShortfall": 0,
-      "inRange": true
-    },
-    "patterns": {
-      "chord": 214,
-      "stream": 594,
-      "pulse": 35,
-      "counter": 2,
-      "fill": 12
-    },
-    "load": [
-      429,
-      428
-    ],
     "summary": {
-      "onsets": 857,
-      "onsetsPerSecond": 7.97,
+      "onsets": 467,
+      "onsetsPerSecond": 4.34,
       "handPct": [
-        50.06,
-        49.94
+        49.68,
+        50.32
       ],
       "typePct": {
-        "tap": 86.46,
-        "hold": 1.75,
-        "slide": 0.82,
-        "flick": 10.97
+        "tap": 82.87,
+        "hold": 11.99,
+        "slide": 0,
+        "flick": 5.14
       },
-      "chordMomentPct": 14.27,
-      "patternCategories": 5,
+      "chordMomentPct": 6.86,
+      "patternCategories": 4,
       "complete7sBlocks": {
         "count": 15,
-        "min": 13,
-        "max": 70
+        "min": 17,
+        "max": 39
       }
-    }
+    },
+    "patterns": {
+      "vocal": 134,
+      "pulse": 179,
+      "chord": 60,
+      "syncopation": 94
+    },
+    "load": [
+      232,
+      235
+    ]
   }
 }
