@@ -164,7 +164,7 @@ function setView(view) {
 }
 
 const loader = new GLTFLoader()
-loader.load('/characters/minato-penguin.glb', gltf => {
+loader.load((import.meta.env.BASE_URL || './') + 'characters/minato-penguin.glb', gltf => {
   model = gltf.scene
   model.traverse(obj => {
     if (obj.isMesh) {

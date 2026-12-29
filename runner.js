@@ -104,6 +104,20 @@ const laneHoldCount = [0, 0, 0, 0]
 const activePointers = new Map() // pointerId -> { lane, downLane, startX, startY, maxY, laneW, flicked, flickTarget }
 const heldLanes = [false, false, false, false]
 
+// 高精度输入延迟采样（供真机延迟实测与诊断面板读取）
+const inputPerf = {
+  eventToHandlerMs: 0,
+  handlerToStrikeMs: 0,
+  handlerToPaintMs: 0,
+  lastTouchLane: -1,
+  lastTouchX: 0,
+  lastTouchY: 0,
+  sampleCount: 0,
+  samples: []
+}
+let pendingPaintPerf = null
+let lastRenderNow = 0, fpsFrames = 0, fpsWindowStart = performance.now(), measuredFps = 60
+
 // 注入极简原创日英杂志风 UI（判定线正中判定字 + 赛道右侧外缘大号连击）
 document.body.classList.add('four-lane')
 document.body.insertAdjacentHTML('beforeend',
@@ -123,6 +137,7 @@ document.body.insertAdjacentHTML('beforeend',
     '<button type="button" id="btn-restart">重新开始 (R)</button>' +
     '<button type="button" id="tune-pause">游戏设置</button>' +
     '<button type="button" id="btn-pause-ks">打击音效: 开</button>' +
+    '<button type="button" id="btn-pause-full">切全屏</button>' +
     '<button type="button" id="btn-pause-home">返回选歌</button>' +
   '</div></div>'
 )
@@ -380,9 +395,39 @@ function audio(on) {
   tuning?.sync?.(settings, isKeySoundEnabled(), minimal.matches, muted)
 }
 $('#audio').onclick = () => audio($('#audio').getAttribute('aria-pressed') !== 'true')
-if (!document.fullscreenEnabled) $('#full').hidden = true
-$('#full').onclick = () =>
-  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+const fullBtn = $('#full')
+const pauseFullBtn = $('#btn-pause-full')
+const fsSupported = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
+const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement)
+const FS_ICON_ENTER = '<svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>'
+const FS_ICON_EXIT = '<svg viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg>'
+function syncFullscreenUI() {
+  const on = fsActive()
+  if (fullBtn) {
+    fullBtn.hidden = !fsSupported()
+    fullBtn.setAttribute('aria-pressed', String(on))
+    fullBtn.title = on ? '退出全屏' : '切全屏'
+    fullBtn.setAttribute('aria-label', on ? '退出全屏' : '切全屏')
+    fullBtn.innerHTML = on ? FS_ICON_EXIT : FS_ICON_ENTER
+  }
+  if (pauseFullBtn) {
+    pauseFullBtn.hidden = !fsSupported()
+    pauseFullBtn.textContent = on ? '退出全屏' : '切全屏'
+  }
+}
+function toggleFullscreen() {
+  if (!fsSupported()) return
+  const p = fsActive()
+    ? (document.exitFullscreen?.() || document.webkitExitFullscreen?.())
+    : (document.documentElement.requestFullscreen?.() || document.documentElement.webkitRequestFullscreen?.())
+  Promise.resolve(p).catch(() => {})
+}
+if (fullBtn) fullBtn.onclick = toggleFullscreen
+if (pauseFullBtn) pauseFullBtn.onclick = toggleFullscreen
+for (const evName of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(evName, () => { syncFullscreenUI(); resize(); updateTouchLayout() })
+}
+syncFullscreenUI()
 
 function popHey(ms = 1100, withVoice = false) {
   heyBubble.classList.add('show')
@@ -393,8 +438,8 @@ function popHey(ms = 1100, withVoice = false) {
 
 const tuning = tuningPanel(patch => {
   if (patch === 'reset') {
-    const { curve, offsetMs, distance, bgm, sfx } = defaults
-    patch = { curve, offsetMs, distance, bgm, sfx, reduceShake:false, reduceFlash:false, scrollSpeed: defaults[settings.difficulty] }
+    const { curve, offsetMs, distance, bgm, sfx, targetFps } = defaults
+    patch = { curve, offsetMs, distance, bgm, sfx, targetFps, reduceShake:false, reduceFlash:false, scrollSpeed: defaults[settings.difficulty] }
     setKeySoundEnabled(true)
     if (muted) audio(true)
   }
@@ -681,21 +726,10 @@ comboPop.cancel()
 const judgePop = hitEl.animate([{scale:'1.22'},{scale:'.97',offset:.64},{scale:'1'}],{duration:150,easing:'ease-out'})
 judgePop.cancel()
 function flashLane(l, grade) {
+  // .lfx DOM layers are hidden in four-lane mode; feedback renders directly on the 3D canvas rings & beams.
   if (replaying) return
-  const {flash, missGlow} = hitFlashes[l]
-  laneButtons[l].dataset.grade=grade
-  if (reducedFlash()) {
-    flash.cancel(); missGlow.cancel();
-    return
-  }
-  if (grade!=='MISS' && grade!=='BAD') {
-   ; missGlow.cancel()
-    flash.currentTime = 0; flash.play()
-  } else {
-    flash.cancel()
-
-    missGlow.currentTime = 0; missGlow.play()
-  }
+  if (reducedFlash()) return
+  void l; void grade
 }
 
 function showJudge(label, colorHex, flTag = '', dur = 0.42) {
@@ -1272,10 +1306,10 @@ addEventListener('keydown', e => {
   if (l === undefined) return
   e.preventDefault()
   take?.input(e,'down',l,settings.offsetMs)
-  laneHoldCount[l] = 1
-  syncLaneButtons()
-  focusActorOnInput(l, 'down')
   pressLane(l, e)
+  laneHoldCount[l] = 1
+  focusActorOnInput(l, 'down')
+  syncLaneButtons()
 })
 addEventListener('keyup', e => {
   const l = KEY_MAP[e.code]
@@ -1289,6 +1323,7 @@ addEventListener('keyup', e => {
 touchZoneEl.addEventListener('pointerdown', e => {
   if (watching || mode !== 'fight') return
   e.preventDefault()
+  const handlerNow = performance.now()
   const hit = mapTouchPoint(e.clientX, e.clientY)
   const l = resolveTouchDownLane(hit, e)
   take?.input(e,'down',l,settings.offsetMs)
@@ -1302,10 +1337,18 @@ touchZoneEl.addEventListener('pointerdown', e => {
     flicked: false,
     flickTarget: null
   })
-  try { touchZoneEl.setPointerCapture(e.pointerId) } catch {}
-  syncLaneButtons()
-  focusActorOnInput(l, 'down')
   pressLane(l, e)
+  const strikeDone = performance.now()
+  const evAge = e.timeStamp > 0 ? Math.max(0, handlerNow - e.timeStamp) : 0
+  inputPerf.eventToHandlerMs = Math.round(evAge * 100) / 100
+  inputPerf.handlerToStrikeMs = Math.round((strikeDone - handlerNow) * 100) / 100
+  inputPerf.lastTouchLane = l
+  inputPerf.lastTouchX = Math.round(e.clientX)
+  inputPerf.lastTouchY = Math.round(e.clientY)
+  pendingPaintPerf = { handlerNow, lane: l, x: inputPerf.lastTouchX, y: inputPerf.lastTouchY, evAge: inputPerf.eventToHandlerMs, strikeMs: inputPerf.handlerToStrikeMs }
+  try { touchZoneEl.setPointerCapture(e.pointerId) } catch {}
+  focusActorOnInput(l, 'down')
+  syncLaneButtons()
 })
 function swipeUp(st, e) {
   if (st.flicked) return false
@@ -1478,6 +1521,18 @@ function updateJudgementsAndHolds() {
 }
 
 function frame(now) {
+  const targetFps = settings.targetFps === 60 ? 60 : 120
+  if (targetFps === 60 && lastRenderNow > 0 && now - lastRenderNow < 15.2) {
+    requestAnimationFrame(frame)
+    return
+  }
+  lastRenderNow = now
+  fpsFrames++
+  if (now - fpsWindowStart >= 1000) {
+    measuredFps = Math.round(fpsFrames * 1000 / Math.max(1, now - fpsWindowStart))
+    fpsFrames = 0
+    fpsWindowStart = now
+  }
   const dt = held ? 0 : Math.min(0.075, (now - last) / 1000)
   last = now; time += dt
   if (mode === 'fight' && !held) {
@@ -1485,10 +1540,12 @@ function frame(now) {
     if (elapsed > 2) {
       const { maxDpr, maxPixels } = qualityBudget()
       const targetRatio = Math.min(devicePixelRatio, maxDpr, Math.sqrt(maxPixels / Math.max(1, innerWidth * innerHeight)))
-      if (frames < 76 && ratio > 0.78) {
+      const lowThreshold = targetFps === 120 ? 84 : 44
+      const highThreshold = targetFps === 120 ? 110 : 56
+      if (frames / elapsed < lowThreshold && ratio > 0.78) {
         ratio = Math.max(0.75, ratio * 0.86)
         renderer.setPixelRatio(ratio)
-      } else if (frames >= 112 && ratio < targetRatio - 0.04) {
+      } else if (frames / elapsed >= highThreshold && ratio < targetRatio - 0.04) {
         ratio = Math.min(targetRatio, ratio * 1.08)
         renderer.setPixelRatio(ratio)
       }
@@ -1648,10 +1705,12 @@ function frame(now) {
 
   const penguinSpeed = (active ? (1.35 + kick + intensity * 0.08) : 1) * (reducedMotion() ? 0.15 : 1)
   actors?.draw(delta,mode,cue.beat,hot,scorePoints,reducedMotion(),reducedFlash(),lift,chop,entrance,bank,penguinSpeed)
-  if (heyBubble.classList.contains('show') && z > .65) {
-    heyBubble.style.left = '50%'
-    heyBubble.style.top = portrait ? '22%' : '17%'
+  if (heyBubble.classList.contains('show') && (mode !== 'home' || z > .65)) {
+    heyBubble.classList.add('in-fight')
+    heyBubble.style.left = ''
+    heyBubble.style.top = ''
   } else if (heyBubble.classList.contains('show')) {
+    heyBubble.classList.remove('in-fight')
     tmpWorldPos.set(ronin.position.x, ronin.position.y + 1.98, ronin.position.z).project(camera)
     heyBubble.style.left = `${(tmpWorldPos.x * 0.5 + 0.5) * innerWidth}px`
     heyBubble.style.top = `${(-tmpWorldPos.y * 0.5 + 0.5) * innerHeight}px`
@@ -1739,15 +1798,25 @@ function frame(now) {
 
   renderer.info.reset()
   renderer.render(scene, camera)
+  if (pendingPaintPerf) {
+    const paintMs = Math.round((performance.now() - pendingPaintPerf.handlerNow) * 100) / 100
+    inputPerf.handlerToPaintMs = paintMs
+    inputPerf.sampleCount++
+    inputPerf.samples.push({ ...pendingPaintPerf, paintMs })
+    if (inputPerf.samples.length > 20) inputPerf.samples.shift()
+    pendingPaintPerf = null
+  }
   const { calls, triangles } = renderer.info.render
+  const ac = audioBus().context
   window.__THREE_GAME_DIAGNOSTICS__ = {
-    stage, palette, songSec, lowQuality: qualityTier === 'low', qualityTier, auditionPlaying: isAuditionPlaying(), auditionId: currentSongId(), renderer: { calls, triangles, ...renderer.info.memory, dpr: renderer.getPixelRatio(), programs: renderer.info.programs.length },
+    stage, palette, songSec, lowQuality: qualityTier === 'low', qualityTier, targetFps, measuredFps, auditionPlaying: isAuditionPlaying(), auditionId: currentSongId(), renderer: { calls, triangles, ...renderer.info.memory, dpr: renderer.getPixelRatio(), programs: renderer.info.programs.length },
     beat: b, section, chorus, fever, intensity, breath, reduceShake:reducedMotion(), reduceFlash:reducedFlash(), mode, combo, maxCombo, score: scorePoints, accuracy: accuracy(),
     judged: judgedCount, perfect: counts.PERFECT, great: counts.GREAT, good: counts.GOOD, bad: counts.BAD, miss: counts.MISS,
     difficulty: settings.difficulty, lengthMode: settings.lengthMode, scrollSpeed: settings.scrollSpeed,
     approachMs: approachTimeMs(settings.scrollSpeed), lastHitMs,
     rail, lane, jump, chop, slashT, actor: actors?.id, character: actors?.info(), sync: clockSource?.sync?.() ?? null,
-    touchLayout: { ...touchLayout }
+    touchLayout: { ...touchLayout },
+    inputPerf: { ...inputPerf, audioBaseLatencyMs: ac ? Math.round((ac.baseLatency || 0) * 10000) / 10 : null, audioOutputLatencyMs: ac ? Math.round((ac.outputLatency || 0) * 10000) / 10 : null }
   }
   effects()
   requestAnimationFrame(frame)

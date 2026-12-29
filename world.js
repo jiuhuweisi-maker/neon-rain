@@ -663,8 +663,8 @@ function buildModernBladeSigns(parent) {
 export async function load() {
   const loader = new GLTFLoader()
   const [sword, alleyGlb] = await Promise.all([
-    loader.loadAsync('/models/katana.glb'),
-    loader.loadAsync('/models/modern-alley.glb')
+    loader.loadAsync((import.meta.env.BASE_URL || './') + 'models/katana.glb'),
+    loader.loadAsync((import.meta.env.BASE_URL || './') + 'models/modern-alley.glb')
   ])
   for (const mesh of [...sword.scene.children]) {
     const light = mesh.name.endsWith('Light')
@@ -757,12 +757,13 @@ const eqMat = new T.MeshBasicMaterial({
 })
 const eqBars = new T.InstancedMesh(eqGeo, eqMat, eqCount)
 eqBars.frustumCulled = false
+eqBars.renderOrder = 9
 const _eqDummy = new T.Object3D()
 const _eqCol = new T.Color()
 for (let i = 0; i < eqCount; i++) {
   const isRight = i >= EQ_PER_SIDE
   const idx = i % EQ_PER_SIDE
-  _eqDummy.position.set(isRight ? 2.34 : -2.34, 0.14, 0.4 - idx * 1.45)
+  _eqDummy.position.set(isRight ? 2.24 : -2.24, 0.15, 0.4 - idx * 1.45)
   _eqDummy.scale.set(1, 0.12, 1)
   _eqDummy.updateMatrix()
   eqBars.setMatrixAt(i, _eqDummy.matrix)
@@ -1144,7 +1145,7 @@ export function makeLoop(){
         const wave = 0.5 + 0.5 * Math.sin(tNow * 6.0 - idx * 0.62 + (isRight ? 1.4 : 0))
         const wave2 = 0.5 + 0.5 * Math.cos(tNow * 3.5 + idx * 0.95)
         const h = 0.08 + (0.14 + 0.22 * energy + 0.20 * intensity) * (0.35 + 0.45 * wave + 0.20 * wave2)
-        _eqDummy.position.set(isRight ? 2.32 : -2.32, 0.12, 0.4 - idx * 1.45)
+        _eqDummy.position.set(isRight ? 2.24 : -2.24, 0.15, 0.4 - idx * 1.45)
         _eqDummy.scale.set(1, h, 1)
         _eqDummy.updateMatrix()
         eqBars.setMatrixAt(i, _eqDummy.matrix)

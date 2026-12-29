@@ -1,12 +1,12 @@
 import ready from './catalog-ready.json' with {type:'json'}
-import { loadPack } from './score.js'
+import { loadPack, assetUrl } from './score.js'
 import { audioBus } from './audio.js'
 
 // A directory is assigned only after mastering and validating both charts.
 // Each directory has manifest.json, its two chart files and a local audioUrl.
 const common = 'Common_Cause_Failure'
 export const catalog = [
-  {id:'aizo', title:'AIZO', directory:'/audio/charts/'},
+  {id:'aizo', title:'AIZO', directory:'audio/charts/'},
   {id:'520am', title:'520AM', author:'xaio123hu'},
   {id:'jiugui', title:'酒鬼女神的酒诡', author:'死颅A'},
   {id:'that-girl', title:'That Girl', author:'星辰梦奈酱Neko'},
@@ -20,7 +20,7 @@ export const catalog = [
 ]
 
 for (const entry of catalog) {
-  if (entry.id!=="aizo" && ready.includes(entry.id)) entry.directory="/audio/songs/"+entry.id+"/"
+  if (entry.id!=="aizo" && ready.includes(entry.id)) entry.directory="audio/songs/"+entry.id+"/"
 }
 
 // Keep at most 2 decoded non-AIZO songs in LRU cache and reuse the shared
@@ -39,9 +39,9 @@ export async function openSong(entry) {
   }
   const pack = await loadPack(entry.directory)
   const {audioUrl, shortEndSec} = pack.meta
-  if (!audioUrl?.startsWith(entry.directory) || !(shortEndSec > 60))
+  if (!String(audioUrl || '').replace(/^\/+/, '').startsWith(entry.directory.replace(/^\/+/, '')) || !(shortEndSec > 60))
     throw Error('曲目清单不完整')
-  const audio = await fetch(audioUrl)
+  const audio = await fetch(assetUrl(audioUrl))
   if (!audio.ok) throw Error('曲目音频不可用')
   const bytes = await audio.arrayBuffer()
   const { context } = audioBus()

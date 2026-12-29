@@ -11,11 +11,13 @@ export const palettes={
 }
 export function createRainStage(scene,actor){
  const uniforms={phase:{value:0},level:{value:0},leftTint:{value:new T.Color()},rightTint:{value:new T.Color()}}
- // Six soft-edged shafts in one draw. The inner edge stays beyond the rails.
+ // Eight soft-edged laser shafts kept strictly inside the unobstructed alley corridor
+ // (|x| in [2.22, 2.74], base y=0.16 above rail guard 0.134 & sidewalk 0.14, walls start >= 2.82).
  const xyz=[],uv=[]
- for(const side of [-1,1])for(let i=0;i<3;i++){
+ const zSlots=[-0.2,-4.8,-9.8,-15.2]
+ for(const side of [-1,1])for(const zPos of zSlots){
    for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
-     xyz.push(side*(2.35+u*(.55+v*1.15)+v*.22),v*6,-2-i*5.4)
+     xyz.push(side*(2.22+u*(.34+v*.22)-v*.04),.16+v*5.45,zPos)
      uv.push(u,v)
    }
  }
@@ -30,21 +32,23 @@ export function createRainStage(scene,actor){
     varying vec2 coord,bank;
     void main(){
      float v=coord.y;
-     float axis=coord.x-.5-.14*v*sin(phase+bank.y);
-     float beam=exp(-axis*axis*36.)+.34*exp(-axis*axis*13.);
-     float air=(1.-smoothstep(.2,1.,v))*smoothstep(0.,.07,v);
+     float axis=coord.x-.5-.10*v*sin(phase+bank.y*.55);
+     float core=exp(-axis*axis*84.)*.85;
+     float beam=core+exp(-axis*axis*26.)*.55+.26*exp(-axis*axis*9.);
+     float air=(1.-smoothstep(.28,1.,v))*smoothstep(0.,.06,v);
      vec3 tint=mix(leftTint,rightTint,step(0.,bank.x));
-     gl_FragColor=vec4(tint,level*air*beam*(.11+.025*cos(phase+bank.y)));
+     gl_FragColor=vec4(tint,level*air*beam*(.28+.08*cos(phase+bank.y)));
     }`
  }))
+ beams.renderOrder=10
  const sparks=new T.BufferGeometry(), seeds=[]
- for(let i=0;i<96;i++)seeds.push((i%2?1:-1)*(2.29+((i*37)%97)/95),i*.618%1,-1-(i*43%97)*.17)
+ for(let i=0;i<96;i++)seeds.push((i%2?1:-1)*(2.24+((i*37)%97)/95*.50),i*.618%1,-0.2-(i*43%97)*.16)
  sparks.setAttribute('position',new T.Float32BufferAttribute(seeds,3))
  const motes=new T.Points(sparks,new T.ShaderMaterial({...additive,
    vertexShader:`uniform float phase,level;uniform vec3 leftTint,rightTint;varying vec4 glow;
    void main(){
     vec3 p=position; float age=fract(p.y+phase*.15915494);
-    p.y=.06+age*3.7;
+    p.y=.18+age*3.8;
     vec4 mv=modelViewMatrix*vec4(p,1.);
     gl_Position=projectionMatrix*mv;
     gl_PointSize=clamp(36./(-mv.z),1.,7.);
@@ -53,6 +57,7 @@ export function createRainStage(scene,actor){
     gl_FragColor=glow*(1.-smoothstep(.04,.5,length(gl_PointCoord-.5)));}`
  }))
  motes.frustumCulled=false
+ motes.renderOrder=11
  // Analytic contact shadow. No extra shadow-map pass or animated lights.
  const contact=new T.Mesh(new T.PlaneGeometry(1.9,1.15),new T.ShaderMaterial({
   transparent:true,depthWrite:false,
@@ -62,14 +67,15 @@ export function createRainStage(scene,actor){
  contact.rotation.x=-Math.PI/2
  scene.add(beams,motes,contact)
  return (palette,phase,level,low,quiet,showTrack)=>{
-   beams.visible=level>.001
+   const effLevel=showTrack?(quiet?Math.max(.18,level*.4):Math.max(.36,level)):level
+   beams.visible=effLevel>.001
    motes.visible=beams.visible&&!low&&!quiet
    uniforms.leftTint.value.setHex(palette[0])
    uniforms.rightTint.value.setHex(palette[1])
-   uniforms.level.value=level
+   uniforms.level.value=effLevel
    uniforms.phase.value=quiet?0:phase
    contact.visible=!showTrack&&!low
    contact.position.set(actor.position.x,.012,actor.position.z)
-   return {shafts:beams.visible?6:0,motes:motes.visible?96:0,contact:contact.visible}
+   return {shafts:beams.visible?8:0,motes:motes.visible?96:0,contact:contact.visible}
  }
 }

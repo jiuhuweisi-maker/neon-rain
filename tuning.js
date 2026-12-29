@@ -41,6 +41,13 @@ export function tuningPanel(change) {
           <button type="button" data-comfort="reduceFlash">减弱强闪</button>
         </div>
       </div>
+      <div class="fps-row">
+        <span class="fps-label">帧率上限</span>
+        <div role="group" aria-label="帧率上限" class="fps-group">
+          <button type="button" data-fps="60">60Hz</button>
+          <button type="button" data-fps="120">120Hz</button>
+        </div>
+      </div>
       <div class="hint" id="quality-hint">中画质兼顾高清与流畅（手机推荐）；高画质开启实时镜面倒影</div>
       <div class="hint" id="motion-hint" hidden>系统已开启减少动态效果，两项舒适度均已启用</div>
     </section>
@@ -160,6 +167,8 @@ export function tuningPanel(change) {
   find('#mute-toggle').onclick = () => change({ unmute: true })
   const curves = panel.querySelectorAll('[data-curve]')
   for (const btn of curves) btn.onclick = () => change({curve:btn.dataset.curve})
+  const fpsBtns = panel.querySelectorAll('[data-fps]')
+  for (const btn of fpsBtns) btn.onclick = () => change({targetFps:Number(btn.dataset.fps)})
   const comfort = panel.querySelectorAll('[data-comfort]')
   for (const btn of comfort) btn.onclick=()=>change({[btn.dataset.comfort]:btn.getAttribute('aria-pressed')!=='true'})
   const inputs = panel.querySelectorAll('input[type=range]')
@@ -175,6 +184,7 @@ export function tuningPanel(change) {
       }
       find('h3 span').textContent = s.difficulty === 'hard' ? 'HARD' : 'EASY'
       for (const btn of curves) btn.setAttribute('aria-pressed', String(btn.dataset.curve === s.curve))
+      for (const btn of fpsBtns) btn.setAttribute('aria-pressed', String(Number(btn.dataset.fps) === s.targetFps))
       for (const el of inputs) {
         const v = s[el.name]
         const sfxMuted = el.name === 'sfx' && !enabled

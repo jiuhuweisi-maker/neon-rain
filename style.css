@@ -43,8 +43,12 @@ header,footer{
 header{
   top:max(4.4vh,env(safe-area-inset-top) + 12px);
   justify-content:space-between;
-  z-index:10;
+  z-index:18;
+  pointer-events:none;
 }
+.place,.tools,.tools button{pointer-events:auto}
+#full[aria-pressed=true]{color:#bae6fd;border-color:rgba(125,211,252,.42);background:rgba(56,189,248,.16)}
+body[data-mode=fight] .place,body[data-mode=paused] .place,body[data-mode=countdown] .place{display:none}
 .place,.tools,footer span{display:flex;align-items:center;gap:12px}
 .place{
   font:bold 12px Arial;

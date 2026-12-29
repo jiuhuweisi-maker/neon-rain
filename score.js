@@ -58,7 +58,8 @@ export function setOffsetMs(ms) {
   return v
 }
 
-export const defaults = { simple: 9, hard: 10, offsetMs: 0, reduceShake: false, reduceFlash: false, curve: 'linear', distance: 100, ...defaultMix }
+export const defaults = { simple: 9, hard: 10, offsetMs: 0, reduceShake: false, reduceFlash: false, curve: 'linear', distance: 100, targetFps: 120, ...defaultMix }
+export const assetUrl = p => (import.meta.env.BASE_URL || './') + String(p || '').replace(/^\/+/, '')
 function normalize(p) {
   const difficulty = p.difficulty === 'hard' ? 'hard' : 'simple'
   const range = (key, min) => Number.isFinite(p[key])
@@ -72,6 +73,7 @@ function normalize(p) {
     speeds, scrollSpeed: speeds[difficulty], offsetMs: clampOffset(p.offsetMs),
     reduceShake: p.reduceShake===true, reduceFlash: p.reduceFlash===true,
     curve: p.curve === 'natural' ? 'natural' : 'linear',
+    targetFps: p.targetFps === 60 ? 60 : 120,
     distance: range('distance',55), bgm: range('bgm',0), sfx: range('sfx',0) }
 }
 export function getSettings() {
@@ -176,9 +178,10 @@ export function validateNotes(notes, beatSec) {
   return peak
 }
 
-export async function loadPack(directory = '/audio/charts/') {
+export async function loadPack(directory = 'audio/charts/') {
+  const normDir = String(directory || 'audio/charts/').replace(/^\/+/, '')
   const read = async file => {
-    const r = await fetch(directory + file)
+    const r = await fetch(assetUrl(normDir + file))
     if (!r.ok) throw Error('Chart unavailable: ' + file)
     return r.json()
   }
@@ -198,7 +201,7 @@ export async function loadPack(directory = '/audio/charts/') {
     validateNotes(short,meta.beatSec)
     return { short }
   }))
-  if (directory !== '/audio/charts/') return { meta, charts: { simple, hard } }
+  if (normDir !== 'audio/charts/') return { meta, charts: { simple, hard } }
   BPM = meta.bpm
   beat = meta.beatSec
   chartsCache = { meta, charts: { simple, hard } }
@@ -258,7 +261,7 @@ export function preloadAizoBuffer() {
   if (aizoBufferCache) return Promise.resolve(aizoBufferCache)
   if (!aizoBufferPromise) {
     aizoBufferPromise = (async () => {
-      const res = await fetch('/audio/aizo.mp3')
+      const res = await fetch(assetUrl('audio/aizo.mp3'))
       if (!res.ok) throw new Error('Failed to fetch aizo.mp3')
       const arr = await res.arrayBuffer()
       const { context: c } = audioBus()
@@ -359,7 +362,7 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     // so the 93.5-94.6s climactic vocal & ending hold barrage keep full punch.
     nodeGain.gain.cancelScheduledValues(nowCtx)
     nodeGain.gain.setValueAtTime(1, nowCtx)
-    if (meta?.audioUrl === '/audio/aizo.mp3' && lengthMode === 'short' && playLen > 0.75) {
+    if (String(meta?.audioUrl || '').replace(/^\/+/, '') === 'audio/aizo.mp3' && lengthMode === 'short' && playLen > 0.75) {
       const fadeDur = 0.7
       const fadeStart = nowCtx + lead + playLen - fadeDur
       nodeGain.gain.setValueAtTime(1, fadeStart)

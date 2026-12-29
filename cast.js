@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 const entry=(id,label,height,color,tempo,tilt,turn,yaw=0)=>({
  id,label,height,color,tempo,tilt,turn,yaw,material:'original',
- path:id==='minato-penguin'?'/characters/minato-penguin.glb':'/models/'+id+'.glb',
+ path:(import.meta.env.BASE_URL||'./')+(id==='minato-penguin'?'characters/minato-penguin.glb':'models/'+id+'.glb'),
  clip:id==='frog'?0:null
 })
 export const cast=[

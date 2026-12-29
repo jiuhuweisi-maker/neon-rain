@@ -25,10 +25,10 @@ body.four-lane{
 }
 body.four-lane[data-mode=home]{touch-action:manipulation}
 body.four-lane[data-mode=home] > header{justify-content:flex-end;pointer-events:none}
-/* 主页同步常驻声音按钮与设置按钮（修复主页无法静音的痛点） */
-body[data-mode=home] :is(.place,#full),
+/* 主页同步常驻声音、全屏与设置按钮 */
+body[data-mode=home] .place,
 body:not([data-mode=home]) :is(#tune-home,.extras,#song-panel){display:none}
-body[data-mode=home] :is(#audio,#tune-home){display:grid;pointer-events:auto}
+body[data-mode=home] :is(#audio,#full,#tune-home){display:grid;pointer-events:auto}
 
 body.four-lane[data-mode=home] main{
  position:fixed;left:9.5vw;top:50%;width:max-content;transform:translateY(-50%);
@@ -282,10 +282,13 @@ body.four-lane[data-mode=home] button:not(:disabled):active,#tuning button:activ
  box-shadow:0 0 0 2px rgba(125,211,252,.28),0 12px 26px rgba(0,0,0,.52);
  transform:translateY(-4px) scale(1.04)
 }
+.roster-credits{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin-top:12px
+}
 .roster a{
- display:inline-block;color:rgba(203,213,225,.68);font:400 11.5px/1 var(--font-ui);
- text-decoration:none;margin-top:12px;text-shadow:0 1px 6px rgba(0,0,0,.8);
- transition:color .16s ease
+ display:inline-block;color:rgba(203,213,225,.72);font:400 11.5px/1.2 var(--font-ui);
+ text-decoration:none;margin-top:0;text-shadow:0 1px 6px rgba(0,0,0,.8);
+ transition:color .16s ease;white-space:nowrap
 }
 .roster a:hover{color:#f8fafc}
 
@@ -310,6 +313,37 @@ body.four-lane[data-mode=home] button:not(:disabled):active,#tuning button:activ
  .roster a{margin-top:8px}
 }
 
+@media(max-height:520px) and (orientation:landscape){
+ .library{
+  left:max(12px,env(safe-area-inset-left) + 8px);
+  top:max(8px,env(safe-area-inset-top) + 6px);
+  bottom:max(8px,env(safe-area-inset-bottom) + 6px);
+  width:min(54vw,520px);padding:10px 12px;gap:6px;border-radius:16px
+ }
+ .roster{
+  right:max(12px,env(safe-area-inset-right) + 8px);
+  bottom:max(8px,env(safe-area-inset-bottom) + 6px);
+  top:auto;width:min(39vw,360px)
+ }
+ .identity{margin-bottom:6px}
+ #actor{gap:6px}
+ #actor button{max-width:52px;border-radius:11px}
+ .roster-credits{gap:4px 10px;margin-top:6px}
+ .roster a{font-size:10.5px}
+ .shelf-head{gap:6px}
+ #shelf-back{width:34px;height:34px;font-size:17px}
+ #watch{min-height:34px;padding:0 11px;font-size:12px}
+ .sp-seg button{min-height:28px;padding:0 12px;font-size:11.5px}
+ .song-card{padding:8px 10px;gap:8px;border-radius:11px}
+ .song-by strong{font-size:13.5px}
+ .song-by small{font-size:11px}
+ .song-info{font-size:10.5px}
+ .launch{padding-top:8px;gap:10px}
+ #now-song{font-size:14px}
+ #song-status{font-size:10.5px;margin-top:1px}
+ #launch{min-height:36px;padding:0 15px;font-size:12.5px}
+ #launch em{font-size:12.5px}
+}
 @media(max-aspect-ratio:4/5){
  body.four-lane[data-mode=home] main{top:10dvh;left:7vw;transform:none;font-size:min(16vw,9.6dvh)}
  body.four-lane.browsing[data-mode=home] main{transform:translateX(-28%) scale(.92)}
@@ -342,6 +376,37 @@ body.browsing[data-mode=home] #shade{
  background:
   linear-gradient(90deg,rgba(9,13,22,.78) 0%,rgba(9,13,22,.28) 54%,rgba(9,13,22,.08) 100%),
   linear-gradient(180deg,rgba(9,13,22,.36) 0%,transparent 24%,transparent 72%,rgba(9,13,22,.68) 100%)
+}
+@media(max-height:520px) and (orientation:landscape){
+ .library{
+  left:max(12px,env(safe-area-inset-left) + 8px);
+  top:max(8px,env(safe-area-inset-top) + 6px);
+  bottom:max(8px,env(safe-area-inset-bottom) + 6px);
+  width:min(54vw,520px);padding:10px 12px;gap:6px;border-radius:16px
+ }
+ .roster{
+  right:max(12px,env(safe-area-inset-right) + 8px);
+  bottom:max(8px,env(safe-area-inset-bottom) + 6px);
+  top:auto;width:min(39vw,360px)
+ }
+ .identity{margin-bottom:6px}
+ #actor{gap:6px}
+ #actor button{max-width:52px;border-radius:11px}
+ .roster-credits{gap:4px 10px;margin-top:6px}
+ .roster a{font-size:10.5px}
+ .shelf-head{gap:6px}
+ #shelf-back{width:34px;height:34px;font-size:17px}
+ #watch{min-height:34px;padding:0 11px;font-size:12px}
+ .sp-seg button{min-height:28px;padding:0 12px;font-size:11.5px}
+ .song-card{padding:8px 10px;gap:8px;border-radius:11px}
+ .song-by strong{font-size:13.5px}
+ .song-by small{font-size:11px}
+ .song-info{font-size:10.5px}
+ .launch{padding-top:8px;gap:10px}
+ #now-song{font-size:14px}
+ #song-status{font-size:10.5px;margin-top:1px}
+ #launch{min-height:36px;padding:0 15px;font-size:12.5px}
+ #launch em{font-size:12.5px}
 }
 @media(max-aspect-ratio:4/5){
  body.browsing[data-mode=home] #shade{

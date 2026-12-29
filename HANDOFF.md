@@ -722,3 +722,29 @@
 - 主线 0ef1e4a 与本轮开工时 840e312 各自构建，使用相同 Chromium 158 / SwiftShader、DPR 0.25、5188 预览、串行跑原 verify_sync 和 verify_flick。两端同步有效样本均为 0，999 是无样本占位。主线 27 个迟到输入为 61–2689 ms，工作分支 26 个为 56–1236 ms。手机 Flick 两端前五个均未达预期，后续桌面断言未执行。脚本实际派发前就已观察到迟到；无法归因于此次改动，也不能据此排除其他问题。未改判定、输入或音效。云端本地日志位于 artifacts/round3/。需要硬件加速 Edge 重新测量。
 - 公开参考仅使用标题、难度及汇总表，详见 tools/CHART_STYLE.md 第六节。元数据 API 返回 403。没有获取第三方游戏时轨序列或音频，没有断言实际鼓点与人声对齐。未做 Demucs 分轨。下一步等首份可访问原件，先核对段落及固定拍速，再入库试听。
 - INGEST_UI_OK：隔离生产预览中选曲、简单 120 / 高难 262 键、实际音频时钟启动及恢复 AIZO 均通过。
+
+
+## 2026-12-29 激光灯修复、全屏按钮、右上角 hey?、横屏 UI、60/120Hz 帧率与真机实测
+
+### 改动文件
+- [rain-stage.js](rain-stage.js)：将 4 对激光柱收敛至无遮挡走廊（`|x| ∈ [2.22, 2.74]`，底座抬高 `y=0.16` 高于护边 `0.134` 与人行道 `0.14`，建筑/花坛起始 `|x| >= 2.82`），`renderOrder = 10/11`（低于音符 `16–24`），游玩中保持基础可见度 `effLevel >= 0.36` 且副歌高亮至 `1.0`。
+- [world.js](world.js)：`eqBars` 外移并抬高至 `|x| = 2.24, y = 0.15, renderOrder = 9`；模型加载改用 `import.meta.env.BASE_URL` 相对路径。
+- [vite.config.js](vite.config.js)、[index.html](index.html)、[score.js](score.js)、[cast.js](cast.js)、[audio.js](audio.js)、[song-catalog.js](song-catalog.js)、[penguin-preview.js](penguin-preview.js)：添加 `base: './'` 与 `assetUrl()`，兼容根路径与 `/games/neon-rain/` 子路径部署。
+- [tuning.js](tuning.js)、[tuning.css](tuning.css)、[score.js](score.js)：设置页新增 **60Hz / 120Hz 帧率上限**切换（默认 `120Hz`，修复选中态深色文字对比度）及矮横屏紧凑排版。
+- [style.css](style.css)、[lobby.css](lobby.css)、[run.css](run.css)、[runner.js](runner.js)：
+  - 主页/游玩界面/暂停菜单常驻兼容版全屏切换按钮（`fullscreenchange` 同步图标与状态，进入/退出自动重算布局）；
+  - 游玩过程中 `hey?` 气泡停靠右上角工具栏正下方（`#hey-bubble.in-fight`），不遮挡谱面；
+  - 优化手机横屏（`max-height: 520px`）UI 布局：隐藏战斗态 `.place` 防与 `#hud` 冲突，重排 `#combo-side`、`.library`、`.roster`、`.pause-card` 与 `#prepare`；
+  - 低延迟优化：`pointerdown`/`keydown` 优先执行 `pressLane()` 零等待触发音频 `strike()`，移除隐藏 `.lfx` DOM 节点的无效 WAAPI 动画；新增 `inputPerf` 延迟诊断。
+- [lobby.js](lobby.js)、[README.md](README.md)、[public/models/credits.txt](public/models/credits.txt)：附上音乐作者（司冯版）署名与 B 站主页链接 `https://space.bilibili.com/295034799`。
+
+### 实测验证结果
+- `npm.cmd run build`：`274 ms`，零报错。
+- 桌面（`1280×760`）与模拟横屏（`915×412`）：零报错、`collisions: []`、激光灯 `shafts: 8, motes: 96` 清晰无遮挡、右上角 `hey?` 无重叠、60/120Hz 切换正常。
+- **安卓真机横屏 Chrome 实测**（设备 `AVAY025429000886`，`landscape-primary`，视口 `761×266`，DPR `3.5`）：
+  - UI 碰撞矩阵：`collisions: []`（零遮挡零重叠）。
+  - 四轨触控范围：D/F/J/K 每轨左/中/右共 **12/12 采样点全部精准命中**（`allOk: true`，单轨宽 `94 px`，`lanesRect: x=193..569, y=171..267`）。
+  - 点击延迟与帧率：
+    - `120Hz` 档：`measuredFps: 60`（受手机 Chrome 当前刷新率上限约束）、`avgStrikeMs: 0.48 ms`、`avgPaintMs: 15.27 ms`（max `18.7 ms`）、`avgEventToHandlerMs: 36 ms`（max `44 ms`）；
+    - `60Hz` 档：`measuredFps: 60`、`avgStrikeMs: 0.11 ms`、`avgPaintMs: 15.46 ms`（max `20.3 ms`）、`avgEventToHandlerMs: 33.8 ms`（max `38 ms`）；
+    - 音频硬件延迟：`baseLatency = 4 ms`、`outputLatency = 24 ms`。

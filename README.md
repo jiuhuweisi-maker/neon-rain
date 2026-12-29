@@ -9,6 +9,7 @@
 - **计分与判定（无血条纯得分）**：统一单权重计分（`PERFECT` 100 / `GREAT` 70 / `GOOD` 30 / `BAD` 0 / `MISS` 0，无连击倍率或按 tick 加分），`GOOD` 及以下断连，断长按改记 `MISS`。早/晚不对称收紧窗口，含 48 ms 防抖与空按惩罚。新规则排行键为 `neon_rain_best_v2`。
 - **流速**：仅调节音符出现到判定的提前时间，默认简单 `9.0`（850 ms）、高难 `10.0`（700 ms），范围 `1.0–12.0`。
 - **预览页**：雪地模型预览独立保留在 `/penguin-preview.html`。
+- **音乐作者署名**：曲库中标注「司冯版」的音乐及编排来源见 B 站主页：[https://space.bilibili.com/295034799](https://space.bilibili.com/295034799)（仅非商业试玩）。
 
 ### 文档索引
 - [tools/CHART_STYLE.md](tools/CHART_STYLE.md) & [tools/chart_rules.json](tools/chart_rules.json)：全局写谱偏好与手感规范（基于 `BV1U46nYjEBu`《KiLLKiSS》Lv.28 量化基准，供后续新曲自动转谱与编谱共用）

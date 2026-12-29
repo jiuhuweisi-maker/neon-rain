@@ -48,7 +48,10 @@ export const lobbyMarkup=`
   <div class="roster">
     <div class="identity"><strong id="actor-name"></strong><span id="actor-status" role="status"></span></div>
     <fieldset id="actor" aria-label="角色" disabled></fieldset>
-    <a href="/models/credits.txt" target="_blank" rel="noopener">模型署名 · 仅非商业试玩 ↗</a>
+    <div class="roster-credits">
+      <a href="https://space.bilibili.com/295034799" target="_blank" rel="noopener">音乐作者 · 司冯版 (B站) ↗</a>
+      <a href="${(import.meta.env.BASE_URL || './')}models/credits.txt" target="_blank" rel="noopener">模型署名 · 仅非商业试玩 ↗</a>
+    </div>
   </div>
 </section>`
 

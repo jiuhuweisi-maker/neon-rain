@@ -278,7 +278,7 @@ export async function preloadHeyVoice() {
   if (heyPromise) return heyPromise
   setup()
   if (!context) return null
-  heyPromise = fetch('/audio/hey.mp3')
+  heyPromise = fetch((import.meta.env.BASE_URL || './') + 'audio/hey.mp3')
     .then(r => { if (!r.ok) throw Error('hey.mp3 missing'); return r.arrayBuffer() })
     .then(ab => context.decodeAudioData(ab))
     .then(buf => { heyBuffer = buf; return buf })
