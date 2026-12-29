@@ -1,15 +1,19 @@
 # NEON RAIN / 雨夜一闪
 
-在本目录执行 `npm ci`（首次安装）和 `npm run dev`，用支持 WebGL 2 的浏览器打开 Vite 地址。要在同一局域网的手机上访问，可用 `npm run dev -- --host 0.0.0.0` 并访问终端显示的 Network 地址。默认预览只监听本机。用 `npm run build` 生成 dist，部署至静态服务器根路径。避免直接双击 HTML。
+- **在线完整试玩**：[https://jiuhuweisi.com/play/neon-rain](https://jiuhuweisi.com/play/neon-rain)（桌面端键盘 / 手机横屏全屏触控）
+- **Windows 本地可玩版下载**：[GitHub Releases 最新版 (`NeonRain-Windows-x64.zip`)](https://github.com/jiuhuweisi-maker/neon-rain/releases/latest)（解压后双击 `NeonRain.exe` 即可在浏览器自动打开）
+- **音乐作者署名**：曲库中标注「司冯版」的音乐及编排来源见 B 站主页 [https://space.bilibili.com/295034799](https://space.bilibili.com/295034799) —— **仅供学习交流 / 非商业试玩**。
+
+> 本地源码运行：在本目录执行 `npm ci`（首次安装）和 `npm run dev`，用支持 WebGL 2 的浏览器打开 Vite 地址。要在同一局域网的手机上访问，可用 `npm run dev -- --host 0.0.0.0` 并访问终端显示的 Network 地址。用 `npm run build` 生成 `dist/`，支持根路径或子路径静态部署（避免直接双击 HTML）。
 
 ## 新宿四轨音游（默认）
 
-定稿的凑企鹅是唯一默认主角。点击 **START**，按 `D / F / J / K` 对应四条轨道，长条持续按住，滑条跟随换轨，重斩可按 `Space` 或触屏上划。`Esc` 暂停，`R` 重开。当前默认游玩 **SHORT · 1:35** 短版（旧谱完整段文件仍保留在 `public/audio/charts/`），支持简单（`simple`）和高难（`hard`）两档。
+定稿的凑企鹅（`minato-penguin.glb`）为默认主角，同时内置 **11 首双难度曲库** 与 **5 位可切换角色**，支持两侧无遮挡激光灯、常驻切全屏、右上角 `hey?` 提示、`60Hz / 120Hz` 帧率切换、低延迟触控与手机横屏适配。点击 **START**，按 `D / F / J / K` 对应四条轨道，长条持续按住，滑条跟随换轨，重斩可按 `Space` 或触屏上划。`Esc` 暂停，`R` 重开。当前默认游玩 **SHORT · 1:35** 短版（旧谱完整段文件仍保留在 `public/audio/charts/`），支持简单（`simple`）和高难（`hard`）两档。
 
 - **计分与判定（无血条纯得分）**：统一单权重计分（`PERFECT` 100 / `GREAT` 70 / `GOOD` 30 / `BAD` 0 / `MISS` 0，无连击倍率或按 tick 加分），`GOOD` 及以下断连，断长按改记 `MISS`。早/晚不对称收紧窗口，含 48 ms 防抖与空按惩罚。新规则排行键为 `neon_rain_best_v2`。
-- **流速**：仅调节音符出现到判定的提前时间，默认简单 `9.0`（850 ms）、高难 `10.0`（700 ms），范围 `1.0–12.0`。
+- **流速与帧率**：流速仅调节音符出现到判定的提前时间，默认简单 `9.0`（850 ms）、高难 `10.0`（700 ms），范围 `1.0–12.0`；设置页支持 `60Hz / 120Hz` 切换与节拍延迟校准。
 - **预览页**：雪地模型预览独立保留在 `/penguin-preview.html`。
-- **音乐作者署名**：曲库中标注「司冯版」的音乐及编排来源见 B 站主页：[https://space.bilibili.com/295034799](https://space.bilibili.com/295034799)（仅非商业试玩）。
+- **音乐作者与模型署名**：曲库中标注「司冯版」的音乐及编排来源见 B 站主页 [https://space.bilibili.com/295034799](https://space.bilibili.com/295034799)；第三方角色/场景模型署名见 `public/models/credits.txt`。本项目与发行包**仅供学习交流 / 非商业试玩**。
 
 ### 文档索引
 - [tools/CHART_STYLE.md](tools/CHART_STYLE.md) & [tools/chart_rules.json](tools/chart_rules.json)：全局写谱偏好与手感规范（基于 `BV1U46nYjEBu`《KiLLKiSS》Lv.28 量化基准，供后续新曲自动转谱与编谱共用）
