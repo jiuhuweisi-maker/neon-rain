@@ -189,8 +189,8 @@ function fightCameraParams(w, h) {
   if (isMobileLand) {
     return {
       isPortrait: false, isMobileLand: true,
-      fov: 52, camY: 2.52, camZ: JUDGE_Z + 2.15,
-      lookY: 0.02, lookZ: JUDGE_Z - 1.38, actorSc: 0.43
+      fov: 50, camY: 3.22, camZ: JUDGE_Z + 3.05,
+      lookY: 0.04, lookZ: JUDGE_Z - 2.35, actorSc: 0.44
     }
   }
   return {
@@ -256,21 +256,21 @@ function updateTouchLayout() {
 
   const toolsRect = document.querySelector('header')?.getBoundingClientRect()
   const headerBottom = toolsRect && toolsRect.height > 0 ? toolsRect.bottom : 56
-  // 扩大下半屏触控热区：向上覆盖判定线上方宽裕高度，向下直达屏幕最底端
-  const topPad = isMobileLand ? Math.max(132, h * 0.36) : Math.max(145, h * 0.25)
-  const top = Math.max(Math.ceil(headerBottom + 6), Math.min(Math.round(judgeY - topPad), Math.round(h * 0.44)))
+  // 扩大下半屏触控热区：手机横屏覆盖下半屏 ~48% 高度与外扩左右宽裕范围，避免大拇指漏触
+  const topPad = isMobileLand ? Math.max(150, h * 0.48) : Math.max(145, h * 0.25)
+  const top = Math.max(Math.ceil(headerBottom + 6), Math.min(Math.round(judgeY - topPad), Math.round(h * (isMobileLand ? 0.42 : 0.44))))
 
   // 透明 4 轨触控槽从判定圆圈上方直延至屏幕底边，与 3D 赛道投影精确对齐
-  const lanesTop = Math.max(top + 12, Math.min(Math.round(judgeY - (isMobileLand ? 28 : 44)), h - 96))
-  const lanesHeight = Math.max(96, Math.round(h - lanesTop))
+  const lanesTop = Math.max(top + 8, Math.min(Math.round(judgeY - (isMobileLand ? 58 : 44)), isMobileLand ? Math.round(h * 0.50) : h - 96))
+  const lanesHeight = Math.max(isMobileLand ? Math.round(h * 0.48) : 96, Math.round(h - lanesTop))
   const lanesMidY = Math.min(h - 4, Math.max(judgeY, lanesTop + lanesHeight * 0.45))
   const targetSpan = projectDeckSpanAtY(Math.min(lanesMidY, fullSpanY), w, h) || { left: judgeLeft, width: judgeWidth }
   const maxLanesW = Math.max(180, w - 4)
-  const lanesWidth = Math.max(220, Math.min(maxLanesW, Math.round(targetSpan.width)))
+  const lanesWidth = Math.max(220, Math.min(maxLanesW, Math.round(targetSpan.width * (isMobileLand ? 1.14 : 1))))
   const lanesLeft = Math.max(2, Math.min(w - lanesWidth - 2, Math.round((w - lanesWidth) * 0.5)))
 
   // 判定文字（PERFECT / FAST / LATE）悬于判定线上方清爽区，不挡角色也不盖住判定环
-  const judgeBoxTop = Math.max(Math.ceil(headerBottom + 14), Math.round(judgeY - (isMobileLand ? 96 : 126)))
+  const judgeBoxTop = Math.max(Math.ceil(headerBottom + 14), Math.round(judgeY - (isMobileLand ? 104 : 126)))
 
   touchLayout.ready = true
   touchLayout.viewportW = w
@@ -397,36 +397,71 @@ function audio(on) {
 $('#audio').onclick = () => audio($('#audio').getAttribute('aria-pressed') !== 'true')
 const fullBtn = $('#full')
 const pauseFullBtn = $('#btn-pause-full')
-const fsSupported = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
-const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement)
+const isEmbedded = (() => { try { return window.parent && window.parent !== window } catch { return false } })()
+let parentFsActive = false
+const nativeFsSupported = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
+const fsSupported = () => isEmbedded || nativeFsSupported()
+const fsActive = () => parentFsActive || !!(document.fullscreenElement || document.webkitFullscreenElement)
 const FS_ICON_ENTER = '<svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>'
 const FS_ICON_EXIT = '<svg viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg>'
+function lockLandscapeSafe() {
+  try {
+    if (mobile.matches && screen.orientation?.lock) {
+      screen.orientation.lock('landscape').catch(() => {})
+    }
+  } catch {}
+}
+function unlockLandscapeSafe() {
+  try { screen.orientation?.unlock?.() } catch {}
+}
 function syncFullscreenUI() {
   const on = fsActive()
   if (fullBtn) {
     fullBtn.hidden = !fsSupported()
     fullBtn.setAttribute('aria-pressed', String(on))
-    fullBtn.title = on ? '退出全屏' : '切全屏'
-    fullBtn.setAttribute('aria-label', on ? '退出全屏' : '切全屏')
+    fullBtn.title = on ? '退出全屏' : '横屏全屏'
+    fullBtn.setAttribute('aria-label', on ? '退出全屏' : '横屏全屏')
     fullBtn.innerHTML = on ? FS_ICON_EXIT : FS_ICON_ENTER
   }
   if (pauseFullBtn) {
     pauseFullBtn.hidden = !fsSupported()
-    pauseFullBtn.textContent = on ? '退出全屏' : '切全屏'
+    pauseFullBtn.textContent = on ? '退出全屏' : '横屏全屏'
   }
 }
-function toggleFullscreen() {
-  if (!fsSupported()) return
-  const p = fsActive()
-    ? (document.exitFullscreen?.() || document.webkitExitFullscreen?.())
-    : (document.documentElement.requestFullscreen?.() || document.documentElement.webkitRequestFullscreen?.())
-  Promise.resolve(p).catch(() => {})
+async function toggleFullscreen() {
+  if (isEmbedded) {
+    try {
+      window.parent.postMessage({ type: 'nr:toggle-fullscreen' }, '*')
+      return
+    } catch {}
+  }
+  if (!nativeFsSupported()) return
+  try {
+    if (fsActive()) {
+      unlockLandscapeSafe()
+      await (document.exitFullscreen?.() || document.webkitExitFullscreen?.())
+    } else {
+      await (document.documentElement.requestFullscreen?.() || document.documentElement.webkitRequestFullscreen?.())
+      lockLandscapeSafe()
+    }
+  } catch {}
 }
 if (fullBtn) fullBtn.onclick = toggleFullscreen
 if (pauseFullBtn) pauseFullBtn.onclick = toggleFullscreen
 for (const evName of ['fullscreenchange', 'webkitfullscreenchange']) {
-  document.addEventListener(evName, () => { syncFullscreenUI(); resize(); updateTouchLayout() })
+  document.addEventListener(evName, () => {
+    if (!fsActive()) unlockLandscapeSafe()
+    syncFullscreenUI()
+    resize()
+    updateTouchLayout()
+  })
 }
+window.addEventListener('message', e => {
+  if (!e?.data || e.data.type !== 'nr:fullscreen-state') return
+  parentFsActive = Boolean(e.data.active)
+  syncFullscreenUI()
+  requestAnimationFrame(() => { resize(); updateTouchLayout() })
+})
 syncFullscreenUI()
 
 function popHey(ms = 1100, withVoice = false) {
@@ -1928,18 +1963,9 @@ async function warmCombatDom() {
 
 async function boot() {
   loading = true
-  await load()
-  scroll = makeLoop()
-  drawTrack = track()
-  setTheme('A')
-
-  const [chartData] = await Promise.all([
-    loadCharts(),
-    loadMinatoPenguin()
-  ])
-  defaultMeta = chartsMeta = chartData.meta
-  selectSong()
-  updateSettingsUI()
+  const playStrong = $('#play strong')
+  if (playStrong) playStrong.textContent = '载入中…'
+  // 并发拉取首屏音频（已瘦身至 ~1.5MB）与语音，不阻塞首屏进入
   if (!query.has('inspect')) {
     preloadHeyVoice()
     preloadAizoBuffer().then(buf => {
@@ -1947,10 +1973,23 @@ async function boot() {
       syncAudition(0.45)
     }).catch(() => {})
   }
+  // 场景模型、谱面清单与凑企鹅三路并行加载，显著降低手机弱网首屏等待
+  const [, chartData] = await Promise.all([
+    load(),
+    loadCharts(),
+    loadMinatoPenguin()
+  ])
+  scroll = makeLoop()
+  drawTrack = track()
+  setTheme('A')
+  defaultMeta = chartsMeta = chartData.meta
+  selectSong()
+  updateSettingsUI()
   warmHitEffects()
   await warmCombatDom()
   loading = false
   picker.disabled = upload.disabled = false
+  if (playStrong) playStrong.textContent = 'PLAY'
   $('#launch').disabled = $('#play').disabled = false
   updateSettingsUI()
   // 无缝通知父级站点（如 jiuhuweisi.com 的 IframeExperienceShell）已加载完成

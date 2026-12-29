@@ -379,30 +379,30 @@ body.browsing[data-mode=home] #shade{
 }
 @media(max-height:520px) and (orientation:landscape){
  .library{
-  left:max(12px,env(safe-area-inset-left) + 8px);
+  left:max(14px,env(safe-area-inset-left) + 8px);
   top:max(8px,env(safe-area-inset-top) + 6px);
   bottom:max(8px,env(safe-area-inset-bottom) + 6px);
-  width:min(54vw,520px);padding:10px 12px;gap:6px;border-radius:16px
+  width:min(55vw,520px);padding:9px 12px;gap:6px;border-radius:16px
  }
  .roster{
-  right:max(12px,env(safe-area-inset-right) + 8px);
+  right:max(14px,env(safe-area-inset-right) + 8px);
   bottom:max(8px,env(safe-area-inset-bottom) + 6px);
-  top:auto;width:min(39vw,360px)
+  top:auto;width:min(38vw,350px)
  }
- .identity{margin-bottom:6px}
+ .identity{margin-bottom:5px}
  #actor{gap:6px}
- #actor button{max-width:52px;border-radius:11px}
- .roster-credits{gap:4px 10px;margin-top:6px}
+ #actor button{max-width:50px;border-radius:11px}
+ .roster-credits{gap:4px 10px;margin-top:5px}
  .roster a{font-size:10.5px}
  .shelf-head{gap:6px}
  #shelf-back{width:34px;height:34px;font-size:17px}
  #watch{min-height:34px;padding:0 11px;font-size:12px}
  .sp-seg button{min-height:28px;padding:0 12px;font-size:11.5px}
- .song-card{padding:8px 10px;gap:8px;border-radius:11px}
+ .song-card{padding:7px 10px;gap:8px;border-radius:11px}
  .song-by strong{font-size:13.5px}
  .song-by small{font-size:11px}
  .song-info{font-size:10.5px}
- .launch{padding-top:8px;gap:10px}
+ .launch{padding-top:7px;gap:10px}
  #now-song{font-size:14px}
  #song-status{font-size:10.5px;margin-top:1px}
  #launch{min-height:36px;padding:0 15px;font-size:12.5px}
