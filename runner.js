@@ -399,14 +399,20 @@ const fullBtn = $('#full')
 const pauseFullBtn = $('#btn-pause-full')
 const isEmbedded = (() => { try { return window.parent && window.parent !== window } catch { return false } })()
 let parentFsActive = false
-const nativeFsSupported = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
-const fsSupported = () => isEmbedded || nativeFsSupported()
-const fsActive = () => parentFsActive || !!(document.fullscreenElement || document.webkitFullscreenElement)
+function getNativeFsEl() {
+  return document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement || null
+}
+function hasNativeFsApi() {
+  const root = document.documentElement
+  return !!(root && (typeof root.requestFullscreen === 'function' || typeof root.webkitRequestFullscreen === 'function'))
+}
+const fsSupported = () => isEmbedded || hasNativeFsApi()
+const fsActive = () => parentFsActive || !!getNativeFsEl()
 const FS_ICON_ENTER = '<svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>'
 const FS_ICON_EXIT = '<svg viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg>'
 function lockLandscapeSafe() {
   try {
-    if (mobile.matches && screen.orientation?.lock) {
+    if ((mobile.matches || innerWidth <= 1024) && screen.orientation?.lock) {
       screen.orientation.lock('landscape').catch(() => {})
     }
   } catch {}
@@ -419,38 +425,74 @@ function syncFullscreenUI() {
   if (fullBtn) {
     fullBtn.hidden = !fsSupported()
     fullBtn.setAttribute('aria-pressed', String(on))
-    fullBtn.title = on ? '退出全屏' : '横屏全屏'
-    fullBtn.setAttribute('aria-label', on ? '退出全屏' : '横屏全屏')
+    fullBtn.title = on ? '退出全屏' : '切全屏'
+    fullBtn.setAttribute('aria-label', on ? '退出全屏' : '切全屏')
     fullBtn.innerHTML = on ? FS_ICON_EXIT : FS_ICON_ENTER
   }
   if (pauseFullBtn) {
     pauseFullBtn.hidden = !fsSupported()
-    pauseFullBtn.textContent = on ? '退出全屏' : '横屏全屏'
+    pauseFullBtn.textContent = on ? '退出全屏' : '切全屏'
   }
 }
 async function toggleFullscreen() {
+  const root = document.documentElement
+  // 退出全屏：优先退出原生全屏，同时若父页处于沉浸覆层则通知父页退出
+  if (fsActive()) {
+    unlockLandscapeSafe()
+    if (getNativeFsEl()) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen()
+        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen()
+      } catch {}
+    }
+    if (parentFsActive && isEmbedded) {
+      try { window.parent.postMessage({ type: 'nr:exit-immersive' }, '*') } catch {}
+    }
+    syncFullscreenUI()
+    return
+  }
+
+  // 进入全屏：对齐赛车游戏，必须在用户点击的同步手势栈内直接调用原生全屏 API（避免 Safari/WebKit 经 postMessage 丢失用户手势）
+  let entered = false
+  try {
+    if (typeof root.requestFullscreen === 'function') {
+      try {
+        await root.requestFullscreen({ navigationUI: 'hide' })
+      } catch {
+        await root.requestFullscreen()
+      }
+      entered = true
+    } else if (typeof root.webkitRequestFullscreen === 'function') {
+      // Safari/WebKit 的 webkitRequestFullscreen 可能是同步 void 函数，不依赖其立即返回值
+      root.webkitRequestFullscreen()
+      entered = true
+    }
+  } catch {
+    entered = false
+  }
+
+  if (entered) {
+    lockLandscapeSafe()
+    syncFullscreenUI()
+    return
+  }
+
+  // 仅当浏览器不支持或拒绝原生全屏（如 iPhone Safari）时，无缝通知外层切入原地沉浸全屏覆层
   if (isEmbedded) {
     try {
-      window.parent.postMessage({ type: 'nr:toggle-fullscreen' }, '*')
+      window.parent.postMessage({ type: 'nr:enter-immersive' }, '*')
       return
     } catch {}
   }
-  if (!nativeFsSupported()) return
-  try {
-    if (fsActive()) {
-      unlockLandscapeSafe()
-      await (document.exitFullscreen?.() || document.webkitExitFullscreen?.())
-    } else {
-      await (document.documentElement.requestFullscreen?.() || document.documentElement.webkitRequestFullscreen?.())
-      lockLandscapeSafe()
-    }
-  } catch {}
+  try { window.scrollTo(0, 1) } catch {}
+  lockLandscapeSafe()
 }
 if (fullBtn) fullBtn.onclick = toggleFullscreen
 if (pauseFullBtn) pauseFullBtn.onclick = toggleFullscreen
 for (const evName of ['fullscreenchange', 'webkitfullscreenchange']) {
   document.addEventListener(evName, () => {
-    if (!fsActive()) unlockLandscapeSafe()
+    if (getNativeFsEl()) lockLandscapeSafe()
+    else unlockLandscapeSafe()
     syncFullscreenUI()
     resize()
     updateTouchLayout()
