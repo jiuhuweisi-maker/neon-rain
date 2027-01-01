@@ -18,9 +18,9 @@ export function tuningPanel(change) {
       </div>
       ${slider('scrollSpeed','音符流速',1,12,.1)}
       ${slider('distance','赛道可视长度',55,100)}
-      ${slider('offsetMs','判定偏移',-150,150)}
+      ${slider('offsetMs','判定偏移',-250,250)}
       <div class="cal-row">
-        <span class="hint">负值提前判定，正值延后判定</span>
+        <span class="hint">负值提前判定，正值延后判定（结算页可按实测一键校准）</span>
         <button type="button" id="cal-btn">节拍校准</button>
       </div>
       <div class="hint" id="cal-status" hidden role="status"></div>
@@ -104,7 +104,7 @@ export function tuningPanel(change) {
       const sorted = [...calDiffs].sort((a, b) => a - b)
       const trimmed = sorted.slice(1, -1)
       const mean = Math.round(trimmed.reduce((s, x) => s + x, 0) / trimmed.length)
-      const clamped = Math.max(-150, Math.min(150, mean))
+      const clamped = Math.max(-250, Math.min(250, mean))
       change({ offsetMs: clamped })
       stopCalibration(`校准完成：建议判定偏移 ${clamped > 0 ? '+' : ''}${clamped} ms（已自动应用）`)
     }
@@ -143,7 +143,7 @@ export function tuningPanel(change) {
       if (calDiffs.length >= 4) {
         const sorted = [...calDiffs].sort((a, b) => a - b)
         const trimmed = sorted.length > 4 ? sorted.slice(1, -1) : sorted
-        const mean = Math.max(-150, Math.min(150, Math.round(trimmed.reduce((s, x) => s + x, 0) / trimmed.length)))
+        const mean = Math.max(-250, Math.min(250, Math.round(trimmed.reduce((s, x) => s + x, 0) / trimmed.length)))
         change({ offsetMs: mean })
         stopCalibration(`校准完成（${calDiffs.length}拍）：已应用 ${mean > 0 ? '+' : ''}${mean} ms`)
       } else {

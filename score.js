@@ -14,6 +14,15 @@ export const WINDOWS_BY_DIFF = {
   hard: { earlyPerfect:45, perfect:45, earlyGreat:85, great:85, earlyGood:115,
     good:115, earlyBad:165, holdReleaseGraceMs:110 }
 }
+// 手机触屏舒适判定窗（抵消玻璃触控采样抖动，保留键盘基准窗不变）
+export const WINDOWS_TOUCH_BY_DIFF = {
+  simple: { earlyPerfect:75, perfect:75, earlyGreat:130, great:130, earlyGood:175,
+    good:175, earlyBad:210, holdReleaseGraceMs:165 },
+  hard: { earlyPerfect:62, perfect:62, earlyGreat:110, great:110, earlyGood:150,
+    good:150, earlyBad:185, holdReleaseGraceMs:140 }
+}
+// 真实手机触屏管线固有输入-显示滞后补偿（仅修正手打输入判定时刻，不移动音符渲染位置）
+export const TOUCH_INPUT_LAG_MS = 55
 export function gradeInput(ms, win, flick=false) {
   const error = Math.abs(ms) / (flick ? 1.15 : 1)
   const early = ms < 0
@@ -28,9 +37,9 @@ const OFFSET_KEY = 'neon_rain_offset_ms'
 const SETTINGS_KEY = 'neon_rain_settings_v1'
 const BEST_KEY = 'neon_rain_best_v2'
 
-function clampOffset(ms) {
+export function clampOffset(ms) {
   const v = Number(ms)
-  return Number.isFinite(v) ? Math.max(-150, Math.min(150, Math.round(v))) : 0
+  return Number.isFinite(v) ? Math.max(-250, Math.min(250, Math.round(v))) : 0
 }
 export function clampNoteSpeed(sp) {
   const v = Number(sp)
@@ -58,7 +67,7 @@ export function setOffsetMs(ms) {
   return v
 }
 
-export const defaults = { simple: 9, hard: 10, offsetMs: 0, reduceShake: false, reduceFlash: false, curve: 'linear', distance: 100, targetFps: 120, ...defaultMix }
+export const defaults = { simple: 9, hard: 10, offsetMs: 0, reduceShake: false, reduceFlash: false, curve: 'natural', distance: 100, targetFps: 120, ...defaultMix }
 export const assetUrl = p => (import.meta.env.BASE_URL || './') + String(p || '').replace(/^\/+/, '')
 function normalize(p) {
   const difficulty = p.difficulty === 'hard' ? 'hard' : 'simple'
@@ -69,10 +78,10 @@ function normalize(p) {
     const legacy = d === difficulty && p.scrollSpeed > 2.5 && p.scrollSpeed !== 9 ? p.scrollSpeed : defaults[d]
     speeds[d] = clampNoteSpeed(p.speeds?.[d] ?? legacy)
   }
-  return { mixVersion: 3, difficulty, lengthMode: 'short',
+  return { mixVersion: 5, curvePrefVersion: 2, difficulty, lengthMode: 'short',
     speeds, scrollSpeed: speeds[difficulty], offsetMs: clampOffset(p.offsetMs),
     reduceShake: p.reduceShake===true, reduceFlash: p.reduceFlash===true,
-    curve: p.curve === 'natural' ? 'natural' : 'linear',
+    curve: p.curve === 'linear' ? 'linear' : 'natural',
     targetFps: p.targetFps === 60 ? 60 : 120,
     distance: range('distance',55), bgm: range('bgm',0), sfx: range('sfx',0) }
 }
@@ -82,6 +91,9 @@ export function getSettings() {
   // Older saves always included the old mix, even when only speed changed.
   if (!p.mixVersion && p.bgm === 50 && p.sfx === 100) Object.assign(p, defaultMix)
   if (p.mixVersion===2 && p.bgm===86 && p.sfx===28) Object.assign(p,defaultMix)
+  if ((p.mixVersion || 0) < 5 && p.bgm === 60 && p.sfx === 74) Object.assign(p, defaultMix)
+  // 旧存档默认写入过 linear，无 curvePrefVersion 时平滑升级至新的默认 3D 透视自然下落
+  if ((p.curvePrefVersion || 0) < 2 && p.curve === 'linear') p.curve = 'natural'
   const result = normalize({...p, offsetMs:getOffsetMs()})
   const speed = new URLSearchParams(location.search).get('speed')
   if (speed?.trim()) result.scrollSpeed = clampNoteSpeed(speed)
@@ -376,17 +388,25 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
 
   // Convert hardware event timestamps to the audible timeline exactly once.
   // Subtract queue time after updating the monotonic playback cursor.
-  function eventSeconds(stamp) {
+  // touchLagMs compensates mobile display+touch pipeline lag on real touch hits
+  // without shifting the visual note approach clock.
+  function eventSeconds(stamp, touchLagMs = 0) {
     const sampleMs = performance.now()
     const elapsed = readElapsedSec(sampleMs)
-    return elapsed - (stamp > 0 ? Math.max(0, sampleMs - stamp) / 1000 : 0)
+    const queueSec = stamp > 0 ? Math.max(0, sampleMs - stamp) / 1000 : 0
+    const lagSec = touchLagMs > 0 ? touchLagMs / 1000 : 0
+    return elapsed - queueSec - lagSec
   }
+
+  const isCoarsePointer = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 
   function readElapsedSec(sampleMs = performance.now()) {
     if (paused || stopped) return playOffset
     if (c.state !== 'running') return lastAudioSec
     const cur = c.currentTime
-    let estCtx = cur - Math.min(.35, (c.outputLatency || 0) + (c.baseLatency || 0))
+    const reportedOut = c.outputLatency || 0
+    const fallbackOut = reportedOut > 0 ? reportedOut : (isCoarsePointer ? 0.032 : 0)
+    let estCtx = cur - Math.min(.35, fallbackOut + (c.baseLatency || 0))
     usedTimestamp = false
     if (typeof c.getOutputTimestamp === 'function') {
       const ts = c.getOutputTimestamp()
@@ -408,7 +428,7 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     totalBeats: (maxDur - firstBeatSec) / beatSec,
     elapsedSec: () => readElapsedSec(),
     eventSeconds,
-    eventBeat: stamp => (eventSeconds(stamp) - firstBeatSec - offsetMs / 1000) / beatSec,
+    eventBeat: (stamp, touchLagMs = 0) => (eventSeconds(stamp, touchLagMs) - firstBeatSec - offsetMs / 1000) / beatSec,
     setOffset(ms) { offsetMs = clampOffset(ms) },
     now: () => (readElapsedSec() - firstBeatSec - offsetMs / 1000) / beatSec,
     isEnded: () => readElapsedSec() >= maxDur,
@@ -436,6 +456,7 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     },
     sync: () => ({
       offsetMs: clampOffset(offsetMs),
+      touchInputLagMs: TOUCH_INPUT_LAG_MS,
       outputLatencyMs: Math.round((c.outputLatency || 0) * 1000),
       baseLatencyMs: Math.round((c.baseLatency || 0) * 1000),
       usedTimestamp,

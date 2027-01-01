@@ -18,10 +18,10 @@ import { rainBudget, makeLoop, camera, scene, renderer, ronin, blade, load, weat
 import {
   audioBus, startTrackAudition, stopTrackAudition, unlockAudition, getAuditionWave, isAuditionPlaying,
   preloadHeyVoice, playHeyVoice, setMix, sound, strike, feedbackSound, keyClick, hitDetail,
-  countdownBeep, isKeySoundEnabled, setKeySoundEnabled
+  countdownBeep, isKeySoundEnabled, setKeySoundEnabled, haptic
 } from './audio.js'
 import {
-  KEYS, WINDOWS_BY_DIFF, gradeInput, loadCharts, getChart, preloadAizoBuffer, aizoClock, clock as fallbackClock,
+  KEYS, WINDOWS_BY_DIFF, WINDOWS_TOUCH_BY_DIFF, TOUCH_INPUT_LAG_MS, clampOffset, gradeInput, loadCharts, getChart, preloadAizoBuffer, aizoClock, clock as fallbackClock,
   defaults, getSettings, setSettings, getBestRecord, saveBestRecord, chartSignature, slideLaneAt, approachTimeMs
 } from './score.js'
 import { track, LANE_X, LANE_COLORS, JUDGE_Z } from './track.js'
@@ -64,6 +64,8 @@ let events = [], totalJudgements = 1, judgedCount = 0
 const counts = {PERFECT:0, GREAT:0, GOOD:0, BAD:0, MISS:0}
 let extraBad = 0
 const lastPress = new Float64Array(5) // four lanes + Space, in song milliseconds
+const lastLaneHitAt = [-99999, -99999, -99999, -99999]
+let simulateRealTouchLag = false
 // Event timestamp recovery is bounded independently from scoring windows.
 const MAX_INPUT_QUEUE_MS = 300
 let inputEpoch = 0, previousScanBeat = 0
@@ -166,6 +168,8 @@ $('.tools').insertAdjacentHTML('afterbegin',
   '<button id="pause-btn" aria-label="暂停" title="暂停 (Esc)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>'
 )
 $('dialog #rank').insertAdjacentHTML('afterend', '<div id="res-badge"></div>')
+$('dialog #retry').insertAdjacentHTML('beforebegin', '<button type="button" id="cal-apply" hidden></button>')
+const calApplyBtn = $('#cal-apply')
 $('.tools').insertAdjacentHTML('beforeend','<button id="tune-home" aria-label="游戏设置"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18M8 4v4m8 2v4M9 16v4"/></svg></button>')
 $('dialog small').textContent = 'RESULT'
 $('#home').textContent = '返回选歌'
@@ -710,21 +714,22 @@ function effects() {
   ctx.clearRect(0, 0, w, h)
   if (mode !== 'fight' || reducedMotion() || reducedFlash()) return
 
-  // 轻量鼓点速度线
-  const beatFlash = Math.exp(-6 * (Math.max(0, b) % 1))
-  ctx.strokeStyle = 'rgba(120,235,255,' + (0.04 + 0.14 * beatFlash).toFixed(3) + ')'
-  ctx.lineWidth = 1.2
-  ctx.beginPath()
-  const cx = w * 0.5, cy = h * 0.34
-  const rayLimit = qualityTier === 'low' ? 16 : qualityTier === 'medium' ? 32 : rays.length
-  for (let i = 0; i < rayLimit; i++) {
-    const r0 = rays[i]
-    const radius = 0.28 + ((time * 1.85 + r0[1]) % 1) * 0.52
-    const dx = w * Math.cos(r0[0]), dy = h * Math.sin(r0[0])
-    ctx.moveTo(cx + dx * radius, cy + dy * radius)
-    ctx.lineTo(cx + dx * (radius + 0.09 * r0[2]), cy + dy * (radius + 0.09 * r0[2]))
+  // 中/低画质在对局期间跳过 2D Canvas 速度线重绘，仅保留失误淡红警示，降低移动端合成负载
+  if (qualityTier === 'high') {
+    const beatFlash = Math.exp(-6 * (Math.max(0, b) % 1))
+    ctx.strokeStyle = 'rgba(120,235,255,' + (0.04 + 0.14 * beatFlash).toFixed(3) + ')'
+    ctx.lineWidth = 1.2
+    ctx.beginPath()
+    const cx = w * 0.5, cy = h * 0.34
+    for (let i = 0; i < rays.length; i++) {
+      const r0 = rays[i]
+      const radius = 0.28 + ((time * 1.85 + r0[1]) % 1) * 0.52
+      const dx = w * Math.cos(r0[0]), dy = h * Math.sin(r0[0])
+      ctx.moveTo(cx + dx * radius, cy + dy * radius)
+      ctx.lineTo(cx + dx * (radius + 0.09 * r0[2]), cy + dy * (radius + 0.09 * r0[2]))
+    }
+    ctx.stroke()
   }
-  ctx.stroke()
 
   if (!burst) return
 
@@ -736,8 +741,15 @@ function effects() {
 
 }
 
-function getWindows() {
-  return WINDOWS_BY_DIFF[settings.difficulty] || WINDOWS_BY_DIFF.simple
+function isTouchEvent(event) {
+  return !!(event && event.pointerType === 'touch')
+}
+function isRealTouchEvent(event) {
+  return !!(event && event.pointerType === 'touch' && (event.isTrusted || simulateRealTouchLag))
+}
+function getWindows(isTouch = false) {
+  const table = isTouch ? WINDOWS_TOUCH_BY_DIFF : WINDOWS_BY_DIFF
+  return table[settings.difficulty] || table.simple
 }
 
 // One judgement per note, including holds. Extra off-chart presses add
@@ -854,6 +866,7 @@ async function start(source = null, auto = false) {
   for (const grade in counts) counts[grade] = 0
   judgedCount = extraBad = 0
   lastPress.fill(-Infinity)
+  lastLaneHitAt.fill(-99999)
   combo = maxCombo = scorePoints = 0
   lastScoreShown = lastComboShown = -1; lastModeTag = ''; lastAccShown = ''
   lane = rail = lastRail = actorTargetRail = 1
@@ -965,6 +978,27 @@ function finish() {
       })
     }
   })
+  // 结算页一键偏移校准：本局命中样本足够且平均偏移 >= 10ms 时，一键将 offsetMs 累加 mean 归零
+  const canCal = !watching && timing.count >= 15 && timing.mean !== null && Math.abs(timing.mean) >= 10
+  const suggestedOffset = canCal ? clampOffset(settings.offsetMs + Math.round(timing.mean)) : settings.offsetMs
+  if (canCal && suggestedOffset !== settings.offsetMs) {
+    const meanStr = (timing.mean > 0 ? '+' : '') + Math.round(timing.mean) + 'ms'
+    const nextStr = (suggestedOffset > 0 ? '+' : '') + suggestedOffset + 'ms'
+    calApplyBtn.hidden = false
+    calApplyBtn.disabled = false
+    calApplyBtn.dataset.applied = 'false'
+    calApplyBtn.textContent = `一键校准偏移（均偏 ${meanStr} → 设为 ${nextStr}）`
+    calApplyBtn.onclick = () => {
+      settings = setSettings({ offsetMs: suggestedOffset }, settings)
+      updateSettingsUI()
+      calApplyBtn.disabled = true
+      calApplyBtn.dataset.applied = 'true'
+      calApplyBtn.textContent = `已校准：判定偏移 ${nextStr}（下次开局生效）`
+    }
+  } else {
+    calApplyBtn.hidden = true
+    calApplyBtn.onclick = null
+  }
   updateSettingsUI()
   const dlg = $('dialog')
   dlg.showModal()
@@ -1208,15 +1242,23 @@ function emptyPress(l, beatNow) {
 }
 
 // 低延迟按轨即时判定（直接读取当前高精度音频时钟，不等下一帧 rAF）
-// The output clock already accounts for device latency. Only subtract the
-// time this event spent waiting for the main thread, never a second offset.
+// The output clock accounts for audio latency; real mobile touch events also
+// compensate display+touch pipeline lag without shifting the visual note clock.
 function inputBeat(event) {
-  const age = performance.now() - event.timeStamp
-  if (!(event.timeStamp > 0 && age > 0)) return clockSource.now()
-  // Do not reinterpret stale input as a new hit on a later beat.
-  if (event.timeStamp < inputEpoch || age > MAX_INPUT_QUEUE_MS) return null
-  if (clockSource.eventBeat) return clockSource.eventBeat(event.timeStamp)
-  return clockSource.now() - age / (1000 * chartsMeta.beatSec)
+  const realTouch = isRealTouchEvent(event)
+  const touchLagMs = realTouch ? TOUCH_INPUT_LAG_MS : 0
+  const age = event && event.timeStamp > 0 ? performance.now() - event.timeStamp : 0
+  if (event && event.timeStamp > 0 && age > 0) {
+    // Do not reinterpret stale input as a new hit on a later beat.
+    if (event.timeStamp < inputEpoch || age > MAX_INPUT_QUEUE_MS) return null
+    if (clockSource.eventBeat) return clockSource.eventBeat(event.timeStamp, touchLagMs)
+    return clockSource.now() - (age + touchLagMs) / (1000 * chartsMeta.beatSec)
+  }
+  if (touchLagMs > 0) {
+    if (clockSource.eventBeat) return clockSource.eventBeat(0, touchLagMs)
+    return clockSource.now() - touchLagMs / (1000 * chartsMeta.beatSec)
+  }
+  return clockSource.now()
 }
 
 function pressLane(l, event) {
@@ -1230,15 +1272,16 @@ function pressLane(l, event) {
   // Re-gripping a live hold is not a second tap — UNLESS the hold is already
   // within release grace near its tail AND a fresh same-lane note is already
   // inside the GREAT hit window (prevents swallowing tight hold-to-tap notes).
-  const isTouch = event.pointerType === 'touch'
-  const candidate = nearestInput(curBeat, l, false, !isTouch)
+  const isTouch = isTouchEvent(event)
+  const win = getWindows(isTouch)
+  const candidate = nearestInput(curBeat, l, false, !isTouch, isTouch)
+  const slideSnap = isTouch ? 0.88 : 0.72
   const brokenSlide = events.find(n => {
     if (n.done || !n.holding || curBeat>=n.at+n.duration || n.holdReleaseAt < 0) return false
     const targetLane = n.type === 'slide' ? slideLaneAt(n, curBeat) : n.lane
-    return Math.abs(l - targetLane) <= 0.85
+    return Math.abs(l - targetLane) <= (isTouch ? 0.92 : 0.85)
   })
   if (brokenSlide) {
-    const win = getWindows()
     const tailRemainMs = (brokenSlide.at + brokenSlide.duration - curBeat) * beatSec * 1000
     const candMs = candidate ? Math.abs((curBeat - candidate.at) * beatSec * 1000) : Infinity
     if (candidate && tailRemainMs <= win.holdReleaseGraceMs && candMs <= win.great) {
@@ -1253,7 +1296,7 @@ function pressLane(l, event) {
   }
 
   // A finger may follow a slide or re-grip a hold without creating a stray tap.
-  if (events.some(n=>n.holding && curBeat<n.at+n.duration && Math.abs(l-slideLaneAt(n,curBeat))<=.72)) return
+  if (events.some(n=>n.holding && curBeat<n.at+n.duration && Math.abs(l-slideLaneAt(n,curBeat))<=slideSnap)) return
   if (isTouch && candidate?.type==='flick') {
     const pointer=activePointers.get(event.pointerId)
     if(pointer) pointer.flickTarget=candidate
@@ -1261,20 +1304,22 @@ function pressLane(l, event) {
   }
   // On desktop keyboard, pressing a lane key while a Flick is in window on that
   // lane should neither auto-hit the Flick nor penalize/block an accompanying Space press.
-  if (!isTouch && !candidate && nearestInput(curBeat, l, true)) {
+  if (!isTouch && !candidate && nearestInput(curBeat, l, true, false, false)) {
     keyClick(l)
     return
   }
   if (bounced(l,curBeat*beatSec*1000)) return
   if (!candidate) {
+    // 刚命中同轨 115ms 内的触屏手指回弹/连触，不误判空按 BAD
+    if (isTouch && performance.now() - lastLaneHitAt[l] < 115) return
     if (event.type!=='pointermove') emptyPress(l,curBeat)
     return
   }
-  judgeCandidate(candidate,curBeat)
+  judgeCandidate(candidate,curBeat,isTouch)
 }
 
-function nearestInput(curBeat, laneIndex, flickOnly, excludeFlick = false) {
-  const win = getWindows()
+function nearestInput(curBeat, laneIndex, flickOnly, excludeFlick = false, isTouch = false) {
+  const win = getWindows(isTouch)
   let best = null, distance = Infinity
   for (const n of events) {
     if (n.done || n.holding || (laneIndex>=0 && n.lane!==laneIndex)) continue
@@ -1293,14 +1338,20 @@ function nearestInput(curBeat, laneIndex, flickOnly, excludeFlick = false) {
   return best
 }
 
-function judgeCandidate(n, curBeat) {
+function judgeCandidate(n, curBeat, isTouch = false) {
   const ms = (curBeat-n.at)*chartsMeta.beatSec*1000
-  const grade = gradeInput(ms,getWindows(),n.type==='flick')
+  const grade = gradeInput(ms,getWindows(isTouch),n.type==='flick')
   // Same AudioContext as the song. No rAF, score, recording or chord wait.
-  if (!replaying && grade !== 'BAD') strike(n,grade)
+  if (!replaying && grade !== 'BAD') {
+    strike(n,grade)
+    if (isTouch && !watching) haptic(n.type === 'flick' || n.chordCount === 2 ? 'heavy' : 'tap')
+  }
   take?.judge(n,grade,ms)
   if (grade==='BAD') resolveMiss(n,ms,true)
-  else resolveHit(grade,n,ms)
+  else {
+    lastLaneHitAt[n.lane] = performance.now()
+    resolveHit(grade,n,ms)
+  }
 }
 
 // Touch is judged on the stroke, not on initial contact. Space remains global.
@@ -1308,14 +1359,15 @@ function triggerFlickAny(event, preferredLane = -1) {
   if (mode !== 'fight' || document.hidden || !clockSource) return false
   const curBeat = inputBeat(event)
   if (curBeat===null) return false
-  const n = nearestInput(curBeat,preferredLane,true)
+  const isTouch = isTouchEvent(event)
+  const n = nearestInput(curBeat,preferredLane,true,false,isTouch)
   if (preferredLane<0 && bounced(4,curBeat*chartsMeta.beatSec*1000)) return true
   if (!n) {
     if (preferredLane<0) emptyPress(4,curBeat)
     return preferredLane<0
   }
   if (preferredLane>=0 && bounced(n.lane,curBeat*chartsMeta.beatSec*1000)) return false
-  judgeCandidate(n,curBeat)
+  judgeCandidate(n,curBeat,isTouch)
   return true
 }
 
@@ -1432,8 +1484,8 @@ function swipeUp(st, e) {
   if (e.clientY > st.maxY) st.maxY = e.clientY
   const dy = Math.max(st.startY, st.maxY) - e.clientY
   const dx = Math.abs(e.clientX - st.startX)
-  const minDy = Math.max(12, Math.min(18, st.laneW * 0.22))
-  if (dy < minDy || dy < dx * 0.55) return false
+  const minDy = Math.max(8, Math.min(12, st.laneW * 0.16))
+  if (dy < minDy || dy < dx * 0.45) return false
   take?.input(e,'swipe',st.lane,settings.offsetMs)
   let hit = triggerFlickAny(e, st.lane)
   if (!hit && st.downLane !== st.lane && dx < st.laneW * 1.15) {
@@ -1505,13 +1557,15 @@ window.addEventListener('pagehide',suspendPlay)
 
 function isLaneNearHeld(targetLaneFloat) {
   for (let i = 0; i < 4; i++) {
-    if (heldLanes[i] && Math.abs(i - targetLaneFloat) <= 0.72) return true
+    if (heldLanes[i] && Math.abs(i - targetLaneFloat) <= 0.85) return true
   }
   return false
 }
 
 function updateJudgementsAndHolds() {
-  const win = getWindows()
+  const useTouchMode = !watching && (mobile.matches || simulateRealTouchLag)
+  const win = getWindows(useTouchMode)
+  const missLagGraceMs = useTouchMode ? TOUCH_INPUT_LAG_MS : 0
   const beatSec = chartsMeta.beatSec || (60 / chartsMeta.bpm)
   const durBeats = clockSource?.totalBeats || 150
   const scanGapMs = (b-previousScanBeat)*beatSec*1000
@@ -1563,7 +1617,7 @@ function updateJudgementsAndHolds() {
       }
     } else {
       const lateMs = (b - n.at) * beatSec * 1000
-      const deadline = win.good*(n.type==='flick' ? 1.15 : 1)
+      const deadline = win.good*(n.type==='flick' ? 1.15 : 1) + missLagGraceMs
       if (lateMs > deadline) {
         // A long frame can run before already queued input. Defer the first
         // expiry crossing for one scan; gradeInput still uses the original
@@ -2050,6 +2104,10 @@ ready.catch(error => {
 if (query.has('inspect')) {
   window.__THREE_GAME_TEST_HOOKS__ = {
     finishInputTest: finish,
+    setSimulateRealTouchLag(v) { simulateRealTouchLag = !!v },
+    getSettings() { return { ...settings } },
+    getJudgeBoxRect() { return $('#judge-line-box').getBoundingClientRect().toJSON() },
+    getLanesRect() { return lanesEl.getBoundingClientRect().toJSON() },
     setPausedForScreenshot(v) { held = v },
     setInspectCamera(cfg) { inspectCam = cfg },
     triggerActorSwing(kind = 'chord') {

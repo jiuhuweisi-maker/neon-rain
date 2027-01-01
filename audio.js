@@ -1,6 +1,6 @@
 import { createHitBank } from './hit-bank.js'
 let hits, music, effects
-export const defaultMix = { bgm: 60, sfx: 74 }
+export const defaultMix = { bgm: 76, sfx: 54 }
 let musicLevel = defaultMix.bgm / 100, effectsLevel = defaultMix.sfx / 100
 export function setMix({bgm,sfx}) {
   musicLevel = bgm / 100
@@ -148,6 +148,17 @@ export function setKeySoundEnabled(on) {
   keySoundOn = !!on;
   try { localStorage.setItem(KEY_SOUND_STORAGE, keySoundOn ? "1" : "0"); } catch {}
   return keySoundOn;
+}
+
+let lastHapticAt = 0;
+export function haptic(kind = "tap") {
+  try {
+    if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+    const now = performance.now();
+    if (now - lastHapticAt < 28) return;
+    lastHapticAt = now;
+    navigator.vibrate(kind === "heavy" ? 12 : 7);
+  } catch {}
 }
 
 export function audioBus() { setup(); return { context, master, music, effects }; }

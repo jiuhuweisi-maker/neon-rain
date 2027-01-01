@@ -903,51 +903,71 @@ road.onBeforeRender = function(...args) {
 export function setMirrorEnabled(on) { _mirrorEnabled = !!on }
 scene.add(road)
 
-// 双层景深斜雨幕（近中景青白明亮雨丝 + 远景细密氛围雨帘，右侧混入少量洋红折射）
-function buildRainLayer(count, zMin, zMax, xSpread, lenMin, lenMax, opacity, magentaRatio) {
+// 纯 GPU 顶点着色器双层景深斜雨幕（0 CPU 顶点遍历与 VBO 帧上传，稳跑 120Hz）
+function buildRainLayer(count, zMin, zMax, xSpread, lenMin, lenMax, opacity, magentaRatio, baseSpeed) {
   const pos = new Float32Array(count * 6)
   const col = new Float32Array(count * 6)
+  const tip = new Float32Array(count * 2)
   const c = new T.Color()
   for (let i = 0; i < count; i++) {
     const j = i * 6
     const x = Math.random() * xSpread * 2 - xSpread
-    const y = Math.random() * 8.8
+    const y = Math.random() * 8.9
     const z = zMin + Math.random() * (zMax - zMin)
     const len = lenMin + Math.random() * (lenMax - lenMin)
-    pos[j] = x
-    pos[j + 1] = y
-    pos[j + 2] = z
-    pos[j + 3] = x + len * 0.12
-    pos[j + 4] = y + len
-    pos[j + 5] = z
+    pos[j] = x; pos[j + 1] = y; pos[j + 2] = z
+    pos[j + 3] = x; pos[j + 4] = y; pos[j + 5] = z
+    tip[i * 2] = 0
+    tip[i * 2 + 1] = len
 
     const isPink = x > 0.3 && Math.random() < magentaRatio
     c.setHex(isPink ? 0xc2b6dc : 0xb6d2ea)
-    // 顶部略暗、底部略亮增强下落动势
-    col[j] = c.r
-    col[j + 1] = c.g
-    col[j + 2] = c.b
-    col[j + 3] = c.r * 0.45
-    col[j + 4] = c.g * 0.45
-    col[j + 5] = c.b * 0.45
+    col[j] = c.r; col[j + 1] = c.g; col[j + 2] = c.b
+    col[j + 3] = c.r * 0.45; col[j + 4] = c.g * 0.45; col[j + 5] = c.b * 0.45
   }
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.BufferAttribute(pos, 3))
   geo.setAttribute('color', new T.BufferAttribute(col, 3))
-  const mat = new T.LineBasicMaterial({
-    vertexColors: true,
+  geo.setAttribute('aLen', new T.BufferAttribute(tip, 1))
+  const mat = new T.ShaderMaterial({
     transparent: true,
-    opacity,
     depthWrite: false,
-    blending: T.AdditiveBlending
+    blending: T.AdditiveBlending,
+    uniforms: {
+      uFall: { value: 0 },
+      uOpacity: { value: opacity },
+      uTint: { value: new T.Color(0xffffff) }
+    },
+    vertexShader: `
+      attribute vec3 color;
+      attribute float aLen;
+      uniform float uFall;
+      varying vec3 vCol;
+      void main() {
+        float yBase = mod(position.y - uFall, 8.9) - 0.1;
+        float xShift = (yBase - position.y) * 0.12;
+        vec3 p = vec3(position.x + xShift + aLen * 0.12, yBase + aLen, position.z);
+        vCol = color;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uOpacity;
+      uniform vec3 uTint;
+      varying vec3 vCol;
+      void main() {
+        gl_FragColor = vec4(vCol * uTint, uOpacity);
+      }
+    `
   })
   const lines = new T.LineSegments(geo, mat)
+  lines.frustumCulled = false
   scene.add(lines)
-  return { geo, pos, mat }
+  return { geo, mat, baseSpeed }
 }
 
-const rainNear = buildRainLayer(900, -7.5, 4.2, 4.6, 0.14, 0.32, 0.42, 0.24)
-const rainFar = buildRainLayer(1100, -24, -5.5, 5.2, 0.09, 0.22, 0.22, 0.16)
+const rainNear = buildRainLayer(900, -7.5, 4.2, 4.6, 0.14, 0.32, 0.42, 0.24, 11.8)
+const rainFar = buildRainLayer(1100, -24, -5.5, 5.2, 0.09, 0.22, 0.22, 0.16, 8.2)
 
 // 自定义 Shader 水花涟漪：扩张过程中按 sin(age * PI) 平滑淡入淡出，无硬闪消失
 const ringCount = 90
@@ -1001,22 +1021,25 @@ export function atmosphere(palette,level){
   FOG_VEC.set(.025+.16*haze.r*level,.082+.14*haze.g*level,.18+.14*haze.b*level)
   u.uFogColor.value.copy(FOG_VEC)
   scene.fog.color.setHex(FOG_HEX).lerp(haze,.075*level)
-  rainNear.mat.color.setHex(0xffffff).lerp(u.uCool.value,.42*level)
-  rainFar.mat.color.setHex(0xffffff).lerp(u.uWarm.value,.52*level)
+  rainNear.mat.uniforms.uTint.value.setHex(0xffffff).lerp(u.uCool.value,.42*level)
+  rainFar.mat.uniforms.uTint.value.setHex(0xffffff).lerp(u.uWarm.value,.52*level)
   skyMat.uniforms.uFever.value = level
   // Sync subtle arch strips & modern street accent trims softly to character theme palette during chorus
   for (const m of modernAccentIceMats) m.emissive.setHex(0x3cb2eb).lerp(u.uCool.value, 0.35 * level)
   for (const m of modernAccentRoseMats) m.emissive.setHex(0xd4507a).lerp(u.uWarm.value, 0.35 * level)
 }
 let eqBarsEnabled = true
+let currentQualityTier = 'high'
 export function rainBudget(tier){
   // Supports both boolean (legacy lowQuality) and string ('low' | 'medium' | 'high')
   const isLow = tier === true || tier === 'low'
   const isMed = tier === 'medium'
-  road.material.uniforms.uPolish.value = isLow ? 0 : 1
-  rainNear.geo.setDrawRange(0, isLow ? 520 : isMed ? 1100 : 1800)
-  rainFar.geo.setDrawRange(0, isLow ? 640 : isMed ? 1300 : 2200)
-  rings.count = isLow ? 26 : isMed ? 54 : ringCount
+  currentQualityTier = isLow ? 'low' : isMed ? 'medium' : 'high'
+  // 仅高画质启用 4-tap 路面模糊，中/低画质直出清爽反射显著减负 GPU
+  road.material.uniforms.uPolish.value = currentQualityTier === 'high' ? 1 : 0
+  rainNear.geo.setDrawRange(0, isLow ? 520 : isMed ? 1000 : 1800)
+  rainFar.geo.setDrawRange(0, isLow ? 640 : isMed ? 1000 : 2200)
+  rings.count = isLow ? 16 : isMed ? 36 : ringCount
   eqBarsEnabled = !isLow
   if (!eqBarsEnabled) eqBars.visible = false
   road.getRenderTarget().setSize(
@@ -1024,22 +1047,11 @@ export function rainBudget(tier){
     isLow ? 224 : isMed ? 352 : innerWidth < 700 ? 416 : 512
   )
 }
-function updateRainLayer(layer, dt, speed) {
-  const arr = layer.pos
-  for (let j = 0; j < Math.min(arr.length,layer.geo.drawRange.count*3); j += 6) {
-    const dy = arr[j + 1] < -0.1 ? 8.9 : -dt * speed
-    arr[j + 1] += dy
-    arr[j + 4] += dy
-    arr[j] += dy * 0.12
-    arr[j + 3] += dy * 0.12
-  }
-  layer.geo.attributes.position.needsUpdate = true
-}
 
 export function weather(dt, t, intensity=0) {
   fxUniforms.uTime.value = t
-  updateRainLayer(rainNear, dt, 11.8*(1+.27*intensity))
-  updateRainLayer(rainFar, dt, 8.2*(1+.18*intensity))
+  rainNear.mat.uniforms.uFall.value = (rainNear.mat.uniforms.uFall.value + dt * rainNear.baseSpeed * (1 + .27 * intensity)) % 8.9
+  rainFar.mat.uniforms.uFall.value = (rainFar.mat.uniforms.uFall.value + dt * rainFar.baseSpeed * (1 + .18 * intensity)) % 8.9
   for (let i = 0; i < rings.count; i++) {
     const cycle = t * 1.65 + ringSeeds[i]
     const age = cycle % 1
@@ -1117,8 +1129,8 @@ export function makeLoop(){
     pulse.value=energy
     street.position.z=distance%34
     for(let i=1;i<3;i++){
-      // The second tile extends into the lobby mist.
-      tiles[i].visible=i===1 || (running && street.position.z>22)
+      // The second tile extends into the lobby mist; medium/low skips the 3rd clone during gameplay.
+      tiles[i].visible=i===1 || (currentQualityTier === 'high' && running && street.position.z>22)
       tiles[i].position.z=street.position.z-i*34
     }
     // Gentle musical breathing on modern architectural accents (restrained so track notes always pop!)

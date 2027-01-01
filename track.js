@@ -243,15 +243,51 @@ function makeBeamTexture() {
   c.height = 256
   const ctx = c.getContext('2d')
   const g = ctx.createLinearGradient(0, 256, 0, 0)
-  g.addColorStop(0.0, 'rgba(255,255,255,0.88)')
-  g.addColorStop(0.26, 'rgba(255,255,255,0.36)')
-  g.addColorStop(0.75, 'rgba(255,255,255,0.08)')
+  g.addColorStop(0.0, 'rgba(255,255,255,0.96)')
+  g.addColorStop(0.24, 'rgba(255,255,255,0.52)')
+  g.addColorStop(0.72, 'rgba(255,255,255,0.14)')
   g.addColorStop(1.0, 'rgba(255,255,255,0.0)')
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 64, 256)
   const tex = new T.CanvasTexture(c)
   tex.colorSpace = T.SRGBColorSpace
   return tex
+}
+
+function makeImpactFxTextures() {
+  // 十字星芒爆闪
+  const sc = document.createElement('canvas')
+  sc.width = sc.height = 128
+  const sctx = sc.getContext('2d')
+  const cg = sctx.createRadialGradient(64, 64, 0, 64, 64, 58)
+  cg.addColorStop(0, 'rgba(255,255,255,1)')
+  cg.addColorStop(0.28, 'rgba(255,255,255,0.72)')
+  cg.addColorStop(0.65, 'rgba(255,255,255,0.16)')
+  cg.addColorStop(1, 'rgba(255,255,255,0)')
+  sctx.fillStyle = cg
+  sctx.fillRect(0, 0, 128, 128)
+  sctx.fillStyle = 'rgba(255,255,255,0.95)'
+  sctx.beginPath()
+  sctx.moveTo(64, 4); sctx.lineTo(71, 57); sctx.lineTo(124, 64); sctx.lineTo(71, 71)
+  sctx.lineTo(64, 124); sctx.lineTo(57, 71); sctx.lineTo(4, 64); sctx.lineTo(57, 57)
+  sctx.closePath(); sctx.fill()
+  const starTex = new T.CanvasTexture(sc)
+  starTex.colorSpace = T.SRGBColorSpace
+
+  // 扩散冲击环
+  const wc = document.createElement('canvas')
+  wc.width = wc.height = 128
+  const wctx = wc.getContext('2d')
+  const wg = wctx.createRadialGradient(64, 64, 34, 64, 64, 62)
+  wg.addColorStop(0, 'rgba(255,255,255,0)')
+  wg.addColorStop(0.55, 'rgba(255,255,255,0.88)')
+  wg.addColorStop(0.76, 'rgba(255,255,255,0.95)')
+  wg.addColorStop(1, 'rgba(255,255,255,0)')
+  wctx.fillStyle = wg
+  wctx.fillRect(0, 0, 128, 128)
+  const waveTex = new T.CanvasTexture(wc)
+  waveTex.colorSpace = T.SRGBColorSpace
+  return { starTex, waveTex }
 }
 
 // 预分配复用临时变量（主循环绝对零 GC）
@@ -270,7 +306,8 @@ export function track() {
   const beamTex = makeBeamTexture()
 
   const judgeZ = JUDGE_Z
-  const baseRings = [], pads = [], beamMats = [], guides = [], approachRings = [], approachMats = [], letterMeshes = [], letterMats = []
+  const { starTex, waveTex } = makeImpactFxTextures()
+  const baseRings = [], pads = [], beamMats = [], guides = [], approachRings = [], approachMats = [], letterMeshes = [], letterMats = [], hitStars = [], hitWaves = []
   const stripGeo = new T.PlaneGeometry(0.92, 24)
   // Refined slim luminous judge rings so the protagonist standing on JUDGE_Z
   // remains clearly visible instead of being buried under thick opaque rings.
@@ -308,13 +345,50 @@ export function track() {
     const x = LANE_X[i], col = LANE_COLORS[i]
     baseRings.push({color:new T.Color(col),opacity:.55})
 
-    // 按下/命中/错轨地面光板
-    const padMat = basic(col, 0)
-    padMat.map=beamTex
-    const pad = mesh(root, new T.PlaneGeometry(0.94, 3.6), padMat, x, 0.044, judgeZ - 1.55)
+    // 按下/命中/错轨高对比地面光板（一碰即亮，肉眼立刻感知按轨反馈）
+    const padMat = new T.MeshBasicMaterial({
+      map: beamTex,
+      color: col,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: T.AdditiveBlending
+    })
+    const pad = mesh(root, new T.PlaneGeometry(0.98, 4.2), padMat, x, 0.046, judgeZ - 1.75)
     pad.rotation.x = -Math.PI / 2
-    pad.renderOrder = 2
+    pad.renderOrder = 12
     pads.push(padMat)
+
+    // 命中十字星芒爆闪与扩散冲击环
+    const starMat = new T.MeshBasicMaterial({
+      map: starTex,
+      color: col,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+      blending: T.AdditiveBlending
+    })
+    const starMesh = mesh(root, new T.PlaneGeometry(1.18, 1.18), starMat, x, 0.072, judgeZ)
+    starMesh.rotation.x = -Math.PI / 2
+    starMesh.visible = false
+    starMesh.renderOrder = 22
+    hitStars.push(starMesh)
+
+    const waveMat = new T.MeshBasicMaterial({
+      map: waveTex,
+      color: col,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+      blending: T.AdditiveBlending
+    })
+    const waveMesh = mesh(root, new T.PlaneGeometry(1.02, 1.02), waveMat, x, 0.066, judgeZ)
+    waveMesh.rotation.x = -Math.PI / 2
+    waveMesh.visible = false
+    waveMesh.renderOrder = 21
+    hitWaves.push(waveMesh)
 
     // 透明渐变按下轨道光柱
     const bMat = new T.MeshBasicMaterial({
@@ -532,7 +606,7 @@ export function track() {
     arc.renderOrder=15
     return arc
   })
-  const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve}={}, fever=0,palette=[0x38bdf8,0xf43f5e],phase=0, trackAlpha=1) => {
+  const draw = (events, b, power, active, combo = 0, laneFeedback = null, noteSpeed = 9.0, heldLanes = null, lastHit = null, beatSecVal = defaultBeatSec, view, {distance=100, curve='natural'}={}, fever=0,palette=[0x38bdf8,0xf43f5e],phase=0, trackAlpha=1) => {
     root.visible = active && trackAlpha > 0.01
     if (!root.visible) return
     // 一镜到底结算全息消散：整条赛道、护边、判定线与所有音符随运镜平滑轻沉淡出（零突兀闪烁）
@@ -569,44 +643,66 @@ export function track() {
       baseRings[i].color.setHex(LANE_COLORS[i]).lerp(_tmpColor.setHex(combo >= 20 ? 0xf8fafc : 0xe0f2fe), Math.max(power * 0.22 + (combo >= 20 ? 0.24 : 0), held ? 0.52 : 0))
       baseRings[i].opacity = (held ? 0.92 : 0.48 + 0.16 * power) * fade
 
-      let beamOp = held ? 0.52 : 0
+      let beamOp = held ? 0.68 : 0
       let beamHex = LANE_COLORS[i]
       const fb=laneFeedback?.[i]
       const arc=impacts[i]
+      const star=hitStars[i]
+      const wave=hitWaves[i]
       arc.visible=false
+      star.visible=false
+      wave.visible=false
       pads[i].opacity=0
       if (fb) {
         if (fb.wrong > 0) {
-          pads[i].color.setHex(0xff1a3c); pads[i].opacity = fb.wrong * 0.62
-          beamHex = 0xff1a3c; beamOp = Math.max(beamOp, fb.wrong * 0.48)
+          pads[i].color.setHex(0xff1a3c); pads[i].opacity = fb.wrong * 0.68
+          beamHex = 0xff1a3c; beamOp = Math.max(beamOp, fb.wrong * 0.64)
         } else if (fb.hit > 0) {
           if (fb.hit > peakHit) { peakHit = fb.hit; peakKind = fb.kind || '' }
           const heavy=fb.kind==='chord', flick=fb.kind==='flick'
+          const t=1-fb.hit
+          beamHex=heavy?0xf5b961:flick?0xff5288:LANE_COLORS[i]
           if (heavy || flick || fb.perfect && fb.kind==='tap') {
-            const t=1-fb.hit
-            beamHex=heavy?0xff529d:flick?0xffbb43:LANE_COLORS[i]
             arc.visible=fb.hit>.12
             arc.rotation.set(flick ? .22 : .30,0,(i%2?1:-1)*(flick ? 1.04 : heavy ? .12 : .38))
             arc.position.y=.12+(flick ? .35*t : .05)
             arc.position.z=judgeZ+.30+.24*t
             arc.scale.set((.34+t*.46)*(heavy?1.26:1),.27+t*(flick ? .38 : .36),1)
             arc.material.color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff),fb.hit*.7)
-            arc.material.opacity=fb.hit*(heavy||flick?.94:.6)
-            beamOp=Math.max(beamOp,fb.hit*(heavy||flick?.9:.7))
+            arc.material.opacity=fb.hit*(heavy||flick?.94:.66)
+            beamOp=Math.max(beamOp,fb.hit*(heavy||flick?.96:.78))
           }
-          pads[i].color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff), fb.hit * 0.55)
-          pads[i].opacity = fb.hit * 0.10
-          beamOp = Math.max(beamOp, fb.hit * 0.68)
+          // 命中瞬间十字星芒 + 扩散冲击环，显著增强打击确认感
+          star.visible = fb.hit > 0.08
+          if (star.visible) {
+            const sc = (heavy || flick ? 1.25 : 0.96) * (0.65 + t * 0.95)
+            star.scale.set(sc, sc, 1)
+            star.rotation.z = t * 0.85
+            star.material.color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff), fb.hit * 0.62)
+            star.material.opacity = fb.hit * (heavy || flick ? 0.95 : 0.82) * fade
+          }
+          wave.visible = fb.hit > 0.06
+          if (wave.visible) {
+            const ws = (heavy || flick ? 1.15 : 0.92) * (0.72 + t * 1.18)
+            wave.scale.set(ws, ws, 1)
+            wave.material.color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff), fb.hit * 0.45)
+            wave.material.opacity = fb.hit * 0.78 * fade
+          }
+          pads[i].color.setHex(beamHex).lerp(_tmpColor.setHex(0xffffff), fb.hit * 0.52)
+          pads[i].opacity = Math.max(fb.hit * 0.54, held ? 0.36 : 0)
+          beamOp = Math.max(beamOp, fb.hit * 0.82, held ? 0.68 : 0)
         } else if (fb.press > 0 || held) {
-          pads[i].color.setHex(LANE_COLORS[i]); pads[i].opacity = Math.max(fb.press * 0.18, held ? 0.16 : 0)
-          beamOp = Math.max(beamOp, fb.press * 0.72, held ? 0.64 : 0)
+          pads[i].color.setHex(LANE_COLORS[i]).lerp(_tmpColor.setHex(0xffffff), 0.25)
+          pads[i].opacity = Math.max(fb.press * 0.52, held ? 0.40 : 0)
+          beamOp = Math.max(beamOp, fb.press * 0.84, held ? 0.68 : 0)
         } else {
           pads[i].opacity = 0
         }
       }
       beamMats[i].color.setHex(beamHex)
-      beamMats[i].opacity = beamOp * 0.51
+      beamMats[i].opacity = beamOp * 0.78 * fade
       beamMats[i].visible = beamOp>.001
+      pads[i].opacity *= fade
       pads[i].visible = pads[i].opacity>.001
       guides[i].visible = false
       if(fb?.hit>0) {
