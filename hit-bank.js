@@ -30,73 +30,91 @@ export function createHitBank(ctx, destination) {
     }
     buffers.set(name,buffer)
   }
-  for (const [grade,factor,gain] of [['PERFECT',1,1],['GREAT',.71,.82],['GOOD',.33,.64]]) {
-    // Wood attack, pick scrape and two inharmonic blade partials.
-    bake(grade,.056,[
-      ['body',1520,760,.019,.135*gain,.00022],
-      ['air',7900*factor,2400*factor,.017,.39*gain,.00018],
-      ['ring',3060*factor,2720*factor,.044,.142*gain,.00045,.001],
-      ['ring',5740*factor,4930*factor,.032,.082*gain,.00055,.002]
+  // 超短瞬态、统一音高打击音（0ms 达峰、28-46ms 收尾，告别长尾拖拍与 GREAT/GOOD 断崖变调）
+  for (const [grade, factor, gain] of [['PERFECT', 1.0, 1.06], ['GREAT', 0.97, 0.88], ['GOOD', 0.90, 0.68]]) {
+    bake(grade, .038, [
+      ['body', 1680 * factor, 920 * factor, .014, .18 * gain, .00014],
+      ['air', 8400 * factor, 3100 * factor, .013, .46 * gain, .00012],
+      ['ring', 3240 * factor, 2920 * factor, .028, .17 * gain, .00025, .0004],
+      ['ring', 5960 * factor, 5240 * factor, .020, .095 * gain, .0003, .0008]
     ])
   }
-  bake('flick',.08,[
-    ['air',2650,11000,.057,.43,.00045],
-    ['ring',2100,7050,.066,.19,.0005],
-    ['ring',3950,8750,.054,.12,.001,.007],
-    ['ring',5310,9400,.047,.084,.002,.019]
+  // Flick：移除原 7ms/19ms 延迟层，0ms 立即起音上扬刃风与清脆银铃
+  bake('flick', .048, [
+    ['air', 3200, 11800, .034, .48, .00018],
+    ['ring', 2480, 7400, .040, .23, .00022],
+    ['ring', 4420, 9100, .032, .15, .00035, .001],
+    ['ring', 6100, 9800, .026, .09, .0004, .002]
   ])
-  // Each hand starts immediately. The second contact reinforces the first.
-  bake('chord',.079,[
-    ['body',710,325,.049,.22,.0004],
-    ['air',6550,1900,.028,.41,.00025],
-    ['ring',1860,1310,.064,.147,.00045],
-    ['ring',3630,3150,.07,.115,.001,.003],
-    ['ring',5330,5020,.049,.08,.001,.006]
+  // Chord：双押单音去重后仅播 1 声，直接饱满紧实，零拖尾重影
+  bake('chord', .044, [
+    ['body', 940, 460, .024, .28, .00018],
+    ['air', 7400, 2500, .018, .48, .00014],
+    ['ring', 2180, 1680, .034, .19, .00025],
+    ['ring', 3920, 3450, .032, .14, .00035, .0008],
+    ['ring', 5820, 5400, .024, .09, .0004, .0012]
   ])
-  bake('pulse',.04,[['ring',1460,1580,.038,.021,.003]])
-  bake('release',.065,[['ring',1860,2600,.06,.055,.002],['air',3900,2100,.04,.09,.001]])
-  bake('miss',.066,[['air',2040,750,.06,.15,.001],['body',820,510,.04,.043,.002]])
-  bake('key',.045,[['air',4300,2700,.035,.115],['body',870,540,.032,.058]])
+  bake('pulse', .028, [['ring', 1520, 1620, .024, .018, .001]])
+  bake('release', .034, [['ring', 2080, 2720, .028, .05, .0008], ['air', 4200, 2400, .020, .075, .0005]])
+  bake('miss', .048, [['air', 1860, 720, .040, .14, .0008], ['body', 760, 460, .030, .045, .001]])
+  bake('key', .030, [['air', 4600, 2800, .020, .12, .0002], ['body', 960, 620, .018, .062, .0002]])
   // Preconnect fixed gain paths. Only the one-shot source is created on input.
-  const paths = new Map([[1,bus]])
-  for (const level of [.55,.76,.52]) {
-    const gain=ctx.createGain()
-    gain.gain.value=level
+  const paths = new Map([[1, bus]])
+  for (const level of [.92, .82, .68, .55, .76, .52]) {
+    const gain = ctx.createGain()
+    gain.gain.value = level
     gain.connect(bus)
-    paths.set(level,gain)
+    paths.set(level, gain)
   }
-  function play(id, lane=1, level=1) {
-    const voice=ctx.createBufferSource()
-    voice.buffer=buffers.get(id)
-    voice.playbackRate.value=1
-    voice.connect(paths.get(level))
+  const playedChords = new Set()
+  let lastHitCtxSec = -Infinity
+  function resetDedupe() {
+    playedChords.clear()
+    lastHitCtxSec = -Infinity
+  }
+  function play(id, lane = 1, level = 1) {
+    const voice = ctx.createBufferSource()
+    voice.buffer = buffers.get(id)
+    voice.playbackRate.value = 1
+    voice.connect(paths.get(level) || bus)
     voice.onended = () => voice.disconnect()
     voice.start()
   }
-  // Lookahead hardware-clock scheduler: schedules already-baked 50ms one-shots
-  // directly onto AudioContext time in 0.45s slices. Zero 20MB whole-song
-  // AudioBuffer allocation, zero main-thread stalls, and click-free fade stop.
-  function scheduleTrack(meta, notes, startCtxTime, fromSec = 0, duration = Infinity) {
+  // Lookahead hardware-clock scheduler: schedules already-baked one-shots
+  // directly onto AudioContext time in 0.48s slices. Deduplicates chords by
+  // chordId (1 crisp voice per pair) and exposes setGate(open) for combo-gated
+  // beat-locked play mode on mobile / Bluetooth audio.
+  function scheduleTrack(meta, notes, startCtxTime, fromSec = 0, duration = Infinity, initialGate = true) {
     const beatSec = meta.beatSec || 60 / meta.bpm
     const endSec = fromSec + duration
     const trackGain = ctx.createGain()
+    const gateGain = ctx.createGain()
     trackGain.gain.value = 1
-    trackGain.connect(bus)
+    gateGain.gain.value = initialGate ? 1 : 0
+    trackGain.connect(gateGain).connect(bus)
 
-    // Pre-extract audible hit times within [fromSec, endSec]
+    // 按 chordId 严格去重，双押只排程 1 个完整饱满单声（含 flick 时优先 flick）
     const queue = []
+    const chordIndex = new Map()
     for (const note of notes) {
       const t = meta.firstBeatSec + note.at * beatSec
       if (t + 0.002 < fromSec || t > endSec) continue
-      const pair = note.chordCount === 2
-      queue.push({
-        t,
-        id: note.type === 'flick' ? 'flick' : pair ? 'chord' : 'PERFECT',
-        level: pair ? .55 : 1
-      })
+      const pair = note.chordCount >= 2 && note.chordId
+      if (pair) {
+        const existingIdx = chordIndex.get(note.chordId)
+        if (existingIdx !== undefined) {
+          if (note.type === 'flick') queue[existingIdx].id = 'flick'
+          continue
+        }
+        chordIndex.set(note.chordId, queue.length)
+        queue.push({ t, id: note.type === 'flick' ? 'flick' : 'chord', level: 1 })
+      } else {
+        queue.push({ t, id: note.type === 'flick' ? 'flick' : 'PERFECT', level: 1 })
+      }
     }
     let cursor = 0
     let stopped = false
+    let gateOpen = !!initialGate
     const activeVoices = new Set()
 
     function pump() {
@@ -110,17 +128,14 @@ export function createHitBank(ctx, destination) {
         if (when < ctx.currentTime - 0.03) continue
         const voice = ctx.createBufferSource()
         voice.buffer = buffers.get(item.id)
-        const vGain = item.level === 1 ? trackGain : null
-        if (vGain) {
+        if (item.level === 1) {
           voice.connect(trackGain)
+          voice.onended = () => { activeVoices.delete(voice); try { voice.disconnect() } catch {} }
         } else {
           const g = ctx.createGain()
           g.gain.value = item.level
           voice.connect(g).connect(trackGain)
           voice.onended = () => { activeVoices.delete(voice); try { voice.disconnect(); g.disconnect() } catch {} }
-        }
-        if (vGain) {
-          voice.onended = () => { activeVoices.delete(voice); try { voice.disconnect() } catch {} }
         }
         activeVoices.add(voice)
         try { voice.start(Math.max(ctx.currentTime, when)) } catch {}
@@ -133,7 +148,7 @@ export function createHitBank(ctx, destination) {
     const timer = setInterval(pump, 60)
     pump()
 
-    return () => {
+    const stopFn = () => {
       if (stopped) return
       stopped = true
       clearInterval(timer)
@@ -149,9 +164,23 @@ export function createHitBank(ctx, destination) {
       setTimeout(() => {
         for (const v of activeVoices) { try { v.disconnect() } catch {} }
         activeVoices.clear()
-        try { trackGain.disconnect() } catch {}
+        try { trackGain.disconnect(); gateGain.disconnect() } catch {}
       }, 45)
     }
+    stopFn.setGate = open => {
+      const next = !!open
+      if (stopped || next === gateOpen) return
+      gateOpen = next
+      const now = ctx.currentTime
+      try {
+        gateGain.gain.cancelScheduledValues(now)
+        gateGain.gain.setValueAtTime(gateGain.gain.value, now)
+        gateGain.gain.linearRampToValueAtTime(gateOpen ? 1 : 0, now + 0.016)
+      } catch {
+        gateGain.gain.value = gateOpen ? 1 : 0
+      }
+    }
+    return stopFn
   }
 
   function preview(buffer, meta, notes, music, ended, preparation) {
@@ -190,12 +219,24 @@ export function createHitBank(ctx, destination) {
       setTimeout(() => { try { bgm.disconnect(); gain.disconnect() } catch {} }, 45)
     }
   }
-  return {play, preview, scheduleTrack, hit(n,grade) {
-    const pair=n.chordCount===2
-    if (n.type==='flick') {
-      play('flick',n.lane,pair?.55:grade==='PERFECT'?1:grade==='GREAT'?.76:.52)
+  return {play, preview, scheduleTrack, resetDedupe, hit(n, grade) {
+    const pair = n.chordCount >= 2
+    // 双押按 chordId 严格去重：同拍两指按下只发 1 声饱满清晰单音，杜绝“咔-咔”重影
+    if (pair && n.chordId) {
+      if (playedChords.has(n.chordId)) return
+      playedChords.add(n.chordId)
+    }
+    const nowCtx = ctx.currentTime || 0
+    if (!pair && n.type !== 'flick' && nowCtx > 0 && nowCtx - lastHitCtxSec < 0.022) return
+    if (nowCtx > 0) lastHitCtxSec = nowCtx
+    if (n.type === 'flick') {
+      play('flick', n.lane, grade === 'PERFECT' ? 1 : grade === 'GREAT' ? .92 : .76)
       return
     }
-    play(pair?'chord':grade,n.lane,pair ? .55 : 1)
+    if (pair) {
+      play('chord', n.lane, grade === 'PERFECT' ? 1 : grade === 'GREAT' ? .92 : .82)
+      return
+    }
+    play(grade, n.lane, 1)
   }}
 }

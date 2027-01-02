@@ -18,7 +18,7 @@ import { rainBudget, makeLoop, camera, scene, renderer, ronin, blade, load, weat
 import {
   audioBus, startTrackAudition, stopTrackAudition, unlockAudition, getAuditionWave, isAuditionPlaying,
   preloadHeyVoice, playHeyVoice, setMix, sound, strike, feedbackSound, keyClick, hitDetail,
-  countdownBeep, isKeySoundEnabled, setKeySoundEnabled, haptic
+  countdownBeep, isKeySoundEnabled, setKeySoundEnabled, getSfxMode, setSfxMode, defaultSfxMode, resetHitDedupe, haptic
 } from './audio.js'
 import {
   KEYS, WINDOWS_BY_DIFF, WINDOWS_TOUCH_BY_DIFF, TOUCH_INPUT_LAG_MS, clampOffset, gradeInput, loadCharts, getChart, preloadAizoBuffer, aizoClock, clock as fallbackClock,
@@ -396,7 +396,7 @@ function audio(on) {
   sound(on ? 'unmute' : 'mute')
   $('#audio').setAttribute('aria-pressed', String(on))
   if (on && mode === 'home') unlockAudition()
-  tuning?.sync?.(settings, isKeySoundEnabled(), minimal.matches, muted)
+  tuning?.sync?.(settings, isKeySoundEnabled(), minimal.matches, muted, getSfxMode())
 }
 $('#audio').onclick = () => audio($('#audio').getAttribute('aria-pressed') !== 'true')
 const fullBtn = $('#full')
@@ -521,7 +521,7 @@ const tuning = tuningPanel(patch => {
   if (patch === 'reset') {
     const { curve, offsetMs, distance, bgm, sfx, targetFps } = defaults
     patch = { curve, offsetMs, distance, bgm, sfx, targetFps, reduceShake:false, reduceFlash:false, scrollSpeed: defaults[settings.difficulty] }
-    setKeySoundEnabled(true)
+    setSfxMode(defaultSfxMode())
     if (muted) audio(true)
   }
   if (patch.unmute) {
@@ -529,8 +529,15 @@ const tuning = tuningPanel(patch => {
     updateSettingsUI()
     return
   }
+  if (patch.sfxMode !== undefined) {
+    setSfxMode(patch.sfxMode)
+    if (patch.sfxMode !== 'off' && muted) audio(true)
+    if (!watching && clockSource?.setSfxGate) clockSource.setSfxGate(patch.sfxMode === 'locked')
+    updateSettingsUI()
+    return
+  }
   if ((patch.bgm > 0 || patch.sfx > 0) && muted) audio(true)
-  if (patch.sfx > 0) setKeySoundEnabled(true)
+  if (patch.sfx > 0 && !isKeySoundEnabled()) setKeySoundEnabled(true)
   settings = setSettings(patch, settings)
   if (!watching && patch.offsetMs !== undefined && mode === 'paused') {
     clockSource?.setOffset?.(settings.offsetMs)
@@ -667,7 +674,8 @@ function updateSettingsUI() {
     ? (settings.difficulty==='hard' ? '高难' : '简单') + selectedLevel() + ' · ' + detail
     : (settings.difficulty==='hard' ? '高难'+selectedLevel()+' · ↑ 上滑 / 空格' : '简单'+selectedLevel()+' · D F J K')
   setMix(settings)
-  tuning.sync(settings, isKeySoundEnabled(), minimal.matches, muted)
+  const sfxMode = getSfxMode()
+  tuning.sync(settings, isKeySoundEnabled(), minimal.matches, muted, sfxMode)
   document.body.classList.toggle('reduce-motion',reducedMotion())
   document.body.classList.toggle('reduce-flash',reducedFlash())
   if (takeMode) {
@@ -676,17 +684,30 @@ function updateSettingsUI() {
     if (!selectedPack) songStatus.textContent = armed ? '实打记录 · 结算下载' : '选高难开启记录'
   }
   const ks = isKeySoundEnabled()
+  const modeLabel = sfxMode === 'locked' ? '锁拍节拍' : sfxMode === 'live' ? '即按瞬态' : '关'
   $('#ks-toggle').setAttribute('aria-pressed', String(ks))
   $('#ks-toggle').textContent = '打击音: ' + (ks ? '开' : '关')
-  $('#btn-pause-ks').textContent = '打击音效: ' + (ks ? '开' : '关')
+  $('#btn-pause-ks').textContent = '打击音效: ' + modeLabel
 
 }
 
 document.querySelectorAll('#song-panel button[data-diff]').forEach(btn => {
   btn.onclick = () => { settings = setSettings({ difficulty: btn.dataset.diff }); updateSettingsUI(); sound('cue') }
 })
-const toggleKS = () => { setKeySoundEnabled(!isKeySoundEnabled()); updateSettingsUI() }
-$('#ks-toggle').onclick = $('#btn-pause-ks').onclick = toggleKS
+const toggleKS = () => {
+  const next = setKeySoundEnabled(!isKeySoundEnabled())
+  if (!watching && clockSource?.setSfxGate) clockSource.setSfxGate(next && getSfxMode() === 'locked')
+  updateSettingsUI()
+}
+const cyclePauseSfx = () => {
+  const cur = getSfxMode()
+  const next = cur === 'locked' ? 'live' : cur === 'live' ? 'off' : 'locked'
+  setSfxMode(next)
+  if (!watching && clockSource?.setSfxGate) clockSource.setSfxGate(next === 'locked')
+  updateSettingsUI()
+}
+$('#ks-toggle').onclick = toggleKS
+$('#btn-pause-ks').onclick = cyclePauseSfx
 
 function setPenguinAction(name) {
   if (!penguinActions[name] || penguinActive === penguinActions[name]) return
@@ -851,6 +872,7 @@ async function start(source = null, auto = false) {
 
   inputEpoch = performance.now()
   previousScanBeat = 0
+  resetHitDedupe()
   activePointers.clear()
   laneHoldCount.fill(0)
   syncLaneButtons()
@@ -898,7 +920,8 @@ async function start(source = null, auto = false) {
         aizoBuffer = await preloadAizoBuffer()
       }
       if(run!==runId) return
-      clockSource = aizoClock(selectedPack?.buffer ?? aizoBuffer, chartsMeta, settings.lengthMode, auto ? 0 : settings.offsetMs, auto ? events : null, PREP_SECONDS)
+      const useLockedSfx = !auto && !muted && getSfxMode() === 'locked'
+      clockSource = aizoClock(selectedPack?.buffer ?? aizoBuffer, chartsMeta, settings.lengthMode, auto ? 0 : settings.offsetMs, auto ? events : null, PREP_SECONDS, useLockedSfx ? events : null)
     } catch (err) {
       if(run!==runId) return
       if (auto) {
@@ -1211,7 +1234,8 @@ function resolveMiss(n, ms=0, early=false, laneIndex=n?.lane, broken=false) {
   lastGrade = grade
   lastHitMs = Math.round(ms)
   showJudge(grade, early ? '#ff9952' : '#ff3562', !n ? '' : early || broken ? 'FAST' : 'LATE', .34)
-  if (!replaying) feedbackSound('late')
+  if (n && !watching && getSfxMode() === 'locked') clockSource?.setSfxGate?.(false)
+  if (!replaying && getSfxMode() !== 'off') feedbackSound('late')
   impactType = 'damage'
   burst = .32
 }
@@ -1341,9 +1365,11 @@ function nearestInput(curBeat, laneIndex, flickOnly, excludeFlick = false, isTou
 function judgeCandidate(n, curBeat, isTouch = false) {
   const ms = (curBeat-n.at)*chartsMeta.beatSec*1000
   const grade = gradeInput(ms,getWindows(isTouch),n.type==='flick')
-  // Same AudioContext as the song. No rAF, score, recording or chord wait.
+  // 锁拍模式下由硬件音频时钟 0ms 对齐 BGM 发声，命中立即保持/恢复开闸；即按模式发超短瞬态去重单音
   if (!replaying && grade !== 'BAD') {
-    strike(n,grade)
+    const sfxMode = getSfxMode()
+    if (sfxMode === 'locked') clockSource?.setSfxGate?.(true)
+    else if (sfxMode === 'live') strike(n, grade)
     if (isTouch && !watching) haptic(n.type === 'flick' || n.chordCount === 2 ? 'heavy' : 'tap')
   }
   take?.judge(n,grade,ms)
@@ -1354,20 +1380,26 @@ function judgeCandidate(n, curBeat, isTouch = false) {
   }
 }
 
-// Touch is judged on the stroke, not on initial contact. Space remains global.
-function triggerFlickAny(event, preferredLane = -1) {
+// Touch is judged on the stroke, not on initial contact; downBeat bridges swipe travel lag. Space remains global.
+function triggerFlickAny(event, preferredLane = -1, downBeat = null) {
   if (mode !== 'fight' || document.hidden || !clockSource) return false
   const curBeat = inputBeat(event)
   if (curBeat===null) return false
   const isTouch = isTouchEvent(event)
-  const n = nearestInput(curBeat,preferredLane,true,false,isTouch)
-  if (preferredLane<0 && bounced(4,curBeat*chartsMeta.beatSec*1000)) return true
+  const beatSec = chartsMeta.beatSec || (60 / chartsMeta.bpm)
+  const validDown = isTouch && downBeat !== null && Number.isFinite(downBeat) &&
+    curBeat >= downBeat && (curBeat - downBeat) * beatSec <= 0.18
+  let n = nearestInput(curBeat,preferredLane,true,false,isTouch)
+  if (!n && validDown) n = nearestInput(downBeat,preferredLane,true,false,isTouch)
+  if (preferredLane<0 && bounced(4,curBeat*beatSec*1000)) return true
   if (!n) {
     if (preferredLane<0) emptyPress(4,curBeat)
     return preferredLane<0
   }
-  if (preferredLane>=0 && bounced(n.lane,curBeat*chartsMeta.beatSec*1000)) return false
-  judgeCandidate(n,curBeat,isTouch)
+  if (preferredLane>=0 && bounced(n.lane,curBeat*beatSec*1000)) return false
+  // 触屏划动过程中只要按下到划出跨越了音符拍点，即精准取最贴近拍点的接触时刻，消除划动距离造成的 +35~50ms 偏晚
+  const judgeBeat = validDown ? Math.max(downBeat, Math.min(curBeat, n.at)) : curBeat
+  judgeCandidate(n,judgeBeat,isTouch)
   return true
 }
 
@@ -1456,9 +1488,11 @@ touchZoneEl.addEventListener('pointerdown', e => {
   const hit = mapTouchPoint(e.clientX, e.clientY)
   const l = resolveTouchDownLane(hit, e)
   take?.input(e,'down',l,settings.offsetMs)
+  const downBeat = clockSource ? inputBeat(e) : null
   activePointers.set(e.pointerId, {
     lane: l,
     downLane: l,
+    downBeat,
     startX: e.clientX,
     startY: e.clientY,
     maxY: e.clientY,
@@ -1487,9 +1521,9 @@ function swipeUp(st, e) {
   const minDy = Math.max(8, Math.min(12, st.laneW * 0.16))
   if (dy < minDy || dy < dx * 0.45) return false
   take?.input(e,'swipe',st.lane,settings.offsetMs)
-  let hit = triggerFlickAny(e, st.lane)
+  let hit = triggerFlickAny(e, st.lane, st.downBeat)
   if (!hit && st.downLane !== st.lane && dx < st.laneW * 1.15) {
-    hit = triggerFlickAny(e, st.downLane)
+    hit = triggerFlickAny(e, st.downLane, st.downBeat)
   }
   if (!hit) return false
   st.flicked = true
@@ -1593,8 +1627,6 @@ function updateJudgementsAndHolds() {
         n.holdReleaseAt = -1
         while (b - n.lastTickBeat >= 0.25 && n.lastTickBeat + 0.25 <= endBeat + 0.02) {
           n.lastTickBeat += 0.25
-          if (!watching && n.lastTickBeat > b-.25 && n.lastTickBeat < endBeat &&
-              Math.round((n.lastTickBeat-n.at)*4)%2===0) hitDetail('pulse', Math.round(curTarget))
           laneFeedback[Math.round(curTarget)].kind='hold'
           laneFeedback[Math.round(curTarget)].hit = 0.72
           hudDirty = true
@@ -1610,7 +1642,7 @@ function updateJudgementsAndHolds() {
         n.holding = false
         n.done = true
         n.success = true
-        if (!watching) hitDetail('release',Math.round(curTarget))
+        if (!watching && getSfxMode() === 'live') hitDetail('release',Math.round(curTarget))
         laneFeedback[Math.round(curTarget)].kind='hold'
         laneFeedback[Math.round(curTarget)].hit = 1
         hudDirty = true
@@ -2105,6 +2137,8 @@ if (query.has('inspect')) {
   window.__THREE_GAME_TEST_HOOKS__ = {
     finishInputTest: finish,
     setSimulateRealTouchLag(v) { simulateRealTouchLag = !!v },
+    getSfxMode() { return getSfxMode() },
+    setSfxMode(m) { setSfxMode(m); updateSettingsUI() },
     getSettings() { return { ...settings } },
     getJudgeBoxRect() { return $('#judge-line-box').getBoundingClientRect().toJSON() },
     getLanesRect() { return lanesEl.getBoundingClientRect().toJSON() },

@@ -1,6 +1,6 @@
 import { createHitBank } from './hit-bank.js'
 let hits, music, effects
-export const defaultMix = { bgm: 76, sfx: 54 }
+export const defaultMix = { bgm: 76, sfx: 64 }
 let musicLevel = defaultMix.bgm / 100, effectsLevel = defaultMix.sfx / 100
 export function setMix({bgm,sfx}) {
   musicLevel = bgm / 100
@@ -137,18 +137,49 @@ export function sound(id) {
 }
 
 const KEY_SOUND_STORAGE = "neon_rain_keysound";
+const SFX_MODE_STORAGE = "neon_rain_sfx_mode_v1";
+export function defaultSfxMode() {
+  try {
+    if (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches) return "locked";
+  } catch {}
+  return "live";
+}
+let sfxMode = defaultSfxMode();
+let lastActiveSfxMode = sfxMode;
 let keySoundOn = true;
 try {
-  const saved = localStorage.getItem(KEY_SOUND_STORAGE);
-  if (saved === "0") keySoundOn = false;
+  const savedMode = localStorage.getItem(SFX_MODE_STORAGE);
+  if (savedMode === "locked" || savedMode === "live" || savedMode === "off") {
+    sfxMode = savedMode;
+    if (savedMode !== "off") lastActiveSfxMode = savedMode;
+    keySoundOn = savedMode !== "off";
+  } else {
+    const saved = localStorage.getItem(KEY_SOUND_STORAGE);
+    if (saved === "0") {
+      keySoundOn = false;
+      sfxMode = "off";
+    }
+  }
 } catch {}
 
+export function getSfxMode() { return sfxMode; }
+export function setSfxMode(mode) {
+  const next = mode === "locked" || mode === "live" || mode === "off" ? mode : defaultSfxMode();
+  sfxMode = next;
+  if (next !== "off") lastActiveSfxMode = next;
+  keySoundOn = next !== "off";
+  try {
+    localStorage.setItem(SFX_MODE_STORAGE, next);
+    localStorage.setItem(KEY_SOUND_STORAGE, keySoundOn ? "1" : "0");
+  } catch {}
+  return sfxMode;
+}
 export function isKeySoundEnabled() { return keySoundOn; }
 export function setKeySoundEnabled(on) {
-  keySoundOn = !!on;
-  try { localStorage.setItem(KEY_SOUND_STORAGE, keySoundOn ? "1" : "0"); } catch {}
+  setSfxMode(on ? (lastActiveSfxMode || defaultSfxMode()) : "off");
   return keySoundOn;
 }
+export function resetHitDedupe() { hits?.resetDedupe?.(); }
 
 let lastHapticAt = 0;
 export function haptic(kind = "tap") {
@@ -165,9 +196,9 @@ export function audioBus() { setup(); return { context, master, music, effects }
 
 // Audition & watch explicitly play the hit track on hardware audio time
 // without allocating a giant whole-song buffer or altering gameplay preferences.
-export function scheduleHitTrack(meta, notes, startCtxTime, fromSec = 0, duration = Infinity) {
+export function scheduleHitTrack(meta, notes, startCtxTime, fromSec = 0, duration = Infinity, initialGate = true) {
   setup()
-  return hits.scheduleTrack(meta, notes, startCtxTime, fromSec, duration)
+  return hits.scheduleTrack(meta, notes, startCtxTime, fromSec, duration, initialGate)
 }
 
 export function previewChart(buffer, meta, notes, ended, preparation = 0) {

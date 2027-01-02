@@ -68,8 +68,9 @@
 #tuning .fps-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 6px}
 #tuning .fps-label{font-size:12.5px;color:#e2e8f0;white-space:nowrap}
 #tuning .fps-group{margin-bottom:0 !important;min-width:148px}
-#tuning [data-fps]{flex:1;font-size:12.5px;min-height:30px;padding:0 12px;border-radius:8px;color:#cbd5e1;font-variant-numeric:tabular-nums}
-#tuning [data-fps][aria-pressed=true]{color:#0d111a;background:#f8fafc;font-weight:600}
+#tuning [data-fps],#tuning [data-sfx-mode]{flex:1;font-size:12.5px;min-height:30px;padding:0 12px;border-radius:8px;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tuning [data-fps][aria-pressed=true],#tuning [data-sfx-mode][aria-pressed=true]{color:#0d111a;background:#f8fafc;font-weight:600}
+#tuning .sfx-mode-group{min-width:176px}
 @media(max-height:520px) and (orientation:landscape){
  #tuning[open]{
   display:grid;

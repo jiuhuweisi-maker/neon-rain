@@ -28,8 +28,15 @@ export function tuningPanel(change) {
     <section class="t-card"><h3>声音 <button type="button" id="mute-toggle" class="mini-pill" hidden>已静音 · 点此开启</button></h3>
       ${slider('bgm','背景音乐',0,100)}
       ${slider('sfx','打击音效',0,100)}
+      <div class="fps-row">
+        <span class="fps-label">打击音模式</span>
+        <div role="group" aria-label="打击音模式" class="fps-group sfx-mode-group">
+          <button type="button" data-sfx-mode="locked">锁拍节拍</button>
+          <button type="button" data-sfx-mode="live">即按瞬态</button>
+        </div>
+      </div>
       <div class="sound-row">
-        <span class="hint" id="sound-hint">游玩打击音可独立开关；观谱始终播放参考打击音</span>
+        <span class="hint" id="sound-hint">锁拍节拍与BGM零延迟对齐（漏打断音）；即按瞬态按下即响，双押单音去重</span>
         <button type="button" id="ks-toggle"></button>
       </div>
     </section>
@@ -169,13 +176,15 @@ export function tuningPanel(change) {
   for (const btn of curves) btn.onclick = () => change({curve:btn.dataset.curve})
   const fpsBtns = panel.querySelectorAll('[data-fps]')
   for (const btn of fpsBtns) btn.onclick = () => change({targetFps:Number(btn.dataset.fps)})
+  const sfxModeBtns = panel.querySelectorAll('[data-sfx-mode]')
+  for (const btn of sfxModeBtns) btn.onclick = () => change({sfxMode:btn.dataset.sfxMode})
   const comfort = panel.querySelectorAll('[data-comfort]')
   for (const btn of comfort) btn.onclick=()=>change({[btn.dataset.comfort]:btn.getAttribute('aria-pressed')!=='true'})
   const inputs = panel.querySelectorAll('input[type=range]')
   for (const input of inputs) input.oninput = () => change({[input.name]: input.valueAsNumber})
   return {
     get open() { return panel.open },
-    sync(s, enabled, reduced, muted = false) {
+    sync(s, enabled, reduced, muted = false, sfxMode = 'live') {
       find('#motion-hint').hidden=!reduced
       find('#mute-toggle').hidden=!muted
       for (const btn of comfort) {
@@ -185,6 +194,7 @@ export function tuningPanel(change) {
       find('h3 span').textContent = s.difficulty === 'hard' ? 'HARD' : 'EASY'
       for (const btn of curves) btn.setAttribute('aria-pressed', String(btn.dataset.curve === s.curve))
       for (const btn of fpsBtns) btn.setAttribute('aria-pressed', String(Number(btn.dataset.fps) === s.targetFps))
+      for (const btn of sfxModeBtns) btn.setAttribute('aria-pressed', String(enabled && btn.dataset.sfxMode === sfxMode))
       for (const el of inputs) {
         const v = s[el.name]
         const sfxMuted = el.name === 'sfx' && !enabled

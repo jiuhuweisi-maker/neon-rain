@@ -78,7 +78,7 @@ function normalize(p) {
     const legacy = d === difficulty && p.scrollSpeed > 2.5 && p.scrollSpeed !== 9 ? p.scrollSpeed : defaults[d]
     speeds[d] = clampNoteSpeed(p.speeds?.[d] ?? legacy)
   }
-  return { mixVersion: 5, curvePrefVersion: 2, difficulty, lengthMode: 'short',
+  return { mixVersion: 6, curvePrefVersion: 2, difficulty, lengthMode: 'short',
     speeds, scrollSpeed: speeds[difficulty], offsetMs: clampOffset(p.offsetMs),
     reduceShake: p.reduceShake===true, reduceFlash: p.reduceFlash===true,
     curve: p.curve === 'linear' ? 'linear' : 'natural',
@@ -92,6 +92,7 @@ export function getSettings() {
   if (!p.mixVersion && p.bgm === 50 && p.sfx === 100) Object.assign(p, defaultMix)
   if (p.mixVersion===2 && p.bgm===86 && p.sfx===28) Object.assign(p,defaultMix)
   if ((p.mixVersion || 0) < 5 && p.bgm === 60 && p.sfx === 74) Object.assign(p, defaultMix)
+  if ((p.mixVersion || 0) < 6 && p.bgm === 76 && p.sfx === 54) Object.assign(p, defaultMix)
   // 旧存档默认写入过 linear，无 curvePrefVersion 时平滑升级至新的默认 3D 透视自然下落
   if ((p.curvePrefVersion || 0) < 2 && p.curve === 'linear') p.curve = 'natural'
   const result = normalize({...p, offsetMs:getOffsetMs()})
@@ -305,8 +306,8 @@ export function chart() {
   return [...tutorial, ...body]
 }
 
-// AIZO 同源音频时钟：支持精准暂停冻结与零漂移断点续播
-export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffsetMs(), watchNotes = null, preparation = 0) {
+// AIZO 同源音频时钟：支持精准暂停冻结、零漂移断点续播，以及手机「锁拍节拍音」0ms 硬件排程与实时门控
+export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffsetMs(), watchNotes = null, preparation = 0, lockedPlayNotes = null) {
   const { context: c, music } = audioBus()
   const out = c.createGain()
   out.gain.value = 1
@@ -320,10 +321,15 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
   
 
   let stopScheduledKeys = null
+  let sfxGateOpen = true
   function stopKeys() {
     if (!stopScheduledKeys) return
     stopScheduledKeys()
     stopScheduledKeys = null
+  }
+  function setSfxGate(open) {
+    sfxGateOpen = !!open
+    if (!watchNotes && stopScheduledKeys?.setGate) stopScheduledKeys.setGate(sfxGateOpen)
   }
   let src = null
   let srcGain = null
@@ -368,7 +374,9 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     startedCtxTime = nowCtx + lead - offsetSec
     node.start(nowCtx + lead, offsetSec, playLen)
     if (watchNotes) {
-      stopScheduledKeys = scheduleHitTrack(meta, watchNotes, nowCtx + lead, offsetSec, playLen)
+      stopScheduledKeys = scheduleHitTrack(meta, watchNotes, nowCtx + lead, offsetSec, playLen, true)
+    } else if (lockedPlayNotes) {
+      stopScheduledKeys = scheduleHitTrack(meta, lockedPlayNotes, nowCtx + lead, offsetSec, playLen, sfxGateOpen)
     }
     // AIZO short version: crisp 0.7s fade-out right after the final tail notes (94.3-95.0s)
     // so the 93.5-94.6s climactic vocal & ending hold barrage keep full punch.
@@ -430,6 +438,7 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     eventSeconds,
     eventBeat: (stamp, touchLagMs = 0) => (eventSeconds(stamp, touchLagMs) - firstBeatSec - offsetMs / 1000) / beatSec,
     setOffset(ms) { offsetMs = clampOffset(ms) },
+    setSfxGate,
     now: () => (readElapsedSec() - firstBeatSec - offsetMs / 1000) / beatSec,
     isEnded: () => readElapsedSec() >= maxDur,
     pause() {
@@ -457,6 +466,8 @@ export function aizoClock(buffer, meta, lengthMode = 'short', offsetMs = getOffs
     sync: () => ({
       offsetMs: clampOffset(offsetMs),
       touchInputLagMs: TOUCH_INPUT_LAG_MS,
+      sfxLocked: Boolean(lockedPlayNotes),
+      sfxGateOpen,
       outputLatencyMs: Math.round((c.outputLatency || 0) * 1000),
       baseLatencyMs: Math.round((c.baseLatency || 0) * 1000),
       usedTimestamp,
